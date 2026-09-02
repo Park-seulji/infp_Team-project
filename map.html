@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>맛따라 여행따라 - food & travel</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #2ba6cf;
+            --primary-dark: #1f8ab0;
+            --bg-light: #eaf4fd;
+            --text-main: #202b36;
+            --text-sub: #707e8c;
+            --border-color: #dbe5ee;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; }
+        body { background-color: #ffffff; color: var(--text-main); }
+
+        /* 1. 상단 네비게이션 헤더 */
+        header {
+            height: 70px;
+            background: #ffffff;
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            align-items: center;
+        }
+        .header-inner {
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4ecdc4, #2ba6cf);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 6px rgba(43, 166, 207, 0.3);
+        }
+        .brand-text h1 { font-size: 1.2rem; font-weight: 800; color: #2ba6cf; line-height: 1.1; }
+        .brand-text span { font-size: 0.72rem; color: #8ea0b0; font-weight: 500; }
+
+        .header-menu { display: flex; align-items: center; gap: 24px; }
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #5c6b78;
+            cursor: pointer;
+            gap: 4px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .menu-item i { font-size: 1.15rem; color: #6a7987; }
+        .menu-item:hover, .menu-item:hover i { color: var(--primary); }
+
+        .login-btn {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 7px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .login-btn:hover { background-color: var(--primary-dark); }
+
+        .hamburger-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-left: 8px;
+            border: none;
+            font-size: 1.1rem;
+        }
+
+        /* 2. 히어로 배너 섹션 */
+        .hero-section {
+            background-color: var(--bg-light);
+            padding: 50px 0 60px 0;
+        }
+        .hero-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 40px;
+        }
+        .hero-left { flex: 1.2; }
+        .sub-tag {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 800;
+            line-height: 1.35;
+            color: #1a7f9e;
+            margin-bottom: 16px;
+        }
+        .hero-desc {
+            font-size: 0.95rem;
+            color: #55697a;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .search-box-wrap {
+            background: white;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            padding: 6px 8px 6px 20px;
+            box-shadow: 0 4px 18px rgba(32, 114, 140, 0.12);
+            max-width: 520px;
+            margin-bottom: 18px;
+        }
+        .search-box-wrap i { font-size: 1.15rem; color: #8a9ba8; margin-right: 12px; }
+        .search-box-wrap input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 0.95rem;
+            color: #333;
+        }
+        .search-box-wrap input::placeholder { color: #a0b0be; }
+        .search-box-wrap button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search-box-wrap button:hover { background-color: var(--primary-dark); }
+
+        .popular-tags { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+        .popular-label { color: #495d6f; font-weight: 700; margin-right: 4px; }
+        .tag-badge {
+            background: white;
+            border: 1px solid #d4e4f1;
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: #3f5567;
+            font-weight: 500;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tag-badge:hover { border-color: var(--primary); color: var(--primary); }
+
+        .hero-right { flex: 0.8; display: flex; justify-content: flex-end; }
+        .twin-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(43, 166, 207, 0.1);
+            display: flex;
+            width: 100%;
+            max-width: 420px;
+            padding: 24px 16px;
+            border: 1px solid #e1effa;
+        }
+        .twin-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 0 12px;
+        }
+        .twin-col:first-child { border-right: 1px solid #eef3f8; }
+        .twin-icon { font-size: 1.4rem; color: #6e8499; margin-bottom: 12px; }
+        .twin-col h4 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; color: #202b36; }
+        .twin-col p { font-size: 0.78rem; color: #7f91a1; line-height: 1.4; margin-bottom: 20px; min-height: 32px; }
+        .twin-btn {
+            width: 100%;
+            padding: 8px 0;
+            border-radius: 20px;
+            border: 1px solid #abd4e8;
+            background: white;
+            color: #2ba6cf;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .twin-btn:hover { background: #f2f9fd; border-color: var(--primary); }
+
+        /* 3. 메인 콘텐츠 */
+        .main-content {
+            max-width: 1240px;
+            margin: 36px auto;
+            padding: 0 24px;
+            display: flex;
+            gap: 24px;
+            min-height: 600px;
+        }
+
+        .content-left {
+            flex: 1;
+            border: 1.5px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+        .empty-placeholder {
+            margin: auto;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .empty-icon { font-size: 3rem; color: #9ab4c7; }
+        .empty-placeholder h3 { font-size: 1.3rem; font-weight: 700; color: #223444; }
+        .empty-placeholder p { font-size: 0.9rem; color: #8799a8; line-height: 1.5; }
+
+        .restaurant-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            max-height: 580px;
+        }
+        .rest-card {
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .rest-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .rest-card.active { border: 2px solid var(--primary); background: #f6fbff; }
+        .rest-card-info { flex: 1; }
+        .rest-card-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; background: #e1f4fc; color: var(--primary); margin-bottom: 6px; }
+        .rest-card h4 { font-size: 1.05rem; margin-bottom: 4px; color: #202b36; }
+        .rest-card p { font-size: 0.82rem; color: #6f8090; margin-bottom: 2px; }
+
+        /* 하트 찜 버튼 스타일 */
+        .heart-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            transition: transform 0.15s ease;
+        }
+        .heart-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .content-right {
+            flex: 1.1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        #map {
+            width: 100%;
+            height: 420px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border-color);
+            background: #f1f3f5;
+        }
+        .selected-place-box {
+            border: 1.5px solid var(--border-color);
+            border-radius: 20px;
+            padding: 22px;
+            background: white;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+        }
+        .pin-icon { font-size: 1.4rem; color: #e74c3c; margin-bottom: 6px; }
+        .selected-place-box h3 { font-size: 1.1rem; color: #2ba6cf; margin-bottom: 6px; font-weight: 700; }
+        .selected-place-box p { font-size: 0.82rem; color: #7f91a1; line-height: 1.4; margin-bottom: 12px; }
+        
+        .tour-modal-open-btn {
+            background: linear-gradient(135deg, #2ba6cf, #1f8ab0);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(43, 166, 207, 0.3);
+            transition: all 0.2s;
+            display: none;
+        }
+        .tour-modal-open-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(43, 166, 207, 0.4); }
+
+        /* 4. 푸터 */
+        footer {
+            margin-top: 40px;
+            background: linear-gradient(180deg, #3db8df 0%, #209bb5 100%);
+            color: white;
+            padding: 30px 40px;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        /* 5. 공통 모달 팝업 오버레이 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .modal-window {
+            background: white;
+            width: 90%;
+            max-width: 980px;
+            height: 82vh;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalFadeIn 0.25s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafcfe;
+        }
+        .modal-header h3 { font-size: 1.15rem; color: #1a7f9e; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #8fa0af;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .modal-close-btn:hover { color: #333; }
+
+        .modal-body {
+            flex: 1;
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+        .modal-map-wrap {
+            flex: 1.4;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        #modal-map {
+            width: 100%;
+            height: 100%;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+        .marker-guide {
+            display: flex;
+            gap: 16px;
+            font-size: 0.8rem;
+            background: #f8fbfd;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #e3edf5;
+        }
+        .marker-guide-item { display: flex; align-items: center; gap: 6px; font-weight: bold; }
+        .dot-blue { width: 12px; height: 12px; background: #2f80ed; border-radius: 50%; }
+        .dot-yellow { width: 12px; height: 12px; background: #f2c94c; border-radius: 50%; }
+
+        .modal-tour-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 4px;
+        }
+        .tour-card {
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            background: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tour-card:hover { border-color: #f2c94c; background: #fffdf5; transform: translateY(-1px); }
+        .tour-card-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; background: #fff9db; color: #f59f00; margin-bottom: 6px; }
+        .tour-card h5 { font-size: 0.95rem; margin-bottom: 4px; color: #202b36; }
+        .tour-card p { font-size: 0.8rem; color: #6f8090; line-height: 1.4; }
+
+        .info-bubble { padding: 6px 10px; font-size: 0.82rem; font-weight: bold; color: #202b36; text-align: center; }
+
+        /* 6. 찜 목록 모달 전용 스타일 */
+        .favorite-modal-window {
+            background: white;
+            width: 480px;
+            max-height: 80vh;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalFadeIn 0.25s ease-out;
+        }
+        .favorite-modal-body {
+            padding: 15px 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .fav-item {
+            padding: 14px;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .fav-item-info {
+            cursor: pointer;
+            flex: 1;
+        }
+        .fav-item-info h5 {
+            font-size: 1rem;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+        .fav-item-info p {
+            font-size: 0.82rem;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        .fav-del-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 6px 10px;
+            transition: color 0.2s;
+        }
+        .fav-del-btn:hover {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 헤더 -->
+    <header>
+        <div class="header-inner">
+            <div class="brand-logo" onclick="location.reload()">
+                <div class="brand-icon">🍳</div>
+                <div class="brand-text">
+                    <h1>맛따라 여행따라</h1>
+                    <span>food & travel</span>
+                </div>
+            </div>
+            <div class="header-menu">
+                <!-- 찜한 맛집 (클릭 시 찜 목록 모달 오픈) -->
+                <div class="menu-item" onclick="openFavoriteModal()">
+                    <i class="fa-regular fa-heart"></i>
+                    <span>찜한 맛집</span>
+                </div>
+
+                <!-- 로그인 버튼 -->
+                <button class="login-btn" type="button" onclick="location.href='#'">로그인</button>
+
+                <!-- 원형 파란색 햄버거 버튼 -->
+                <button class="hamburger-btn" type="button">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 히어로 배너 & 검색 -->
+    <section class="hero-section">
+        <div class="hero-inner">
+            <div class="hero-left">
+                <span class="sub-tag">FOOD x TRAVEL</span>
+                <h2 class="hero-title">맛있는 곳을 찾아<br>여행을 떠나보세요!</h2>
+                <p class="hero-desc">가고 싶은 맛집을 검색하면<br>주변의 여행지까지 같이 찾아드려요.</p>
+
+                <div class="search-box-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="지역 또는 맛집을 검색하세요." onkeyup="if(event.key==='Enter') searchByInput()">
+                    <button onclick="searchByInput()">검색</button>
+                </div>
+
+                <div class="popular-tags">
+                    <span class="popular-label">인기 검색</span>
+                    <button class="tag-badge" onclick="searchTag('부산 맛집')">부산 맛집</button>
+                    <button class="tag-badge" onclick="searchTag('강릉 맛집')">강릉 맛집</button>
+                    <button class="tag-badge" onclick="searchTag('제주 맛집')">제주 맛집</button>
+                </div>
+            </div>
+
+            <div class="hero-right">
+                <div class="twin-card">
+                    <div class="twin-col">
+                        <div class="twin-icon"><i class="fa-solid fa-utensils"></i></div>
+                        <h4>맛집 추천</h4>
+                        <p>주변 맛집을<br>추천해드려요</p>
+                        <button class="twin-btn" onclick="searchTag('인기 맛집')">추천 맛집 더보기</button>
+                    </div>
+                    <div class="twin-col">
+                        <div class="twin-icon"><i class="fa-solid fa-plane-departure" style="color:#48a9e6;"></i></div>
+                        <h4>오늘은 어디로 ?</h4>
+                        <p>여행지 추천 코스를<br>확인해보세요!</p>
+						<button class="twin-btn" onclick="location.href='/trip'">
+						    추천 코스 더보기
+						</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 메인 레이아웃 -->
+    <main class="main-content">
+        <!-- 좌측 맛집 리스트 -->
+        <section class="content-left" id="content-left">
+            <div class="empty-placeholder" id="empty-state">
+                <div class="empty-icon"><i class="fa-solid fa-train"></i></div>
+                <h3>여행지를 검색해 보세요.</h3>
+                <p>지역이나 음식 이름을 입력하면<br>카카오맵에서 맛집을 찾아드려요.</p>
+            </div>
+            <div class="restaurant-list" id="restaurant-list" style="display: none;"></div>
+        </section>
+
+        <!-- 우측 기본 지도 및 선택 카드 -->
+        <section class="content-right">
+            <div id="map"></div>
+            <div class="selected-place-box" id="selected-info-box">
+                <div class="pin-icon"><i class="fa-solid fa-location-dot"></i></div>
+                <h3 id="selected-name">맛집을 선택해주세요.</h3>
+                <p id="selected-sub">선택한 맛집과 주변 여행지를 찾을 수 있어요.</p>
+                <!-- 주변 관광지 모달 오픈 버튼 -->
+                <button class="tour-modal-open-btn" id="open-modal-btn" onclick="openTourModal()">🗺️ 주변 관광지 같이 보기</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <span style="font-size: 22px;">🍳</span>
+            <h3 style="font-size: 19px; font-weight: 700; margin: 0; letter-spacing: -0.5px;">맛따라 여행따라</h3>
+        </div>
+        
+        <p style="font-size: 13px; margin: 0 0 14px 0; opacity: 0.95;">맛집을 따라 새로운 여행을 발견하세요.</p>
+        
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; margin-bottom: 12px;">
+            <a href="#" style="color: #fff; text-decoration: none;">이용약관</a>
+            <span style="opacity: 0.6; font-size: 11px;">|</span>
+            <a href="#" style="color: #fff; text-decoration: none;">개인정보처리방침</a>
+            <span style="opacity: 0.6; font-size: 11px;">|</span>
+            <a href="#" style="color: #fff; text-decoration: none;">고객센터</a>
+        </div>
+
+        <p style="font-size: 12px; margin: 0; opacity: 0.85;">&copy; 2026 맛따라 여행따라. All rights reserved.</p>
+    </footer>
+
+    <!-- 주변 관광지 팝업 모달창 -->
+    <div class="modal-overlay" id="tour-modal" onclick="closeTourModal(event)">
+        <div class="modal-window" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modal-title"><i class="fa-solid fa-map-location-dot"></i> 맛집 주변 관광지 탐색</h3>
+                <button class="modal-close-btn" onclick="closeTourModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-map-wrap">
+                    <div class="marker-guide">
+                        <div class="marker-guide-item"><span class="dot-blue"></span> 파란색: 선택한 맛집</div>
+                        <div class="marker-guide-item"><span class="dot-yellow"></span> 노란색: 주변 관광지 (반경 3km)</div>
+                    </div>
+                    <div id="modal-map"></div>
+                </div>
+                <div class="modal-tour-list" id="modal-tour-list">
+                    <p style="text-align:center; color:#888; padding:30px;">관광지를 탐색 중입니다...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 찜 목록 모달 팝업창 -->
+    <div class="modal-overlay" id="favorite-modal" onclick="closeFavoriteModal(event)">
+        <div class="favorite-modal-window" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-heart" style="color: #ef4444;"></i> 내가 찜한 맛집</h3>
+                <button class="modal-close-btn" onclick="closeFavoriteModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="favorite-modal-body" id="favorite-list-content">
+                <!-- 찜 목록 렌더링 영역 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 카카오 지도 SDK -->
+    <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=1adedc9e3c5d08a47849648c7f6a8864&libraries=services"></script>
+
+    <script>
+        const KAKAO_REST_API_KEY = "e52666e6bae05c61e7906f72e252a161";
+
+        // SVG 커스텀 핀 (파란색 / 노란색)
+        const BLUE_PIN = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42">
+                <path fill="#2b82d9" stroke="#ffffff" stroke-width="2" d="M16 0C7.16 0 0 7.16 0 16c0 10.8 16 26 16 26s16-15.2 16-26C32 7.16 24.84 0 16 0z"/>
+                <circle cx="16" cy="15" r="6" fill="#ffffff"/>
+            </svg>
+        `);
+
+        const YELLOW_PIN = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="38" viewBox="0 0 32 42">
+                <path fill="#f1b40e" stroke="#ffffff" stroke-width="2" d="M16 0C7.16 0 0 7.16 0 16c0 10.8 16 26 16 26s16-15.2 16-26C32 7.16 24.84 0 16 0z"/>
+                <circle cx="16" cy="15" r="5" fill="#ffffff"/>
+            </svg>
+        `);
+
+        let mainMap = null;
+        let modalMap = null;
+        let mainMarkers = [];
+        let modalMarkers = [];
+        let mainInfoWindow = null;
+        let modalInfoWindow = null;
+        let currentSelectedPlace = null;
+        let currentPlaces = []; // 현재 검색된 장소 목록 보관용
+
+        // 찜 목록 저장 배열
+        let favoriteList = [];
+
+        document.addEventListener("DOMContentLoaded", function () {
+            initMainMap();
+            // 초기 화면: 대전 맛집 기본 표출
+            fetchRestaurants("대전 맛집");
+        });
+
+        // 1. 메인 지도 초기화
+        function initMainMap() {
+            const container = document.getElementById('map');
+            const options = {
+                center: new kakao.maps.LatLng(36.3504, 127.3845),
+                level: 4
+            };
+            mainMap = new kakao.maps.Map(container, options);
+            mainInfoWindow = new kakao.maps.InfoWindow({ zIndex: 10 });
+        }
+
+        function searchByInput() {
+            const query = document.getElementById('search-input').value.trim();
+            if (!query) return alert("검색어를 입력해주세요.");
+            fetchRestaurants(query);
+        }
+
+        function searchTag(tag) {
+            document.getElementById('search-input').value = tag;
+            fetchRestaurants(tag);
+        }
+
+        // 2. 맛집 검색 (FD6 음식점)
+        async function fetchRestaurants(query) {
+            const emptyState = document.getElementById('empty-state');
+            const listEl = document.getElementById('restaurant-list');
+
+            emptyState.style.display = "none";
+            listEl.style.display = "flex";
+            listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>실시간 맛집을 탐색 중입니다...</p>";
+
+            const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(query)}&category_group_code=FD6&size=10`;
+
+            try {
+                const res = await fetch(url, {
+                    headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
+                });
+                const data = await res.json();
+                currentPlaces = data.documents || [];
+                renderList(currentPlaces);
+            } catch (err) {
+                console.error(err);
+                listEl.innerHTML = "<p style='text-align:center; color:red; padding:30px;'>맛집 정보를 불러오지 못했습니다.</p>";
+            }
+        }
+
+        function renderList(places) {
+            const listEl = document.getElementById('restaurant-list');
+            listEl.innerHTML = "";
+            clearMarkers(mainMarkers);
+
+            if (!places || places.length === 0) {
+                listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>검색 결과가 없습니다.</p>";
+                return;
+            }
+
+            places.forEach((place, index) => {
+                const category = place.category_name.split('>').pop().trim() || '음식점';
+                const isFavorite = favoriteList.some(item => item.id === place.id);
+                const heartIcon = isFavorite ? "❤️" : "🤍";
+
+                const card = document.createElement('div');
+                card.className = 'rest-card';
+                card.id = `rest-${place.id}`;
+                card.innerHTML = `
+                    <div class="rest-card-info" onclick='selectPlace(${JSON.stringify(place)})'>
+                        <span class="rest-card-badge">${category}</span>
+                        <h4>${index + 1}. ${place.place_name}</h4>
+                        <p>📍 ${place.road_address_name || place.address_name}</p>
+                        <p>📞 ${place.phone || '전화번호 정보 없음'}</p>
+                    </div>
+                    <button class="heart-btn" id="fav-btn-${place.id}" title="찜하기" onclick='toggleFavorite(event, ${JSON.stringify(place)})'>
+                        ${heartIcon}
+                    </button>
+                `;
+                listEl.appendChild(card);
+
+                if (index === 0) selectPlace(place);
+            });
+        }
+
+        // 3. 맛집 선택 시 메인 지도 갱신 & 버튼 활성화
+		function selectPlace(place) {
+
+		    currentSelectedPlace = place;
+
+		    localStorage.setItem("restaurantName", place.place_name);
+		    localStorage.setItem("restaurantAddress",
+		        place.road_address_name || place.address_name);
+		    localStorage.setItem("restaurantLat", place.y);
+		    localStorage.setItem("restaurantLng", place.x);
+            document.querySelectorAll('.rest-card').forEach(c => c.classList.remove('active'));
+            const activeCard = document.getElementById(`rest-${place.id}`);
+            if (activeCard) activeCard.classList.add('active');
+
+            const lat = parseFloat(place.y);
+            const lng = parseFloat(place.x);
+            const position = new kakao.maps.LatLng(lat, lng);
+
+            mainMap.relayout();
+            mainMap.panTo(position);
+            mainMap.setLevel(3);
+
+            clearMarkers(mainMarkers);
+
+            // 메인 화면 맛집 마커 (파란색)
+            const markerSize = new kakao.maps.Size(28, 40);
+            const markerImg = new kakao.maps.MarkerImage(BLUE_PIN, markerSize);
+            const marker = new kakao.maps.Marker({
+                position: position,
+                map: mainMap,
+                image: markerImg
+            });
+            mainMarkers.push(marker);
+
+            mainInfoWindow.setContent(`<div class="info-bubble">🍴 ${place.place_name}</div>`);
+            mainInfoWindow.open(mainMap, marker);
+
+            document.getElementById('selected-name').innerText = place.place_name;
+            document.getElementById('selected-sub').innerHTML = `
+                주소: ${place.road_address_name || place.address_name} | 
+                <a href="${place.place_url}" target="_blank" style="color:#2ba6cf; text-decoration:none; font-weight:bold;">🔗 카카오맵 바로가기</a>
+            `;
+
+            // 주변 관광지 같이 보기 버튼 노출
+            document.getElementById('open-modal-btn').style.display = "inline-block";
+        }
+
+        // =========================
+        // 찜 토글 및 동기화 처리
+        // =========================
+        function toggleFavorite(event, place) {
+            event.stopPropagation(); // 카드 클릭(지도 이동) 방지
+
+            const index = favoriteList.findIndex(item => item.id === place.id);
+            const targetBtn = document.getElementById(`fav-btn-${place.id}`);
+
+            if (index > -1) {
+                favoriteList.splice(index, 1);
+                if (targetBtn) targetBtn.innerText = "🤍";
+            } else {
+                favoriteList.push({
+                    id: place.id,
+                    name: place.place_name,
+                    address: place.road_address_name || place.address_name,
+                    phone: place.phone,
+                    x: place.x,
+                    y: place.y,
+                    place_url: place.place_url,
+                    category_name: place.category_name
+                });
+                if (targetBtn) targetBtn.innerText = "❤️";
+            }
+        }
+
+        function openFavoriteModal() {
+            const modal = document.getElementById("favorite-modal");
+            const content = document.getElementById("favorite-list-content");
+            content.innerHTML = "";
+
+            if (favoriteList.length === 0) {
+                content.innerHTML = `
+                    <div style="text-align: center; padding: 40px 0; color: #8293a1;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">💔</div>
+                        <p style="font-size: 14px;">아직 찜한 맛집이 없습니다.</p>
+                    </div>
+                `;
+            } else {
+                favoriteList.forEach((item, index) => {
+                    const div = document.createElement("div");
+                    div.className = "fav-item";
+                    div.innerHTML = `
+                        <div class="fav-item-info" onclick='clickFavPlace(${JSON.stringify(item)})'>
+                            <h5>${index + 1}. ${item.name}</h5>
+                            <p>📍 ${item.address}</p>
+                            <p>📞 ${item.phone || '전화번호 정보 없음'}</p>
+                        </div>
+                        <button class="fav-del-btn" onclick="removeFavorite('${item.id}')" title="찜 취소">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    `;
+                    content.appendChild(div);
+                });
+            }
+            modal.style.display = "flex";
+        }
+
+        function closeFavoriteModal(event) {
+            if (event && event.target !== event.currentTarget && !event.target.closest('.modal-close-btn')) {
+                return;
+            }
+            document.getElementById("favorite-modal").style.display = "none";
+        }
+
+        function removeFavorite(id) {
+            const index = favoriteList.findIndex(item => item.id === id);
+            if (index > -1) {
+                favoriteList.splice(index, 1);
+            }
+            const targetBtn = document.getElementById(`fav-btn-${id}`);
+            if (targetBtn) targetBtn.innerText = "🤍";
+
+            openFavoriteModal(); // 팝업 재렌더링
+        }
+
+        // 찜 모달에서 특정 맛집 클릭 시 지도로 바로 이동
+        function clickFavPlace(place) {
+            closeFavoriteModal();
+            selectPlace({
+                id: place.id,
+                place_name: place.name,
+                road_address_name: place.address,
+                address_name: place.address,
+                phone: place.phone,
+                x: place.x,
+                y: place.y,
+                place_url: place.place_url,
+                category_name: place.category_name || '음식점'
+            });
+        }
+
+        // =========================
+        // 주변 관광지 모달 로직
+        // =========================
+        async function openTourModal() {
+            if (!currentSelectedPlace) return;
+
+            const modal = document.getElementById('tour-modal');
+            modal.style.display = "flex";
+            document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-map-location-dot"></i> [${currentSelectedPlace.place_name}] 주변 관광지`;
+
+            const lat = parseFloat(currentSelectedPlace.y);
+            const lng = parseFloat(currentSelectedPlace.x);
+            const placePos = new kakao.maps.LatLng(lat, lng);
+
+            setTimeout(() => {
+                if (!modalMap) {
+                    const container = document.getElementById('modal-map');
+                    modalMap = new kakao.maps.Map(container, { center: placePos, level: 5 });
+                    modalInfoWindow = new kakao.maps.InfoWindow({ zIndex: 10 });
+                } else {
+                    modalMap.relayout();
+                    modalMap.setCenter(placePos);
+                    modalMap.setLevel(5);
+                }
+
+                clearMarkers(modalMarkers);
+
+                // 1) 맛집 마커 (파란색)
+                const blueSize = new kakao.maps.Size(30, 42);
+                const blueImg = new kakao.maps.MarkerImage(BLUE_PIN, blueSize);
+                const restMarker = new kakao.maps.Marker({
+                    position: placePos,
+                    map: modalMap,
+                    image: blueImg
+                });
+                modalMarkers.push(restMarker);
+
+                modalInfoWindow.setContent(`<div class="info-bubble">🍴 ${currentSelectedPlace.place_name} (선택된 맛집)</div>`);
+                modalInfoWindow.open(modalMap, restMarker);
+
+                // 2) 주변 관광지(AT4) 검색
+                fetchModalTourList(lat, lng);
+            }, 100);
+        }
+
+        function closeTourModal(event) {
+            if (event && event.target !== event.currentTarget && !event.target.closest('.modal-close-btn')) {
+                return;
+            }
+            document.getElementById('tour-modal').style.display = "none";
+        }
+
+        async function fetchModalTourList(lat, lng) {
+            const listEl = document.getElementById('modal-tour-list');
+            listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>반경 3km 내 관광명소를 탐색 중입니다...</p>";
+
+            const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=AT4&x=${lng}&y=${lat}&radius=3000&sort=distance&size=10`;
+
+            try {
+                const res = await fetch(url, {
+                    headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
+                });
+                const data = await res.json();
+                renderModalTourList(data.documents);
+            } catch (err) {
+                console.error(err);
+                listEl.innerHTML = "<p style='text-align:center; color:red; padding:30px;'>관광지 정보를 불러오지 못했습니다.</p>";
+            }
+        }
+
+        function renderModalTourList(tours) {
+            const listEl = document.getElementById('modal-tour-list');
+            listEl.innerHTML = "";
+
+            if (!tours || tours.length === 0) {
+                listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>반경 3km 이내에 등록된 관광지가 없습니다.</p>";
+                return;
+            }
+
+            const yellowSize = new kakao.maps.Size(26, 38);
+            const yellowImg = new kakao.maps.MarkerImage(YELLOW_PIN, yellowSize);
+
+            tours.forEach(tour => {
+                const tourPos = new kakao.maps.LatLng(parseFloat(tour.y), parseFloat(tour.x));
+
+                const tourMarker = new kakao.maps.Marker({
+                    position: tourPos,
+                    map: modalMap,
+                    image: yellowImg
+                });
+                modalMarkers.push(tourMarker);
+
+                kakao.maps.event.addListener(tourMarker, 'click', function () {
+                    modalInfoWindow.setContent(`<div class="info-bubble">🏞️ ${tour.place_name} (${tour.distance}m)</div>`);
+                    modalInfoWindow.open(modalMap, tourMarker);
+                });
+
+                const card = document.createElement('div');
+                card.className = 'tour-card';
+                card.innerHTML = `
+                    <span class="tour-card-badge">관광명소</span>
+                    <h5>${tour.place_name}</h5>
+                    <p>📏 맛집과의 거리: 약 <strong>${tour.distance}m</strong></p>
+                    <p>📍 ${tour.road_address_name || tour.address_name}</p>
+                `;
+                card.onclick = () => {
+                    modalMap.panTo(tourPos);
+                    modalInfoWindow.setContent(`<div class="info-bubble">🏞️ ${tour.place_name} (${tour.distance}m)</div>`);
+                    modalInfoWindow.open(modalMap, tourMarker);
+                };
+                listEl.appendChild(card);
+            });
+        }
+
+        function clearMarkers(markerArr) {
+            markerArr.forEach(m => m.setMap(null));
+            markerArr.length = 0;
+        }
+    </script>
+</body>
+</html>
