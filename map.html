@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-	
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>맛따라 여행따라 - food & travel</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
@@ -449,7 +449,7 @@
         .tour-card h5 { font-size: 0.95rem; margin-bottom: 4px; color: #202b36; }
         .tour-card p { font-size: 0.8rem; color: #6f8090; line-height: 1.4; }
 
-        .info-bubble { padding: 6px 10px; font-size: 0.82rem; font-weight: bold; color: #202b36; text-align: center; }
+        .info-bubble { padding: 8px 12px; font-size: 0.85rem; font-weight: bold; color: #202b36; text-align: center; white-space: nowrap; }
 
         /* 6. 찜 목록 모달 전용 스타일 */
         .favorite-modal-window {
@@ -502,6 +502,93 @@
         .fav-del-btn:hover {
             color: #ef4444;
         }
+		
+        /* 7. 로그인/회원가입 모달 전용 스타일 */
+        .auth-modal-window {
+            background: #ffffff;
+            width: 420px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalFadeIn 0.25s ease-out;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: #f1f5f9;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .auth-tab-btn {
+            flex: 1;
+            padding: 14px 0;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .auth-tab-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .auth-form-wrap {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .auth-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .auth-input-group label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .auth-input-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .auth-input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .auth-submit-btn {
+            background: linear-gradient(135deg, #2ba6cf, #1f8ab0);
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .auth-submit-btn:hover {
+            opacity: 0.92;
+        }
     </style>
 </head>
 <body>
@@ -517,16 +604,22 @@
                 </div>
             </div>
             <div class="header-menu">
-                <!-- 찜한 맛집 (클릭 시 찜 목록 모달 오픈) -->
+                <!-- 찜한 맛집 -->
                 <div class="menu-item" onclick="openFavoriteModal()">
                     <i class="fa-regular fa-heart"></i>
                     <span>찜한 맛집</span>
                 </div>
 
-                <!-- 로그인 버튼 -->
-                <button class="login-btn" type="button" onclick="location.href='#'">로그인</button>
+                <!-- 마이페이지 버튼 (로그인 전에는 숨김, 로그인 성공 시 표시됨) -->
+                <div class="menu-item" id="my-page-btn" style="display: none;">
+                    <i class="fa-regular fa-user"></i>
+                    <span>마이페이지</span>
+                </div>
 
-                <!-- 원형 파란색 햄버거 버튼 -->
+                <!-- 로그인 / 로그아웃 버튼 -->
+                <button class="login-btn" id="header-auth-btn" type="button" onclick="openAuthModal()">로그인</button>
+
+                <!-- 햄버거 버튼 -->
                 <button class="hamburger-btn" type="button">
                     <i class="fa-solid fa-bars"></i>
                 </button>
@@ -568,9 +661,9 @@
                         <div class="twin-icon"><i class="fa-solid fa-plane-departure" style="color:#48a9e6;"></i></div>
                         <h4>오늘은 어디로 ?</h4>
                         <p>여행지 추천 코스를<br>확인해보세요!</p>
-						<button class="twin-btn" onclick="location.href='/trip'">
-						    추천 코스 더보기
-						</button>
+                        <button class="twin-btn" onclick="location.href='/trip'">
+                            추천 코스 더보기
+                        </button>
                     </div>
                 </div>
             </div>
@@ -657,6 +750,52 @@
         </div>
     </div>
 
+    <!-- 로그인 / 회원가입 팝업 모달창 -->
+    <div class="modal-overlay" id="auth-modal" onclick="closeAuthModal(event)">
+        <div class="auth-modal-window" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="auth-modal-title"><i class="fa-solid fa-user-lock"></i> 로그인</h3>
+                <button class="modal-close-btn" onclick="closeAuthModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- 탭 전환 버튼 -->
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab-btn active" id="tab-login" onclick="switchAuthTab('login')">로그인</button>
+                <button type="button" class="auth-tab-btn" id="tab-register" onclick="switchAuthTab('register')">회원가입</button>
+            </div>
+
+            <!-- 1) 로그인 폼 -->
+            <div class="auth-form-wrap" id="login-form-area">
+                <div class="auth-input-group">
+                    <label for="login-id">아이디</label>
+                    <input type="text" id="login-id" placeholder="아이디를 입력하세요">
+                </div>
+                <div class="auth-input-group">
+                    <label for="login-pw">비밀번호</label>
+                    <input type="password" id="login-pw" placeholder="비밀번호를 입력하세요" onkeyup="if(event.key==='Enter') requestLogin()">
+                </div>
+                <button type="button" class="auth-submit-btn" onclick="requestLogin()">로그인</button>
+            </div>
+
+            <!-- 2) 회원가입 폼 -->
+            <div class="auth-form-wrap" id="register-form-area" style="display: none;">
+                <div class="auth-input-group">
+                    <label for="reg-nickname">닉네임</label>
+                    <input type="text" id="reg-nickname" placeholder="사용할 닉네임을 입력하세요">
+                </div>
+                <div class="auth-input-group">
+                    <label for="reg-id">아이디</label>
+                    <input type="text" id="reg-id" placeholder="아이디를 입력하세요">
+                </div>
+                <div class="auth-input-group">
+                    <label for="reg-pw">비밀번호</label>
+                    <input type="password" id="reg-pw" placeholder="비밀번호를 입력하세요" onkeyup="if(event.key==='Enter') requestRegister()">
+                </div>
+                <button type="button" class="auth-submit-btn" onclick="requestRegister()">회원가입 완료</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 카카오 지도 SDK -->
     <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=1adedc9e3c5d08a47849648c7f6a8864&libraries=services"></script>
 
@@ -685,14 +824,16 @@
         let mainInfoWindow = null;
         let modalInfoWindow = null;
         let currentSelectedPlace = null;
-        let currentPlaces = []; // 현재 검색된 장소 목록 보관용
+        let currentPlaces = [];
 
         // 찜 목록 저장 배열
         let favoriteList = [];
 
+        // 로그인된 사용자 정보 보관
+        let currentLoggedInUser = null;
+
         document.addEventListener("DOMContentLoaded", function () {
             initMainMap();
-            // 초기 화면: 대전 맛집 기본 표출
             fetchRestaurants("대전 맛집");
         });
 
@@ -778,15 +919,14 @@
         }
 
         // 3. 맛집 선택 시 메인 지도 갱신 & 버튼 활성화
-		function selectPlace(place) {
+        function selectPlace(place) {
+            currentSelectedPlace = place;
 
-		    currentSelectedPlace = place;
+            localStorage.setItem("restaurantName", place.place_name);
+            localStorage.setItem("restaurantAddress", place.road_address_name || place.address_name);
+            localStorage.setItem("restaurantLat", place.y);
+            localStorage.setItem("restaurantLng", place.x);
 
-		    localStorage.setItem("restaurantName", place.place_name);
-		    localStorage.setItem("restaurantAddress",
-		        place.road_address_name || place.address_name);
-		    localStorage.setItem("restaurantLat", place.y);
-		    localStorage.setItem("restaurantLng", place.x);
             document.querySelectorAll('.rest-card').forEach(c => c.classList.remove('active'));
             const activeCard = document.getElementById(`rest-${place.id}`);
             if (activeCard) activeCard.classList.add('active');
@@ -801,7 +941,6 @@
 
             clearMarkers(mainMarkers);
 
-            // 메인 화면 맛집 마커 (파란색)
             const markerSize = new kakao.maps.Size(28, 40);
             const markerImg = new kakao.maps.MarkerImage(BLUE_PIN, markerSize);
             const marker = new kakao.maps.Marker({
@@ -811,7 +950,11 @@
             });
             mainMarkers.push(marker);
 
-            mainInfoWindow.setContent(`<div class="info-bubble">🍴 ${place.place_name}</div>`);
+            mainInfoWindow.setContent(`
+                <div style="padding: 8px 14px; font-size: 13px; font-weight: bold; color: #202b36; white-space: nowrap; width: max-content; display: inline-block;">
+                    🍴 ${place.place_name}
+                </div>
+            `);
             mainInfoWindow.open(mainMap, marker);
 
             document.getElementById('selected-name').innerText = place.place_name;
@@ -820,7 +963,6 @@
                 <a href="${place.place_url}" target="_blank" style="color:#2ba6cf; text-decoration:none; font-weight:bold;">🔗 카카오맵 바로가기</a>
             `;
 
-            // 주변 관광지 같이 보기 버튼 노출
             document.getElementById('open-modal-btn').style.display = "inline-block";
         }
 
@@ -828,7 +970,7 @@
         // 찜 토글 및 동기화 처리
         // =========================
         function toggleFavorite(event, place) {
-            event.stopPropagation(); // 카드 클릭(지도 이동) 방지
+            event.stopPropagation();
 
             const index = favoriteList.findIndex(item => item.id === place.id);
             const targetBtn = document.getElementById(`fav-btn-${place.id}`);
@@ -898,10 +1040,9 @@
             const targetBtn = document.getElementById(`fav-btn-${id}`);
             if (targetBtn) targetBtn.innerText = "🤍";
 
-            openFavoriteModal(); // 팝업 재렌더링
+            openFavoriteModal();
         }
 
-        // 찜 모달에서 특정 맛집 클릭 시 지도로 바로 이동
         function clickFavPlace(place) {
             closeFavoriteModal();
             selectPlace({
@@ -944,7 +1085,6 @@
 
                 clearMarkers(modalMarkers);
 
-                // 1) 맛집 마커 (파란색)
                 const blueSize = new kakao.maps.Size(30, 42);
                 const blueImg = new kakao.maps.MarkerImage(BLUE_PIN, blueSize);
                 const restMarker = new kakao.maps.Marker({
@@ -954,10 +1094,13 @@
                 });
                 modalMarkers.push(restMarker);
 
-                modalInfoWindow.setContent(`<div class="info-bubble">🍴 ${currentSelectedPlace.place_name} (선택된 맛집)</div>`);
+                modalInfoWindow.setContent(`
+                    <div style="padding: 8px 14px; font-size: 13px; font-weight: bold; color: #202b36; white-space: nowrap; width: max-content; display: inline-block;">
+                        🍴 ${currentSelectedPlace.place_name} (선택된 맛집)
+                    </div>
+                `);
                 modalInfoWindow.open(modalMap, restMarker);
 
-                // 2) 주변 관광지(AT4) 검색
                 fetchModalTourList(lat, lng);
             }, 100);
         }
@@ -1010,7 +1153,11 @@
                 modalMarkers.push(tourMarker);
 
                 kakao.maps.event.addListener(tourMarker, 'click', function () {
-                    modalInfoWindow.setContent(`<div class="info-bubble">🏞️ ${tour.place_name} (${tour.distance}m)</div>`);
+                    modalInfoWindow.setContent(`
+                        <div style="padding: 6px 12px; font-size: 12px; font-weight: bold; color: #202b36; white-space: nowrap; width: max-content; display: inline-block;">
+                            🏞️ ${tour.place_name} (${tour.distance}m)
+                        </div>
+                    `);
                     modalInfoWindow.open(modalMap, tourMarker);
                 });
 
@@ -1024,7 +1171,11 @@
                 `;
                 card.onclick = () => {
                     modalMap.panTo(tourPos);
-                    modalInfoWindow.setContent(`<div class="info-bubble">🏞️ ${tour.place_name} (${tour.distance}m)</div>`);
+                    modalInfoWindow.setContent(`
+                        <div style="padding: 6px 12px; font-size: 12px; font-weight: bold; color: #202b36; white-space: nowrap; width: max-content; display: inline-block;">
+                            🏞️ ${tour.place_name} (${tour.distance}m)
+                        </div>
+                    `);
                     modalInfoWindow.open(modalMap, tourMarker);
                 };
                 listEl.appendChild(card);
@@ -1034,6 +1185,93 @@
         function clearMarkers(markerArr) {
             markerArr.forEach(m => m.setMap(null));
             markerArr.length = 0;
+        }
+
+        // =========================
+        // 로그인 / 회원가입 모달 로직
+        // =========================
+        function openAuthModal() {
+            if (currentLoggedInUser) {
+                if (confirm("로그아웃 하시겠습니까?")) {
+                    currentLoggedInUser = null;
+                    document.getElementById("header-auth-btn").innerText = "로그인";
+                    // 로그아웃 시 마이페이지 버튼 숨기기
+                    document.getElementById("my-page-btn").style.display = "none";
+                    alert("로그아웃되었습니다.");
+                }
+                return;
+            }
+
+            switchAuthTab('login');
+            document.getElementById("auth-modal").style.display = "flex";
+        }
+
+        function closeAuthModal(event) {
+            if (event && event.target !== event.currentTarget && !event.target.closest('.modal-close-btn')) {
+                return;
+            }
+            document.getElementById("auth-modal").style.display = "none";
+        }
+
+        function switchAuthTab(type) {
+            const loginTab = document.getElementById("tab-login");
+            const regTab = document.getElementById("tab-register");
+            const loginForm = document.getElementById("login-form-area");
+            const regForm = document.getElementById("register-form-area");
+            const title = document.getElementById("auth-modal-title");
+
+            if (type === 'login') {
+                loginTab.classList.add("active");
+                regTab.classList.remove("active");
+                loginForm.style.display = "flex";
+                regForm.style.display = "none";
+                title.innerHTML = '<i class="fa-solid fa-user-lock"></i> 로그인';
+            } else {
+                regTab.classList.add("active");
+                loginTab.classList.remove("active");
+                regForm.style.display = "flex";
+                loginForm.style.display = "none";
+                title.innerHTML = '<i class="fa-solid fa-user-plus"></i> 회원가입';
+            }
+        }
+
+        function requestLogin() {
+            const id = document.getElementById("login-id").value.trim();
+            const pw = document.getElementById("login-pw").value.trim();
+
+            if (!id || !pw) {
+                alert("아이디와 비밀번호를 모두 입력해주세요.");
+                return;
+            }
+
+            currentLoggedInUser = { id: id };
+            document.getElementById("header-auth-btn").innerText = "로그아웃";
+            // 로그인 성공 시 마이페이지 버튼 활성화
+            document.getElementById("my-page-btn").style.display = "flex";
+
+            alert(`${id}님, 환영합니다!`);
+
+            document.getElementById("login-id").value = "";
+            document.getElementById("login-pw").value = "";
+            closeAuthModal();
+        }
+
+        function requestRegister() {
+            const nickname = document.getElementById("reg-nickname").value.trim();
+            const id = document.getElementById("reg-id").value.trim();
+            const pw = document.getElementById("reg-pw").value.trim();
+
+            if (!nickname || !id || !pw) {
+                alert("닉네임, 아이디, 비밀번호를 모두 입력해주세요.");
+                return;
+            }
+
+            alert(`회원가입이 완료되었습니다! 로그인해 주세요.`);
+
+            document.getElementById("reg-nickname").value = "";
+            document.getElementById("reg-id").value = "";
+            document.getElementById("reg-pw").value = "";
+            switchAuthTab('login');
         }
     </script>
 </body>
