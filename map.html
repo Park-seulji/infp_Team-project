@@ -1671,37 +1671,60 @@
 		}
 
 		function requestRegister() {
-			const nickname = document.getElementById("reg-nickname").value.trim();
-			const id = document.getElementById("reg-id").value.trim();
-			const pw = document.getElementById("reg-pw").value.trim();
+		    const nickname = document.getElementById("reg-nickname").value.trim();
+		    const id = document.getElementById("reg-id").value.trim();
+		    const pw = document.getElementById("reg-pw").value.trim();
 
-			if (!nickname || !id || !pw) {
-				alert("닉네임, 아이디, 비밀번호를 모두 입력해주세요.");
-				return;
-			}
+		    // 1. 필수값 비어있는지 체크
+		    if (!nickname || !id || !pw) {
+		        alert("닉네임, 아이디, 비밀번호를 모두 입력해주세요.");
+		        return;
+		    }
 
-			fetch('/api/member/register', {
-				method: 'POST',
-				headers: {'Content-Type': 'application/json'},
-				body: JSON.stringify({nickname: nickname, username: id, password: pw})
-			})
-				.then(async res => {
-					if (!res.ok) {
-						const errMsg = await res.text();
-						throw new Error(errMsg);
-					}
-					return res.text();
-				})
-				.then(msg => {
-					alert("회원가입이 완료되었습니다! 로그인해 주세요.");
-					document.getElementById("reg-nickname").value = "";
-					document.getElementById("reg-id").value = "";
-					document.getElementById("reg-pw").value = "";
-					switchAuthTab('login');
-				})
-				.catch(err => {
-					alert(err.message || "회원가입 중 오류가 발생했습니다.");
-				});
+		    // 2. 아이디 검사: 영문 또는 숫자 4~12자
+		    const idRegex = /^[a-zA-Z0-9]{4,12}$/;
+		    if (!idRegex.test(id)) {
+		        alert("아이디는 영문 또는 숫자 4~12자리로 입력해주세요.");
+		        return;
+		    }
+
+		    // 3. 비밀번호 검사: 영문 또는 숫자 4~16자
+		    const pwRegex = /^[a-zA-Z0-9]{4,16}$/;
+		    if (!pwRegex.test(pw)) {
+		        alert("비밀번호는 영문 또는 숫자 4~16자리로 입력해주세요.");
+		        return;
+		    }
+
+		    // 4. 닉네임 검사: 한글, 영문, 숫자 2~20자
+		    const nickRegex = /^[a-zA-Z0-9가-힣]{2,20}$/;
+		    if (!nickRegex.test(nickname)) {
+		        alert("닉네임은 한글, 영문, 숫자 2~20자리로 입력해주세요.");
+		        return;
+		    }
+
+		    // 5. 서버 전송
+		    fetch('/api/member/register', {
+		        method: 'POST',
+		        headers: { 'Content-Type': 'application/json' },
+		        body: JSON.stringify({ nickname: nickname, username: id, password: pw })
+		    })
+		    .then(async res => {
+		        if (!res.ok) {
+		            const errMsg = await res.text();
+		            throw new Error(errMsg);
+		        }
+		        return res.text();
+		    })
+		    .then(msg => {
+		        alert("회원가입이 완료되었습니다! 로그인해 주세요.");
+		        document.getElementById("reg-nickname").value = "";
+		        document.getElementById("reg-id").value = "";
+		        document.getElementById("reg-pw").value = "";
+		        switchAuthTab('login');
+		    })
+		    .catch(err => {
+		        alert(err.message || "회원가입 중 오류가 발생했습니다.");
+		    });
 		}
 
 		// =========================
