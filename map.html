@@ -1171,6 +1171,23 @@
 		let currentLoggedInUser = null;
 
 		document.addEventListener("DOMContentLoaded", function () {
+
+			// 저장된 로그인 정보 불러오기
+			const savedUser = localStorage.getItem("currentLoggedInUser");
+
+			if (savedUser) {
+				try {
+					currentLoggedInUser = JSON.parse(savedUser);
+
+					document.getElementById("header-auth-btn").innerText = "로그아웃";
+					document.getElementById("my-page-btn").style.display = "flex";
+
+				} catch (e) {
+					localStorage.removeItem("currentLoggedInUser");
+					currentLoggedInUser = null;
+				}
+			}
+
 			initMainMap();
 			fetchRestaurants("대전 맛집");
 		});
@@ -1534,8 +1551,11 @@
 			if (currentLoggedInUser) {
 				if (confirm("로그아웃 하시겠습니까?")) {
 					currentLoggedInUser = null;
+					localStorage.removeItem("currentLoggedInUser");
+
 					document.getElementById("header-auth-btn").innerText = "로그인";
 					document.getElementById("my-page-btn").style.display = "none";
+
 					alert("로그아웃되었습니다.");
 				}
 				return;
@@ -1717,20 +1737,32 @@
 
 		function submitReview() {
 			const content = document.getElementById("review-content-input").value.trim();
+
 			if (!content) {
 				alert("리뷰 내용을 입력해주세요.");
 				return;
 			}
 
-			// 백엔드 ReviewController (@PostMapping("/api/reviews")) 호출 (AI 필터링 거침)
+			// 로그인 여부 확인
+			if (!currentLoggedInUser) {
+				alert("로그인 후 리뷰를 작성해주세요.");
+				return;
+			}
+
+			// 백엔드 ReviewController (@PostMapping("/api/reviews")) 호출
 			fetch('/api/reviews', {
 				method: 'POST',
-				headers: {'Content-Type': 'application/json'},
-				body: JSON.stringify({content: content})
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({
+					content: content,
+					username: currentLoggedInUser.username
+				})
 			})
 				.then(async res => {
 					if (!res.ok) {
-						// AI 필터링에 걸린 경우 (400 Bad Request)
+						// AI 필터링에 걸린 경우
 						const errMsg = await res.text();
 						throw new Error(errMsg);
 					}
@@ -1739,7 +1771,7 @@
 				.then(msg => {
 					alert("리뷰가 정상적으로 등록되었습니다!");
 					document.getElementById("review-content-input").value = "";
-					loadReviews(); // 등록 후 최신 리뷰 목록 즉시 새로고침
+					loadReviews();
 				})
 				.catch(err => {
 					alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
