@@ -1,4 +1,4 @@
-package com.yse.dev.Service;
+package com.yse.dev.map.Service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
