@@ -1173,7 +1173,20 @@
 		document.addEventListener("DOMContentLoaded", function () {
 
 			// 저장된 로그인 정보 불러오기
-			
+			const savedUser = localStorage.getItem("currentLoggedInUser");
+
+			if (savedUser) {
+				try {
+					currentLoggedInUser = JSON.parse(savedUser);
+
+					document.getElementById("header-auth-btn").innerText = "로그아웃";
+					document.getElementById("my-page-btn").style.display = "flex";
+
+				} catch (e) {
+					localStorage.removeItem("currentLoggedInUser");
+					currentLoggedInUser = null;
+				}
+			}
 
 			initMainMap();
 			fetchRestaurants("대전 맛집");
