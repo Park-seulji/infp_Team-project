@@ -1783,34 +1783,87 @@
 		// =========================
 		function loadReviews() {
 			const container = document.getElementById("review-list-container");
-			container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">리뷰를 불러오는 중입니다...</p>`;
 
-			// 백엔드 ReviewController (@GetMapping("/api/reviews")) 호출
-			fetch('/api/reviews')
-				.then(res => res.json())
+			if (!container) {
+				console.error("review-list-container를 찾을 수 없습니다.");
+				return;
+			}
+
+			container.innerHTML =
+				`<p style="text-align: center; color: #888; font-size: 0.85rem;">
+					리뷰를 불러오는 중입니다...
+				</p>`;
+
+			if (!currentSelectedPlace) {
+				container.innerHTML =
+					`<p style="text-align: center; color: #888; font-size: 0.85rem;">
+						맛집을 먼저 선택해주세요.
+					</p>`;
+				return;
+			}
+
+			// 현재 선택한 맛집의 카카오 장소 ID
+			const placeId = currentSelectedPlace.id;
+
+			console.log("리뷰 조회 placeId:", placeId);
+
+			fetch("/api/reviews/place/" + encodeURIComponent(placeId))
+				.then(res => {
+					if (!res.ok) {
+						throw new Error("리뷰를 불러오지 못했습니다.");
+					}
+					return res.json();
+				})
 				.then(data => {
 					container.innerHTML = "";
+
 					if (!data || data.length === 0) {
-						container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
+						container.innerHTML =
+							`<p style="text-align: center; color: #888; font-size: 0.85rem;">
+								등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!
+							</p>`;
 						return;
 					}
 
 					// 최신 리뷰가 위로 오도록 역순 출력
 					data.slice().reverse().forEach(rev => {
 						const div = document.createElement("div");
-						div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4;";
-						div.innerHTML = `💬 ${rev.content}`;
+
+						div.style.cssText =
+							"background: #f1f5f9; " +
+							"padding: 10px 14px; " +
+							"border-radius: 8px; " +
+							"font-size: 0.88rem; " +
+							"color: #334155; " +
+							"line-height: 1.4;";
+
+						div.innerHTML = `
+							<strong>${rev.username}</strong>
+							<p style="margin-top: 4px;">${rev.content}</p>
+						`;
+
 						container.appendChild(div);
 					});
 				})
 				.catch(err => {
-					console.error(err);
-					container.innerHTML = `<p style="text-align: center; color: red; font-size: 0.85rem;">리뷰를 불러오지 못했습니다.</p>`;
+					console.error("리뷰 조회 오류:", err);
+
+					container.innerHTML =
+						`<p style="text-align: center; color: red; font-size: 0.85rem;">
+							리뷰를 불러오지 못했습니다.
+						</p>`;
 				});
 		}
 
 		function submitReview() {
-			const content = document.getElementById("review-content-input").value.trim();
+			const input = document.getElementById("review-content-input");
+
+			if (!input) {
+				console.error("review-content-input을 찾을 수 없습니다.");
+				return;
+			}
+
+			const content = input.value.trim();
 
 			if (!content) {
 				alert("리뷰 내용을 입력해주세요.");
@@ -1823,32 +1876,55 @@
 				return;
 			}
 
-			// 백엔드 ReviewController (@PostMapping("/api/reviews")) 호출
-			fetch('/api/reviews', {
-				method: 'POST',
+			// 맛집 선택 여부 확인
+			if (!currentSelectedPlace) {
+				alert("맛집을 먼저 선택해주세요.");
+				return;
+			}
+
+			// 현재 선택한 맛집의 카카오 장소 ID
+			const placeId = currentSelectedPlace.id;
+
+			console.log("리뷰 등록 정보:", {
+				content: content,
+				username: currentLoggedInUser.username,
+				placeId: placeId
+			});
+
+			fetch("/api/reviews", {
+				method: "POST",
 				headers: {
-					'Content-Type': 'application/json'
+					"Content-Type": "application/json"
 				},
 				body: JSON.stringify({
 					content: content,
-					username: currentLoggedInUser.username
+					username: currentLoggedInUser.username,
+					placeId: placeId
 				})
 			})
 				.then(async res => {
 					if (!res.ok) {
-						// AI 필터링에 걸린 경우
 						const errMsg = await res.text();
 						throw new Error(errMsg);
 					}
+
 					return res.text();
 				})
 				.then(msg => {
 					alert("리뷰가 정상적으로 등록되었습니다!");
-					document.getElementById("review-content-input").value = "";
+
+					input.value = "";
+
+					// 등록 후 현재 맛집의 리뷰 다시 조회
 					loadReviews();
 				})
 				.catch(err => {
-					alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
+					console.error("리뷰 등록 오류:", err);
+
+					alert(
+						err.message ||
+						"리뷰 등록 중 오류가 발생했습니다."
+					);
 				});
 		}
 
