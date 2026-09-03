@@ -11,40 +11,104 @@ import com.yse.dev.member.Entity.MemberRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor // final 붙은 memberRepository를 스프링이 자동으로 연결(주입)해줌
+@RequiredArgsConstructor
 public class MemberService {
-	// DB와 대화하는 창구 연결
-	private final MemberRepository memberRepository;
 
-	// 1. 회원가입 기능
-	public boolean register(MemberDTO dto) {
-		// 이미 DB에 같은 아이디가 있다면 가입 실패(false) 처리
-		if (memberRepository.existsByUsername(dto.getUsername())) {
-			return false;
-		}
+    private final MemberRepository memberRepository;
 
-		// DTO에 담긴 정보를 실제 DB 테이블용 Member 객체로 옮겨 담기
-		Member member = new Member();
-		member.setUsername(dto.getUsername());
-		member.setPassword(dto.getPassword());
-		member.setNickname(dto.getNickname());
+    // 회원가입
+    public boolean register(MemberDTO dto) {
 
-		// DB에 저장 (JPA의 기본 save 메서드)
-		memberRepository.save(member);
-		return true;
-	}
+        if (memberRepository.existsByUsername(dto.getUsername())) {
+            return false;
+        }
 
-//2. 로그인 검증 기능
-	public boolean login(String username, String password) {
-		// DB에서 해당 아이디로 사용자 조회
-		Optional<Member> findMember = memberRepository.findByUsername(username);
+        Member member = new Member();
 
-		// 1) 아이디가 DB에 없으면 로그인 실패
-		if (findMember.isEmpty()) {
-			return false;
-		}
+        member.setUsername(dto.getUsername());
+        member.setPassword(dto.getPassword());
+        member.setNickname(dto.getNickname());
 
-		// 2) 아이디는 존재하므로, 비밀번호가 일치하는지 확인 (일치하면 true, 틀리면 false)
-		return findMember.get().getPassword().equals(password);
-	}
+        memberRepository.save(member);
+
+        return true;
+    }
+
+    // 로그인
+    public boolean login(String username, String password) {
+
+        Optional<Member> findMember =
+                memberRepository.findByUsername(username);
+
+        if (findMember.isEmpty()) {
+            return false;
+        }
+
+        return findMember.get().getPassword().equals(password);
+    }
+
+    // 회원정보 조회
+    public MemberDTO getMember(String username) {
+
+        Optional<Member> findMember =
+                memberRepository.findByUsername(username);
+
+        if (findMember.isEmpty()) {
+            return null;
+        }
+
+        Member member = findMember.get();
+
+        MemberDTO dto = new MemberDTO();
+
+        dto.setUsername(member.getUsername());
+        dto.setPassword(member.getPassword());
+        dto.setNickname(member.getNickname());
+
+        return dto;
+    }
+
+    // 회원정보 수정
+    public boolean updateMember(String username, MemberDTO dto) {
+
+        Optional<Member> findMember =
+                memberRepository.findByUsername(username);
+
+        if (findMember.isEmpty()) {
+            return false;
+        }
+
+        Member member = findMember.get();
+
+        if (dto.getNickname() != null &&
+            !dto.getNickname().trim().isEmpty()) {
+
+            member.setNickname(dto.getNickname());
+        }
+
+        if (dto.getPassword() != null &&
+            !dto.getPassword().trim().isEmpty()) {
+
+            member.setPassword(dto.getPassword());
+        }
+
+        memberRepository.save(member);
+
+        return true;
+    }
+
+    // 회원탈퇴
+    public boolean deleteMember(String username) {
+
+        Optional<Member> findMember =
+                memberRepository.findByUsername(username);
+
+        if (findMember.isEmpty()) {
+            return false;
+        }
+
+        memberRepository.delete(findMember.get());
+
+        return true;
+    }
 }
