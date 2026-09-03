@@ -81,5 +81,8 @@ public class ReviewService {
 			return "";
 		}
 	}
+	public List<Review> findAll() {
+	    return reviewRepository.findAll();
+	}
 	
 }
