@@ -291,11 +291,11 @@
             내가 작성한 리뷰
         </h3>
 
-        <div id="my-review-list">
-            <p style="color:#888;">
-                리뷰 기능을 연결하는 중입니다.
-            </p>
-        </div>
+		<div id="my-review-list">
+		    <p style="color:#888;">
+		        작성한 리뷰를 불러오는 중입니다...
+		    </p>
+		</div>
 
     </section>
 
@@ -354,7 +354,7 @@
     } else {
 
         loadMember();
-
+		loadMyReviews();
     }
 
 
@@ -523,7 +523,62 @@
 
         });
     }
+	// 내가 작성한 리뷰 조회
+	function loadMyReviews() {
 
+	    const username =
+	        currentUser.username || currentUser.id;
+
+	    fetch(`/api/reviews/my/${encodeURIComponent(username)}`)
+	        .then(res => {
+
+	            if (!res.ok) {
+	                throw new Error();
+	            }
+
+	            return res.json();
+	        })
+	        .then(reviews => {
+
+	            const reviewList =
+	                document.getElementById("my-review-list");
+
+	            if (reviews.length === 0) {
+
+	                reviewList.innerHTML =
+	                    `<p style="color:#888;">
+	                        작성한 리뷰가 없습니다.
+	                    </p>`;
+
+	                return;
+	            }
+
+	            reviewList.innerHTML = "";
+
+	            reviews.forEach(review => {
+
+	                const reviewItem =
+	                    document.createElement("div");
+
+	                reviewItem.style.padding = "15px 0";
+	                reviewItem.style.borderBottom =
+	                    "1px solid #edf1f4";
+
+	                reviewItem.innerHTML = `
+	                    <p>${review.content}</p>
+	                `;
+
+	                reviewList.appendChild(reviewItem);
+	            });
+	        })
+	        .catch(() => {
+
+	            document.getElementById("my-review-list").innerHTML =
+	                `<p style="color:#888;">
+	                    리뷰를 불러오지 못했습니다.
+	                </p>`;
+	        });
+	}
 </script>
 
 </body>
