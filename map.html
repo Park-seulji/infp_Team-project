@@ -1254,6 +1254,7 @@
             }
         }
 
+        // 백엔드 MySQL 연동 로그인
         function requestLogin() {
             const id = document.getElementById("login-id").value.trim();
             const pw = document.getElementById("login-pw").value.trim();
@@ -1263,18 +1264,35 @@
                 return;
             }
 
-            currentLoggedInUser = { id: id };
-            document.getElementById("header-auth-btn").innerText = "로그아웃";
-            // 로그인 성공 시 마이페이지 버튼 활성화
-            document.getElementById("my-page-btn").style.display = "flex";
+            fetch('/api/member/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: id, password: pw })
+            })
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error();
+                }
+                return res.text();
+            })
+            .then(msg => {
+                currentLoggedInUser = { id: id };
+                document.getElementById("header-auth-btn").innerText = "로그아웃";
+                document.getElementById("my-page-btn").style.display = "flex";
 
-            alert(`${id}님, 환영합니다!`);
+                alert(`${id}님, 환영합니다!`);
 
-            document.getElementById("login-id").value = "";
-            document.getElementById("login-pw").value = "";
-            closeAuthModal();
+                document.getElementById("login-id").value = "";
+                document.getElementById("login-pw").value = "";
+                closeAuthModal();
+            })
+            .catch(() => {
+                // 아이디가 없거나 비밀번호가 다를 때
+                alert("다시 입력해주세요.");
+            });
         }
 
+        // 백엔드 MySQL 연동 회원가입
         function requestRegister() {
             const nickname = document.getElementById("reg-nickname").value.trim();
             const id = document.getElementById("reg-id").value.trim();
@@ -1285,12 +1303,28 @@
                 return;
             }
 
-            alert(`회원가입이 완료되었습니다! 로그인해 주세요.`);
-
-            document.getElementById("reg-nickname").value = "";
-            document.getElementById("reg-id").value = "";
-            document.getElementById("reg-pw").value = "";
-            switchAuthTab('login');
+            fetch('/api/member/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nickname: nickname, username: id, password: pw })
+            })
+            .then(async res => {
+                if (!res.ok) {
+                    const errMsg = await res.text();
+                    throw new Error(errMsg);
+                }
+                return res.text();
+            })
+            .then(msg => {
+                alert("회원가입이 완료되었습니다! 로그인해 주세요.");
+                document.getElementById("reg-nickname").value = "";
+                document.getElementById("reg-id").value = "";
+                document.getElementById("reg-pw").value = "";
+                switchAuthTab('login');
+            })
+            .catch(err => {
+                alert(err.message || "회원가입 중 오류가 발생했습니다.");
+            });
         }
     </script>
 </body>
