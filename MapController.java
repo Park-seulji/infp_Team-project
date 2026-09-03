@@ -1,11 +1,11 @@
-package com.yse.dev.Controller;
+package com.yse.dev.map.Controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.yse.dev.Service.MapService;
+import com.yse.dev.map.Service.MapService;
 
 @Controller
 public class MapController {
