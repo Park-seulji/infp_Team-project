@@ -30,7 +30,7 @@ public class ReviewService {
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=";
 
     // 리뷰 작성
-    public String createReview(String content, String username) {
+    public String createReview(String content, String username, String placeId) {
 
         if (isContentInappropriate(content)) {
             throw new IllegalArgumentException(
@@ -40,6 +40,7 @@ public class ReviewService {
         Review review = Review.builder()
                 .content(content)
                 .username(username)
+                .placeId(placeId)
                 .build();
 
         reviewRepository.save(review);
@@ -131,5 +132,11 @@ public class ReviewService {
     public List<Review> findMyReviews(String username) {
 
         return reviewRepository.findByUsername(username);
+    }
+
+    // 특정 식당의 리뷰 조회
+    public List<Review> findReviewsByPlaceId(String placeId) {
+
+        return reviewRepository.findByPlaceId(placeId);
     }
 }
