@@ -346,6 +346,15 @@
             padding: 30px 40px;
             font-family: 'Noto Sans KR', sans-serif;
         }
+        .footer-inner {
+            max-width: 1150px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
 
         /* 5. 공통 모달 팝업 오버레이 */
         .modal-overlay {
@@ -699,43 +708,42 @@
     </main>
 
     <!-- 푸터 -->
-   <footer style="margin-top: 25px; background: #49abc5; color: white; padding: 25px 65px;">
-	    <div style="max-width: 1150px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
-	        
-	        <div style="line-height: 1.5;">
-	            <h3 style="margin: 0 0 5px 0;">🍳 맛따라 여행따라</h3>
-	            <p style="margin: 6px 0; font-size: 13px;">맛집을 따라 새로운 여행을 발견하세요.</p>
-	            <p style="margin: 6px 0; font-size: 13px;">이용약관 | 개인정보처리방침 | 고객센터</p>
-	            <p style="margin: 6px 0; font-size: 13px;">© 2026 맛따라 여행따라. All rights reserved.</p>
-	        </div>
+    <footer>
+        <div class="footer-inner">
+            <div style="line-height: 1.5;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
+                    <span style="font-size: 20px;">🍳</span>
+                    <h3 style="margin: 0; font-size: 1.15rem;">맛따라 여행따라</h3>
+                </div>
+                <p style="margin: 6px 0; font-size: 13px; opacity: 0.95;">맛집을 따라 새로운 여행을 발견하세요.</p>
+                <p style="margin: 6px 0; font-size: 13px; opacity: 0.9;">이용약관 | 개인정보처리방침 | 고객센터</p>
+                <p style="margin: 6px 0; font-size: 12px; opacity: 0.8;">© 2026 맛따라 여행따라. All rights reserved.</p>
+            </div>
 
-	        <div style="text-align: center;">
-	            <p style="margin: 0 0 10px 0; font-size: 13px; font-weight: bold; color: #e3f7ff;">다양한 소식을 받아보세요!</p>
-	            <div style="display: flex; gap: 12px;">
-	                
-	                <!-- 인스타그램 -->
-					<a href="https://www.instagram.com/food.n.travell?igsi=Z3lhcGhkYTMxdm5l&utm_source=qr" target="_blank" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
-					    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
-					    <span style="opacity: 0.9;">Instagram ↗</span>
-					</a>
+            <div style="text-align: center;">
+                <p style="margin: 0 0 10px 0; font-size: 13px; font-weight: bold; color: #e3f7ff;">다양한 소식을 받아보세요!</p>
+                <div style="display: flex; gap: 12px;">
+                    <!-- 인스타그램 -->
+                    <a href="https://www.instagram.com/food.n.travell?igsi=Z3lhcGhkYTMxdm5l&utm_source=qr" target="_blank" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                        <span style="opacity: 0.9;">Instagram ↗</span>
+                    </a>
 
-	                <!-- 유튜브 -->
-	                <a href="https://www.youtube.com" target="_blank" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
-	                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" alt="YouTube" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
-	                    <span style="opacity: 0.9;">YouTube ↗</span>
-	                </a>
+                    <!-- 유튜브 -->
+                    <a href="https://www.youtube.com" target="_blank" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" alt="YouTube" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                        <span style="opacity: 0.9;">YouTube ↗</span>
+                    </a>
 
-	                <!-- 블로그 (네이버 로고) -->
-					<a href="https://section.blog.naver.com" target="_blank" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
-					    <img src="https://blog.naver.com/favicon.ico" alt="Blog" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); background: #000000; padding: 7px; box-sizing: border-box;">
-					    <span style="opacity: 0.9;">블로그 ↗</span>
-					</a>
-
-	            </div>
-	        </div>
-
-	    </div>
-	</footer>
+                    <!-- 블로그 (네이버 로고) -->
+                    <a href="https://section.blog.naver.com" target="_blank" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
+                        <img src="https://blog.naver.com/favicon.ico" alt="Blog" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); background: #000000; padding: 7px; box-sizing: border-box;">
+                        <span style="opacity: 0.9;">블로그 ↗</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <!-- 주변 관광지 팝업 모달창 -->
     <div class="modal-overlay" id="tour-modal" onclick="closeTourModal(event)">
@@ -1339,7 +1347,6 @@
             if (!currentSelectedPlace) return;
             document.getElementById("review-modal").style.display = "flex";
             
-            // 로그인 여부에 따라 작성 폼 제어
             if (currentLoggedInUser) {
                 document.getElementById("review-write-section").style.display = "block";
                 document.getElementById("review-login-alert").style.display = "none";
