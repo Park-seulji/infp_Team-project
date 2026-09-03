@@ -1302,84 +1302,179 @@
             }
         }
 
-        function requestLogin() {
-            const id = document.getElementById("login-id").value.trim();
-            const pw = document.getElementById("login-pw").value.trim();
+		// =========================
+		        // 백엔드 연동: 로그인 / 회원가입
+		        // =========================
+		        function requestLogin() {
+		            const id = document.getElementById("login-id").value.trim();
+		            const pw = document.getElementById("login-pw").value.trim();
 
-            if (!id || !pw) {
-                alert("아이디와 비밀번호를 모두 입력해주세요.");
-                return;
-            }
+		            if (!id || !pw) {
+		                alert("아이디와 비밀번호를 모두 입력해주세요.");
+		                return;
+		            }
 
-            currentLoggedInUser = { id: id };
-            document.getElementById("header-auth-btn").innerText = "로그아웃";
-            document.getElementById("my-page-btn").style.display = "flex";
+		            fetch('/api/member/login', {
+		                method: 'POST',
+		                headers: { 'Content-Type': 'application/json' },
+		                body: JSON.stringify({ username: id, password: pw })
+		            })
+		            .then(res => {
+		                if (!res.ok) throw new Error();
+		                return res.text();
+		            })
+		            .then(msg => {
+		                currentLoggedInUser = { id: id };
+		                document.getElementById("header-auth-btn").innerText = "로그아웃";
+		                document.getElementById("my-page-btn").style.display = "flex";
 
-            alert(`${id}님, 환영합니다!`);
+		                alert(`${id}님, 환영합니다!`);
 
-            document.getElementById("login-id").value = "";
-            document.getElementById("login-pw").value = "";
-            closeAuthModal();
-        }
+		                document.getElementById("login-id").value = "";
+		                document.getElementById("login-pw").value = "";
+		                closeAuthModal();
+		            })
+		            .catch(() => {
+		                alert("다시 입력해주세요.");
+		            });
+		        }
 
-        function requestRegister() {
-            const nickname = document.getElementById("reg-nickname").value.trim();
-            const id = document.getElementById("reg-id").value.trim();
-            const pw = document.getElementById("reg-pw").value.trim();
+		        function requestRegister() {
+		            const nickname = document.getElementById("reg-nickname").value.trim();
+		            const id = document.getElementById("reg-id").value.trim();
+		            const pw = document.getElementById("reg-pw").value.trim();
 
-            if (!nickname || !id || !pw) {
-                alert("닉네임, 아이디, 비밀번호를 모두 입력해주세요.");
-                return;
-            }
+		            if (!nickname || !id || !pw) {
+		                alert("닉네임, 아이디, 비밀번호를 모두 입력해주세요.");
+		                return;
+		            }
 
-            alert(`회원가입이 완료되었습니다! 로그인해 주세요.`);
+		            fetch('/api/member/register', {
+		                method: 'POST',
+		                headers: { 'Content-Type': 'application/json' },
+		                body: JSON.stringify({ nickname: nickname, username: id, password: pw })
+		            })
+		            .then(async res => {
+		                if (!res.ok) {
+		                    const errMsg = await res.text();
+		                    throw new Error(errMsg);
+		                }
+		                return res.text();
+		            })
+		            .then(msg => {
+		                alert("회원가입이 완료되었습니다! 로그인해 주세요.");
+		                document.getElementById("reg-nickname").value = "";
+		                document.getElementById("reg-id").value = "";
+		                document.getElementById("reg-pw").value = "";
+		                switchAuthTab('login');
+		            })
+		            .catch(err => {
+		                alert(err.message || "회원가입 중 오류가 발생했습니다.");
+		            });
+		        }
 
-            document.getElementById("reg-nickname").value = "";
-            document.getElementById("reg-id").value = "";
-            document.getElementById("reg-pw").value = "";
-            switchAuthTab('login');
-        }
+		        // =========================
+		        // 백엔드 연동: 리뷰 조회 및 등록
+		        // =========================
+		        function loadReviews() {
+		            const container = document.getElementById("review-list-container");
+		            container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">리뷰를 불러오는 중입니다...</p>`;
 
-        // =========================
-        // 리뷰 모달 및 관련 로직
-        // =========================
-        function openReviewModal() {
-            if (!currentSelectedPlace) return;
-            document.getElementById("review-modal").style.display = "flex";
-            
-            if (currentLoggedInUser) {
-                document.getElementById("review-write-section").style.display = "block";
-                document.getElementById("review-login-alert").style.display = "none";
-            } else {
-                document.getElementById("review-write-section").style.display = "none";
-                document.getElementById("review-login-alert").style.display = "block";
-            }
-            
-            loadReviews();
-        }
+		            // 백엔드 ReviewController (@GetMapping("/api/reviews")) 호출
+		            fetch('/api/reviews')
+		                .then(res => res.json())
+		                .then(data => {
+		                    container.innerHTML = "";
+		                    if (!data || data.length === 0) {
+		                        container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
+		                        return;
+		                    }
 
-        function closeReviewModal(event) {
-            if (event && event.target !== event.currentTarget && !event.target.closest('.modal-close-btn')) {
-                return;
-            }
-            document.getElementById("review-modal").style.display = "none";
-        }
+		                    // 최신 리뷰가 위로 오도록 역순 출력
+		                    data.slice().reverse().forEach(rev => {
+		                        const div = document.createElement("div");
+		                        div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4;";
+		                        div.innerHTML = `💬 ${rev.content}`;
+		                        container.appendChild(div);
+		                    });
+		                })
+		                .catch(err => {
+		                    console.error(err);
+		                    container.innerHTML = `<p style="text-align: center; color: red; font-size: 0.85rem;">리뷰를 불러오지 못했습니다.</p>`;
+		                });
+		        }
 
-        function loadReviews() {
-            const container = document.getElementById("review-list-container");
-            container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
-        }
+		        function submitReview() {
+		            const content = document.getElementById("review-content-input").value.trim();
+		            if (!content) {
+		                alert("리뷰 내용을 입력해주세요.");
+		                return;
+		            }
 
-        function submitReview() {
-            const content = document.getElementById("review-content-input").value.trim();
-            if (!content) {
-                alert("리뷰 내용을 입력해주세요.");
-                return;
-            }
-            alert("리뷰가 등록되었습니다.");
-            document.getElementById("review-content-input").value = "";
-            loadReviews();
-        }
+		            // 백엔드 ReviewController (@PostMapping("/api/reviews")) 호출 (AI 필터링 거침)
+		            fetch('/api/reviews', {
+		                method: 'POST',
+		                headers: { 'Content-Type': 'application/json' },
+		                body: JSON.stringify({ content: content })
+		            })
+		            .then(async res => {
+		                if (!res.ok) {
+		                    // AI 필터링에 걸린 경우 (400 Bad Request)
+		                    const errMsg = await res.text();
+		                    throw new Error(errMsg);
+		                }
+		                return res.text();
+		            })
+		            .then(msg => {
+		                alert("리뷰가 정상적으로 등록되었습니다!");
+		                document.getElementById("review-content-input").value = "";
+		                loadReviews(); // 등록 후 최신 리뷰 목록 즉시 새로고침
+		            })
+		            .catch(err => {
+		                alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
+		            });
+		        }
+				
+				// =========================
+				        // 리뷰 모달 열기 / 닫기
+				        // =========================
+				        function openReviewModal() {
+				            if (!currentSelectedPlace) {
+				                alert("맛집을 먼저 선택해주세요.");
+				                return;
+				            }
+
+				            const modal = document.getElementById("review-modal");
+				            if (!modal) return;
+
+				            // 모달 제목에 현재 선택한 맛집 이름 표시
+				            const titleEl = document.getElementById("review-modal-title");
+				            if (titleEl) {
+				                titleEl.innerHTML = `<i class="fa-solid fa-comments"></i> [${currentSelectedPlace.place_name}] 리뷰`;
+				            }
+
+				            // 로그인 여부에 따른 폼 분기
+				            const writeSec = document.getElementById("review-write-section");
+				            const alertSec = document.getElementById("review-login-alert");
+
+				            if (currentLoggedInUser) {
+				                if (writeSec) writeSec.style.display = "block";
+				                if (alertSec) alertSec.style.display = "none";
+				            } else {
+				                if (writeSec) writeSec.style.display = "none";
+				                if (alertSec) alertSec.style.display = "block";
+				            }
+
+				            modal.style.display = "flex";
+				            loadReviews(); // 모달 열리면서 DB에 저장된 리뷰 조회
+				        }
+
+				        function closeReviewModal(event) {
+				            if (event && event.target !== event.currentTarget && !event.target.closest('.modal-close-btn')) {
+				                return;
+				            }
+				            document.getElementById("review-modal").style.display = "none";
+				        }
     </script>
 </body>
 </html>
