@@ -13,6 +13,29 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
+		.toast-message {
+		    position: fixed;
+		    top: 25px;
+		    left: 50%;
+		    transform: translateX(-50%) translateY(-20px);
+		    background: #2e9d63;
+		    color: white;
+		    padding: 14px 25px;
+		    border-radius: 30px;
+		    font-size: 0.9rem;
+		    font-weight: 700;
+		    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+		    opacity: 0;
+		    visibility: hidden;
+		    transition: all 0.4s ease;
+		    z-index: 9999;
+		}
+
+		.toast-message.show {
+		    opacity: 1;
+		    visibility: visible;
+		    transform: translateX(-50%) translateY(0);
+		}
         * {
             box-sizing: border-box;
             margin: 0;
@@ -203,6 +226,11 @@
 
 <body>
 
+	<div id="toast-message" class="toast-message">
+	    <i class="fa-solid fa-circle-check"></i>
+	    수정이 완료되었습니다.
+	</div>
+	
 <header>
     <div class="header-inner">
 
@@ -263,12 +291,24 @@
         </div>
 
 
-        <div class="row">
-            <label>새 비밀번호</label>
-            <input type="password"
-                   id="password"
-                   placeholder="변경할 경우에만 입력">
-        </div>
+		<div class="row">
+		    <label>새 비밀번호</label>
+		    <input type="password"
+		           id="password"
+		           placeholder="변경할 경우에만 입력">
+		</div>
+
+		<div class="row">
+		    <label>새 비밀번호 확인</label>
+		    <input type="password"
+		           id="passwordConfirm"
+		           placeholder="비밀번호를 다시 입력해주세요."
+		           oninput="checkPassword()">
+
+		    <p id="passwordMessage"
+		       style="font-size: 0.8rem; margin-top: 6px;">
+		    </p>
+		</div>
 
 
         <div class="button-area">
@@ -409,7 +449,13 @@
         const password =
             document.getElementById("password").value.trim();
 
+		const passwordConfirm =
+			document.getElementById("passwordConfirm").value.trim();
 
+		if (password && password !== passwordConfirm) {
+			 alert("비밀번호가 일치하지 않습니다.");
+			return;
+		}
         if (!nickname) {
 
             alert("닉네임을 입력해주세요.");
@@ -450,7 +496,7 @@
 
         .then(message => {
 
-            alert(message);
+            showToast();
 
             currentUser.nickname = nickname;
 
@@ -578,6 +624,40 @@
 	                    리뷰를 불러오지 못했습니다.
 	                </p>`;
 	        });
+	}
+	
+	function checkPassword() {
+
+	    const password =
+	        document.getElementById("password").value;
+
+	    const passwordConfirm =
+	        document.getElementById("passwordConfirm").value;
+
+	    const message =
+	        document.getElementById("passwordMessage");
+
+	    if (!passwordConfirm) {
+	        message.innerText = "";
+	        return;
+	    }
+
+	    if (password === passwordConfirm) {
+	        message.innerText = "비밀번호가 일치합니다.";
+	        message.style.color = "#2ba6cf";
+	    } else {
+	        message.innerText = "비밀번호가 일치하지 않습니다.";
+	        message.style.color = "#ef6262";
+	    }
+	}
+	function showToast() {
+	    const toast = document.getElementById("toast-message");
+
+	    toast.classList.add("show");
+
+	    setTimeout(() => {
+	        toast.classList.remove("show");
+	    }, 2500);
 	}
 </script>
 
