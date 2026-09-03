@@ -44,4 +44,9 @@ public class MapController {
     public String trip() {
         return "trip";
     }
+
+    @GetMapping("/mypage")
+    public String mypage() {
+        return "mypage";
+    }
 }
