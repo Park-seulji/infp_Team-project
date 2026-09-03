@@ -29,4 +29,8 @@ public class Review {
     // 리뷰 작성자 아이디
     @Column(nullable = false)
     private String username;
+
+    // 카카오 장소 ID
+    @Column(nullable = true)
+    private String placeId;
 }
