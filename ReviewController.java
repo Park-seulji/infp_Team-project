@@ -33,7 +33,8 @@ public class ReviewController {
             String resultMessage =
                     reviewService.createReview(
                             requestDTO.getContent(),
-                            requestDTO.getUsername()
+                            requestDTO.getUsername(),
+                            requestDTO.getPlaceId()
                     );
 
             return ResponseEntity.ok(resultMessage);
@@ -61,5 +62,14 @@ public class ReviewController {
             @PathVariable("username") String username) {
 
         return reviewService.findMyReviews(username);
+    }
+
+    // 특정 식당의 리뷰 조회
+    @ResponseBody
+    @GetMapping("/api/reviews/place/{placeId}")
+    public List<Review> getReviewsByPlaceId(
+            @PathVariable("placeId") String placeId) {
+
+        return reviewService.findReviewsByPlaceId(placeId);
     }
 }
