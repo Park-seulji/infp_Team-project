@@ -10,4 +10,6 @@ public class ReviewRequestDTO {
     private String content;
 
     private String username;
+    
+    private String placeId;
 }
