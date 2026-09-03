@@ -620,10 +620,13 @@
                 </div>
 
                 <!-- 마이페이지 버튼 (로그인 전에는 숨김, 로그인 성공 시 표시됨) -->
-                <div class="menu-item" id="my-page-btn" style="display: none;">
-                    <i class="fa-regular fa-user"></i>
-                    <span>마이페이지</span>
-                </div>
+				<div class="menu-item" 
+						id="my-page-btn" 
+						style="display: none;" 
+						onclick="location.href='/mypage'">
+				    <i class="fa-regular fa-user"></i>
+				    <span>마이페이지</span>
+				</div>
 
                 <!-- 로그인 / 로그아웃 버튼 -->
                 <button class="login-btn" id="header-auth-btn" type="button" onclick="openAuthModal()">로그인</button>
@@ -1305,39 +1308,78 @@
 		// =========================
 		        // 백엔드 연동: 로그인 / 회원가입
 		        // =========================
-		        function requestLogin() {
-		            const id = document.getElementById("login-id").value.trim();
-		            const pw = document.getElementById("login-pw").value.trim();
+				function requestLogin() {
+				    const id = document.getElementById("login-id").value.trim();
+				    const pw = document.getElementById("login-pw").value.trim();
 
-		            if (!id || !pw) {
-		                alert("아이디와 비밀번호를 모두 입력해주세요.");
-		                return;
-		            }
+				    if (!id || !pw) {
+				        alert("아이디와 비밀번호를 모두 입력해주세요.");
+				        return;
+				    }
 
-		            fetch('/api/member/login', {
-		                method: 'POST',
-		                headers: { 'Content-Type': 'application/json' },
-		                body: JSON.stringify({ username: id, password: pw })
-		            })
-		            .then(res => {
-		                if (!res.ok) throw new Error();
-		                return res.text();
-		            })
-		            .then(msg => {
-		                currentLoggedInUser = { id: id };
-		                document.getElementById("header-auth-btn").innerText = "로그아웃";
-		                document.getElementById("my-page-btn").style.display = "flex";
+				    fetch('/api/member/login', {
+				        method: 'POST',
+				        headers: {
+				            'Content-Type': 'application/json'
+				        },
+				        body: JSON.stringify({
+				            username: id,
+				            password: pw
+				        })
+				    })
+				    .then(res => {
+				        if (!res.ok) {
+				            throw new Error();
+				        }
 
-		                alert(`${id}님, 환영합니다!`);
+				        return res.text();
+				    })
+					.then(msg => {
 
-		                document.getElementById("login-id").value = "";
-		                document.getElementById("login-pw").value = "";
-		                closeAuthModal();
-		            })
-		            .catch(() => {
-		                alert("다시 입력해주세요.");
-		            });
-		        }
+					    // 로그인한 회원 정보 가져오기
+					    fetch(`/api/member/${encodeURIComponent(id)}`)
+					        .then(res => {
+					            if (!res.ok) {
+					                throw new Error();
+					            }
+					            return res.json();
+					        })
+					        .then(member => {
+
+					            // 현재 로그인한 회원 정보 저장
+					            currentLoggedInUser = {
+					                id: id,
+					                username: id,
+					                nickname: member.nickname
+					            };
+
+					            // 마이페이지에서 사용할 수 있도록 저장
+					            localStorage.setItem(
+					                "currentLoggedInUser",
+					                JSON.stringify(currentLoggedInUser)
+					            );
+
+					            // 헤더 로그인 버튼 → 로그아웃
+					            document.getElementById("header-auth-btn").innerText =
+					                "로그아웃";
+
+					            // 마이페이지 메뉴 표시
+					            document.getElementById("my-page-btn").style.display =
+					                "flex";
+
+					            alert(`${member.nickname}님, 환영합니다!`);
+
+					            // 입력창 초기화
+					            document.getElementById("login-id").value = "";
+					            document.getElementById("login-pw").value = "";
+
+					            closeAuthModal();
+					        });
+					})
+					.catch(() => {
+					    alert("다시 입력해주세요.");
+					});
+				}
 
 		        function requestRegister() {
 		            const nickname = document.getElementById("reg-nickname").value.trim();
