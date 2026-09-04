@@ -1,6 +1,12 @@
 package com.yse.dev.review.Entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,7 +16,9 @@ import lombok.NoArgsConstructor;
 @Table(
     name = "restaurant_reactions",
     uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"place_id", "username"})
+        @UniqueConstraint(
+            columnNames = {"place_id", "username"}
+        )
     }
 )
 @Data
@@ -23,15 +31,21 @@ public class RestaurantReaction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 카카오 장소 ID
     @Column(name = "place_id", nullable = false)
     private String placeId;
 
-    // 반응한 사용자
     @Column(nullable = false)
     private String username;
 
-    // LIKE 또는 DISLIKE
     @Column(nullable = false)
     private String reactionType;
+
+    @Column(nullable = true)
+    private String restaurantName;
+
+    @Column(nullable = true)
+    private String restaurantAddress;
+
+    @Column(nullable = true)
+    private String restaurantUrl;
 }
