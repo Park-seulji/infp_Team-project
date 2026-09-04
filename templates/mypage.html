@@ -209,6 +209,38 @@
             justify-content: flex-end;
         }
 
+        /* 리뷰 수정/삭제 버튼 스타일 */
+        .btn-review-action {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            margin-left: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-edit-review {
+            background: #e2f2f8;
+            color: #208caf;
+        }
+
+        .btn-edit-review:hover {
+            background: #2ba6cf;
+            color: white;
+        }
+
+        .btn-delete-review {
+            background: #fde8e8;
+            color: #ef6262;
+        }
+
+        .btn-delete-review:hover {
+            background: #ef6262;
+            color: white;
+        }
+
         footer {
             margin-top: 60px;
             padding: 30px;
@@ -569,81 +601,145 @@
 
         });
     }
-	// 내가 작성한 리뷰 조회
-	function loadMyReviews() {
 
-	    const username =
-	        currentUser.username || currentUser.id;
+    // 내가 작성한 리뷰 조회 (수정/삭제 버튼 포함)
+    function loadMyReviews() {
 
-	    fetch(`/api/reviews/my/${encodeURIComponent(username)}`)
-	        .then(res => {
+        const username =
+            currentUser.username || currentUser.id;
 
-	            if (!res.ok) {
-	                throw new Error();
-	            }
+        fetch(`/api/reviews/my/${encodeURIComponent(username)}`)
+            .then(res => {
 
-	            return res.json();
-	        })
-	        .then(reviews => {
+                if (!res.ok) {
+                    throw new Error();
+                }
 
-	            const reviewList =
-	                document.getElementById("my-review-list");
+                return res.json();
+            })
+            .then(reviews => {
 
-	            if (reviews.length === 0) {
+                const reviewList =
+                    document.getElementById("my-review-list");
 
-	                reviewList.innerHTML =
-	                    `<p style="color:#888;">
-	                        작성한 리뷰가 없습니다.
-	                    </p>`;
+                if (!reviews || reviews.length === 0) {
 
-	                return;
-	            }
+                    reviewList.innerHTML =
+                        `<p style="color:#888;">
+                            작성한 리뷰가 없습니다.
+                        </p>`;
 
-	            reviewList.innerHTML = "";
+                    return;
+                }
 
-	            reviews.forEach(review => {
+                reviewList.innerHTML = "";
 
-	                const reviewItem =
-	                    document.createElement("div");
+                reviews.forEach(review => {
 
-	                reviewItem.style.padding = "15px 0";
-	                reviewItem.style.borderBottom =
-	                    "1px solid #edf1f4";
+                    const reviewItem =
+                        document.createElement("div");
 
-						reviewItem.innerHTML = `
-						    <div style="cursor:pointer;"
-						         onclick="window.open('${review.restaurantUrl}', '_blank')">
+                    reviewItem.style.padding = "15px 0";
+                    reviewItem.style.borderBottom =
+                        "1px solid #edf1f4";
 
-						        <div style="font-weight:bold; font-size:17px; margin-bottom:8px;">
-						            📍 ${review.restaurantName || '식당 정보 없음'}
-						        </div>
+                    // 이스케이프 처리용 안전한 문자열 변환
+                    const escapedContent = (review.content || '').replace(/`/g, '\\`').replace(/'/g, "\\'");
 
-						        <div style="font-size:14px; color:#777; margin-bottom:10px;">
-						            주소: ${review.restaurantAddress || '주소 정보 없음'}
-						        </div>
+                    reviewItem.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                            <div style="font-weight:bold; font-size:17px; cursor:pointer;"
+                                 onclick="if('${review.restaurantUrl}') window.open('${review.restaurantUrl}', '_blank')">
+                                📍 ${review.restaurantName || '식당 정보 없음'}
+                            </div>
 
-						        <div style="font-size:14px; color:#2ba6cf; margin-bottom:10px;">
-						            🔗 카카오맵에서 식당 보기
-						        </div>
+                            <div style="display: flex; gap: 4px;">
+                                <button type="button" class="btn-review-action btn-edit-review"
+                                        onclick="editReview(${review.id}, \`${escapedContent}\`)">
+                                    <i class="fa-solid fa-pen"></i> 수정
+                                </button>
+                                <button type="button" class="btn-review-action btn-delete-review"
+                                        onclick="deleteReview(${review.id})">
+                                    <i class="fa-solid fa-trash"></i> 삭제
+                                </button>
+                            </div>
+                        </div>
 
-						        <p style="margin:0;">
-						            ${review.content}
-						        </p>
+                        <div style="font-size:14px; color:#777; margin-bottom:6px;">
+                            주소: ${review.restaurantAddress || '주소 정보 없음'}
+                        </div>
 
-						    </div>
-						`;
+                        ${review.restaurantUrl ? `
+                            <div style="font-size:13px; color:#2ba6cf; margin-bottom:10px; cursor:pointer;"
+                                 onclick="window.open('${review.restaurantUrl}', '_blank')">
+                                🔗 카카오맵에서 식당 보기
+                            </div>
+                        ` : ''}
 
-	                reviewList.appendChild(reviewItem);
-	            });
-	        })
-	        .catch(() => {
+                        <p style="margin:8px 0 0; color:#333; line-height:1.5;">
+                            ${review.content}
+                        </p>
+                    `;
 
-	            document.getElementById("my-review-list").innerHTML =
-	                `<p style="color:#888;">
-	                    리뷰를 불러오지 못했습니다.
-	                </p>`;
-	        });
-	}
+                    reviewList.appendChild(reviewItem);
+                });
+            })
+            .catch(() => {
+
+                document.getElementById("my-review-list").innerHTML =
+                    `<p style="color:#888;">
+                        리뷰를 불러오지 못했습니다.
+                    </p>`;
+            });
+    }
+
+    // 리뷰 수정
+    function editReview(reviewId, currentContent) {
+        const newContent = prompt("수정할 리뷰 내용을 입력해주세요:", currentContent);
+
+        if (newContent === null) return; // 취소 누른 경우
+        if (!newContent.trim()) return alert("리뷰 내용을 입력해주세요.");
+        if (newContent.trim() === currentContent) return; // 변동 없는 경우
+
+        fetch(`/api/reviews/${reviewId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ content: newContent.trim() })
+        })
+        .then(async res => {
+            const message = await res.text();
+            if (!res.ok) {
+                throw new Error(message);
+            }
+            alert("리뷰가 성공적으로 수정되었습니다.");
+            loadMyReviews(); // 목록 새로고침
+        })
+        .catch(error => {
+            alert(error.message || "리뷰 수정에 실패했습니다.");
+        });
+    }
+
+    // 리뷰 삭제
+    function deleteReview(reviewId) {
+        if (!confirm("정말 이 리뷰를 삭제하시겠습니까?")) return;
+
+        fetch(`/api/reviews/${reviewId}`, {
+            method: 'DELETE'
+        })
+        .then(async res => {
+            const message = await res.text();
+            if (!res.ok) {
+                throw new Error(message);
+            }
+            alert("리뷰가 삭제되었습니다.");
+            loadMyReviews(); // 목록 새로고침
+        })
+        .catch(error => {
+            alert(error.message || "리뷰 삭제에 실패했습니다.");
+        });
+    }
 	
 	function checkPassword() {
 
@@ -669,6 +765,7 @@
 	        message.style.color = "#ef6262";
 	    }
 	}
+
 	function showToast() {
 	    const toast = document.getElementById("toast-message");
 
