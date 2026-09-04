@@ -886,22 +886,47 @@
 
                     reviewItem.innerHTML = `
 
-                        <div class="review-header">
+					<div class="review-header">
 
-                            <div class="review-place">
-                                📍 ${escapeHtml(
-                                    review.restaurantName ||
-                                    "식당 정보 없음"
-                                )}
-                            </div>
+					    <div class="review-place">
 
-                            <button
-                                class="edit-btn"
-                                onclick='editReview(${JSON.stringify(review)})'>
-                                수정
-                            </button>
+					        📍 ${escapeHtml(
 
-                        </div>
+					            review.restaurantName ||
+
+					            "식당 정보 없음"
+
+					        )}
+
+					    </div>
+
+					    <div style="display: flex; gap: 6px;">
+
+					        <button
+
+					            class="edit-btn"
+
+					            onclick='editReview(${JSON.stringify(review)})'>
+
+					            수정
+
+					        </button>
+
+					        <button
+
+					            class="edit-btn"
+
+					            style="color: #ef6262; border-color: #f1caca;"
+
+					            onclick="deleteReview(${review.id})">
+
+					            삭제
+
+					        </button>
+
+					    </div>
+
+					</div>
 
 
                         <div class="review-address">
@@ -1275,16 +1300,39 @@
                         isMyReview
                         ? `
 
-                            <div class="restaurant-review-footer">
+						<div class="restaurant-review-footer">
 
-                                <button
-                                    class="edit-btn"
-                                    onclick='editReview(${JSON.stringify(review)})'
-                                >
-                                    수정
-                                </button>
+						    <div style="display: flex; gap: 6px;">
 
-                            </div>
+						        <button
+
+						            class="edit-btn"
+
+						            onclick='editReview(${JSON.stringify(review)})'
+
+						        >
+
+						            수정
+
+						        </button>
+
+						        <button
+
+						            class="edit-btn"
+
+						            style="color: #ef6262; border-color: #f1caca;"
+
+						            onclick="deleteReview(${review.id})"
+
+						        >
+
+						            삭제
+
+						        </button>
+
+						    </div>
+
+						</div>
 
                         `
                         : ""
@@ -1410,7 +1458,38 @@
         });
 
     }
+	function deleteReview(reviewId) {
+	    if (!confirm("정말 이 리뷰를 삭제하시겠습니까?")) {
+	        return;
+	    }
 
+	    const username = currentUser.username || currentUser.id;
+
+	    fetch(
+	        `/api/reviews/${reviewId}?username=${encodeURIComponent(username)}`,
+	        {
+	            method: "DELETE"
+	        }
+	    )
+	    .then(async res => {
+	        const message = await res.text();
+
+	        if (!res.ok) {
+	            throw new Error(message);
+	        }
+
+	        return message;
+	    })
+	    .then(message => {
+	        alert(message);
+
+	        loadMyReviews();
+	        loadMyReactions();
+	    })
+	    .catch(error => {
+	        alert(error.message || "리뷰 삭제에 실패했습니다.");
+	    });
+	}
 
     // =====================================================
     // 카카오맵 열기
