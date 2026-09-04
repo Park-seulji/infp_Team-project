@@ -1,4 +1,4 @@
-package com.yse.dev.review.Entity;
+package com.yse.dev.review;
 
 import java.util.List;
 
