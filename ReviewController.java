@@ -1,4 +1,4 @@
-package com.yse.dev.review;
+package com.yse.dev.review.Controller;
 
 
 import java.util.List;
@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.yse.dev.review.ReviewRequestDTO;
-import com.yse.dev.review.Review;
-import com.yse.dev.review.ReviewService;
+import com.yse.dev.review.DTO.ReviewRequestDTO;
+import com.yse.dev.review.Entity.Review;
+import com.yse.dev.review.Service.ReviewService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -33,10 +33,13 @@ public class ReviewController {
 
             String resultMessage =
                     reviewService.createReview(
+                    		requestDTO.getPlaceId(),
                             requestDTO.getContent(),
                             requestDTO.getUsername(),
-                            requestDTO.getPlaceId()
-                    );
+                            requestDTO.getRestaurantName(),
+                            requestDTO.getRestaurantAddress(),
+                            requestDTO.getRestaurantUrl()
+                            );
 
             return ResponseEntity.ok(resultMessage);
 
