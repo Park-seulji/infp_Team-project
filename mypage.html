@@ -610,9 +610,28 @@
 	                reviewItem.style.borderBottom =
 	                    "1px solid #edf1f4";
 
-	                reviewItem.innerHTML = `
-	                    <p>${review.content}</p>
-	                `;
+						reviewItem.innerHTML = `
+						    <div style="cursor:pointer;"
+						         onclick="window.open('${review.restaurantUrl}', '_blank')">
+
+						        <div style="font-weight:bold; font-size:17px; margin-bottom:8px;">
+						            📍 ${review.restaurantName || '식당 정보 없음'}
+						        </div>
+
+						        <div style="font-size:14px; color:#777; margin-bottom:10px;">
+						            주소: ${review.restaurantAddress || '주소 정보 없음'}
+						        </div>
+
+						        <div style="font-size:14px; color:#2ba6cf; margin-bottom:10px;">
+						            🔗 카카오맵에서 식당 보기
+						        </div>
+
+						        <p style="margin:0;">
+						            ${review.content}
+						        </p>
+
+						    </div>
+						`;
 
 	                reviewList.appendChild(reviewItem);
 	            });
