@@ -1,6 +1,7 @@
 package com.yse.dev.review.Controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -8,11 +9,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.yse.dev.review.DTO.ReviewRequestDTO;
 import com.yse.dev.review.Entity.Review;
 import com.yse.dev.review.Service.ReviewService;
+import com.yse.dev.review.Service.RestaurantReactionService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,6 +24,10 @@ import lombok.RequiredArgsConstructor;
 public class ReviewController {
 
     private final ReviewService reviewService;
+
+    // 좋아요 / 싫어요 기능
+    private final RestaurantReactionService restaurantReactionService;
+
 
     // 리뷰 작성
     @ResponseBody
@@ -32,13 +39,13 @@ public class ReviewController {
 
             String resultMessage =
                     reviewService.createReview(
-                    		requestDTO.getPlaceId(),
+                            requestDTO.getPlaceId(),
                             requestDTO.getContent(),
                             requestDTO.getUsername(),
                             requestDTO.getRestaurantName(),
                             requestDTO.getRestaurantAddress(),
                             requestDTO.getRestaurantUrl()
-                            );
+                    );
 
             return ResponseEntity.ok(resultMessage);
 
@@ -50,6 +57,7 @@ public class ReviewController {
         }
     }
 
+
     // 전체 리뷰 조회
     @ResponseBody
     @GetMapping("/api/reviews")
@@ -57,6 +65,7 @@ public class ReviewController {
 
         return reviewService.findAll();
     }
+
 
     // 내가 작성한 리뷰 조회
     @ResponseBody
@@ -67,6 +76,7 @@ public class ReviewController {
         return reviewService.findMyReviews(username);
     }
 
+
     // 특정 식당의 리뷰 조회
     @ResponseBody
     @GetMapping("/api/reviews/place/{placeId}")
@@ -74,5 +84,56 @@ public class ReviewController {
             @PathVariable("placeId") String placeId) {
 
         return reviewService.getReviewsByplaceId(placeId);
+    }
+
+
+    // ==========================================
+    // 좋아요 / 싫어요
+    // ==========================================
+
+    // 좋아요 / 싫어요 등록, 변경, 취소
+    @ResponseBody
+    @PostMapping("/api/reactions")
+    public ResponseEntity<?> toggleReaction(
+            @RequestBody Map<String, String> request) {
+
+        try {
+
+            String placeId = request.get("placeId");
+            String username = request.get("username");
+            String reactionType = request.get("reactionType");
+
+            Map<String, Object> result =
+                    restaurantReactionService.toggleReaction(
+                            placeId,
+                            username,
+                            reactionType
+                    );
+
+            return ResponseEntity.ok(result);
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
+    }
+
+
+    // 특정 식당의 좋아요 / 싫어요 개수 조회
+    @ResponseBody
+    @GetMapping("/api/reactions/{placeId}")
+    public ResponseEntity<?> getReaction(
+            @PathVariable("placeId") String placeId,
+            @RequestParam(value = "username", required = false) String username) {
+
+        Map<String, Object> result =
+                restaurantReactionService.getReactionResult(
+                        placeId,
+                        username
+                );
+
+        return ResponseEntity.ok(result);
     }
 }
