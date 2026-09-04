@@ -259,7 +259,7 @@
 			box-shadow: 0 4px 20px rgba(43, 166, 207, 0.1);
 			display: flex;
 			width: 100%;
-			max-width: 420px;
+			max-width: 580px;
 			padding: 24px 16px;
 			border: 1px solid #e1effa;
 		}
@@ -273,11 +273,15 @@
 			padding: 0 12px;
 		}
 
-		.twin-col:first-child {
+		.twin-col:not(:last-child) {
 			border-right: 1px solid #eef3f8;
 		}
 
 		.twin-icon {
+			height: 40px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
 			font-size: 1.4rem;
 			color: #6e8499;
 			margin-bottom: 12px;
@@ -299,6 +303,7 @@
 		}
 
 		.twin-btn {
+			margin-top: auto;
 			width: 100%;
 			padding: 8px 0;
 			border-radius: 20px;
@@ -422,7 +427,6 @@
 			margin-bottom: 2px;
 		}
 
-		/* 하트 찜 버튼 스타일 */
 		.heart-btn {
 			background: none;
 			border: none;
@@ -555,7 +559,6 @@
 				transform: translateY(20px);
 				opacity: 0;
 			}
-
 			to {
 				transform: translateY(0);
 				opacity: 1;
@@ -691,15 +694,6 @@
 			font-size: 0.8rem;
 			color: #6f8090;
 			line-height: 1.4;
-		}
-
-		.info-bubble {
-			padding: 8px 12px;
-			font-size: 0.85rem;
-			font-weight: bold;
-			color: #202b36;
-			text-align: center;
-			white-space: nowrap;
 		}
 
 		/* 6. 찜 목록 모달 전용 스타일 */
@@ -869,7 +863,7 @@
 					<span>찜한 맛집</span>
 				</div>
 
-				<!-- 마이페이지 버튼 (로그인 전에는 숨김, 로그인 성공 시 표시됨) -->
+				<!-- 마이페이지 버튼 (로그인 성공 시 표시됨) -->
 				<div class="menu-item" id="my-page-btn" style="display: none;" onclick="location.href='/mypage'">
 					<i class="fa-regular fa-user"></i>
 					<span>마이페이지</span>
@@ -887,37 +881,47 @@
 			<div class="hero-left">
 				<span class="sub-tag">FOOD x TRAVEL</span>
 				<h2 class="hero-title">맛있는 곳을 찾아<br>여행을 떠나보세요!</h2>
-				<p class="hero-desc">가고 싶은 맛집을 검색하면<br>주변의 여행지까지 같이 찾아드려요.</p>
+				<p class="hero-desc">가고 싶은 맛집을 검색하면<br>주변의 여행지와 날씨까지 같이 찾아드려요.</p>
 
 				<div class="search-box-wrap">
-				    <i class="fa-solid fa-magnifying-glass"></i>
-				    <input type="text" id="search-input" placeholder="지역 또는 맛집을 검색하세요."
-				        onkeyup="if(event.key==='Enter') searchByInput()">
-				    <button onclick="searchByInput()">검색</button>
+					<i class="fa-solid fa-magnifying-glass"></i>
+					<input type="text" id="search-input" placeholder="지역 또는 맛집을 검색하세요."
+						onkeyup="if(event.key==='Enter') searchByInput()">
+					<button onclick="searchByInput()">검색</button>
 				</div>
 
 				<div class="popular-tags">
-					<span>인기 검색</span>
-					    <!-- 자바스크립트에서 DB 데이터를 받아와 버튼을 채워넣을 영역 -->
-					    <div id="popular-keywords" style="display: inline-block;"></div>
+					<span class="popular-label">인기 검색</span>
+					<div id="popular-keywords" style="display: inline-flex; gap: 8px;"></div>
 				</div>
 			</div>
 
 			<div class="hero-right">
 				<div class="twin-card">
+					<!-- 1. 날씨 위젯 -->
+					<div class="twin-col">
+						<div class="twin-icon" id="weather-icon-area">
+							<i class="fa-solid fa-cloud-sun" style="color:#2ba6cf;"></i>
+						</div>
+						<h4 id="weather-title">지금 날씨는?</h4>
+						<p id="weather-recommend-text">날씨 정보를<br>불러오는 중입니다...</p>
+						<button class="twin-btn" id="weather-recommend-btn" onclick="searchRecommendFood()">추천 음식 보기</button>
+					</div>
+
+					<!-- 2. 추천 맛집 -->
 					<div class="twin-col">
 						<div class="twin-icon"><i class="fa-solid fa-utensils"></i></div>
 						<h4>맛집 추천</h4>
 						<p>주변 맛집을<br>추천해드려요</p>
 						<button class="twin-btn" onclick="searchTag('맛집')">추천 맛집 더보기</button>
 					</div>
+
+					<!-- 3. 추천 코스 -->
 					<div class="twin-col">
 						<div class="twin-icon"><i class="fa-solid fa-plane-departure" style="color:#48a9e6;"></i></div>
 						<h4>오늘은 어디로 ?</h4>
 						<p>여행지 추천 코스를<br>확인해보세요!</p>
-						<button class="twin-btn" onclick="location.href='/trip'">
-							추천 코스 더보기
-						</button>
+						<button class="twin-btn" onclick="location.href='/trip'">추천 코스 더보기</button>
 					</div>
 				</div>
 			</div>
@@ -945,17 +949,15 @@
 				<p id="selected-sub">선택한 맛집과 주변 여행지를 찾을 수 있어요.</p>
 				<!-- 버튼 그룹 (주변 관광지 + 리뷰) -->
 				<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px;">
-					<button class="tour-modal-open-btn" id="open-modal-btn" onclick="openTourModal()">🗺️ 주변 관광지 같이
-						보기</button>
+					<button class="tour-modal-open-btn" id="open-modal-btn" onclick="openTourModal()">🗺️ 주변 관광지 같이 보기</button>
 					<button class="tour-modal-open-btn" id="open-review-btn" onclick="openReviewModal()"
-						style="display: none; background: linear-gradient(135deg, #f59f00, #e67e22);">📝 리뷰
-						남기기/보기</button>
+						style="display: none; background: linear-gradient(135deg, #f59f00, #e67e22);">📝 리뷰 남기기/보기</button>
 				</div>
 			</div>
 		</section>
 	</main>
 
-	<!-- 푸터 -->
+	<!-- 푸터 (000.html의 정식 페이지 링크 통합) -->
 	<footer>
 		<div class="footer-inner">
 			<div style="line-height: 1.5;">
@@ -965,9 +967,9 @@
 				</div>
 				<p style="margin: 6px 0; font-size: 13px; opacity: 0.95;">맛집을 따라 새로운 여행을 발견하세요.</p>
 				<p style="margin: 6px 0; font-size: 13px; opacity: 0.9;">
-				    <a href="/terms.html" style="color: inherit; text-decoration: none;">이용약관</a> | 
-				    <a href="/privacy.html" style="color: inherit; text-decoration: none;">개인정보처리방침</a> | 
-				    <a href="/help.html" style="color: inherit; text-decoration: none;">고객센터</a>
+					<a href="/terms.html" style="color: inherit; text-decoration: none;">이용약관</a> | 
+					<a href="/privacy.html" style="color: inherit; text-decoration: none;">개인정보처리방침</a> | 
+					<a href="/help.html" style="color: inherit; text-decoration: none;">고객센터</a>
 				</p>
 				<p style="margin: 6px 0; font-size: 12px; opacity: 0.8;">© 2026 맛따라 여행따라. All rights reserved.</p>
 			</div>
@@ -994,7 +996,7 @@
 						<span style="opacity: 0.9;">YouTube ↗</span>
 					</a>
 
-					<!-- 블로그 (네이버 로고) -->
+					<!-- 블로그 -->
 					<a href="https://section.blog.naver.com" target="_blank"
 						style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
 						<img src="https://blog.naver.com/favicon.ico" alt="Blog"
@@ -1041,17 +1043,15 @@
 				<!-- 리뷰 작성 영역 (로그인 시에만 활성화) -->
 				<div id="review-write-section"
 					style="background: #f8fbfd; padding: 16px; border-radius: 12px; border: 1px solid #e3edf5;">
-					<h4 style="font-size: 0.95rem; margin-bottom: 8px; color: #202b36;">✍️ 솔직한 리뷰를 남겨주세요 (AI 부적절 내용 필터링
-						적용)</h4>
+					<h4 style="font-size: 0.95rem; margin-bottom: 8px; color: #202b36;">✍️ 솔직한 리뷰를 남겨주세요 (AI 부적절 내용 필터링 적용)</h4>
 					<textarea id="review-content-input" placeholder="리뷰 내용을 입력하세요 (비속어, 광고성 내용 작성 불가)"
 						style="width: 100%; height: 80px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; resize: none; font-size: 0.9rem; outline: none;"></textarea>
 					<button type="button" onclick="submitReview()"
-						style="margin-top: 8px; background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; float: right;">리뷰
-						등록</button>
+						style="margin-top: 8px; background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; float: right;">리뷰 등록</button>
 					<div style="clear: both;"></div>
 				</div>
 
-				<!-- 로그인 안 했을 때 안내 영역 -->
+				<!-- 비로그인 안내 -->
 				<div id="review-login-alert"
 					style="display: none; text-align: center; padding: 12px; background: #fff3cd; color: #856404; border-radius: 8px; font-size: 0.85rem; font-weight: bold;">
 					🔒 리뷰를 작성하려면 로그인이 필요합니다. 우측 상단에서 로그인해 주세요!
@@ -1077,12 +1077,9 @@
 		<div class="favorite-modal-window" onclick="event.stopPropagation()">
 			<div class="modal-header">
 				<h3><i class="fa-solid fa-heart" style="color: #ef4444;"></i> 내가 찜한 맛집</h3>
-				<button class="modal-close-btn" onclick="closeFavoriteModal()"><i
-						class="fa-solid fa-xmark"></i></button>
+				<button class="modal-close-btn" onclick="closeFavoriteModal()"><i class="fa-solid fa-xmark"></i></button>
 			</div>
-			<div class="favorite-modal-body" id="favorite-list-content">
-				<!-- 찜 목록 렌더링 영역 -->
-			</div>
+			<div class="favorite-modal-body" id="favorite-list-content"></div>
 		</div>
 	</div>
 
@@ -1142,6 +1139,9 @@
 
 	<script>
 		const KAKAO_REST_API_KEY = "e52666e6bae05c61e7906f72e252a161";
+		const OPENWEATHER_API_KEY = "4add407be1d02427baf6b7d9a111284a";
+		let currentWeatherRecommendFood = "전집";
+		let currentSearchRegion = "대전";
 
 		// SVG 커스텀 핀 (파란색 / 노란색)
 		const BLUE_PIN = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
@@ -1174,17 +1174,13 @@
 		let currentLoggedInUser = null;
 
 		document.addEventListener("DOMContentLoaded", function () {
-
 			// 저장된 로그인 정보 불러오기
 			const savedUser = localStorage.getItem("currentLoggedInUser");
-
 			if (savedUser) {
 				try {
 					currentLoggedInUser = JSON.parse(savedUser);
-
 					document.getElementById("header-auth-btn").innerText = "로그아웃";
 					document.getElementById("my-page-btn").style.display = "flex";
-
 				} catch (e) {
 					localStorage.removeItem("currentLoggedInUser");
 					currentLoggedInUser = null;
@@ -1192,6 +1188,7 @@
 			}
 
 			initMainMap();
+			loadPopularKeywords();
 			fetchRestaurants("대전 맛집");
 		});
 
@@ -1206,69 +1203,55 @@
 			mainInfoWindow = new kakao.maps.InfoWindow({zIndex: 10});
 		}
 
-		// 인기 검색어 자동 로드 (페이지 열릴 때 실행)
-				document.addEventListener("DOMContentLoaded", function() {
+		// 검색 실행 및 인기검색어 카운트 반영
+		function searchByInput() {
+			const query = document.getElementById('search-input').value.trim();
+			if (!query) return alert("검색어를 입력해주세요.");
+
+			fetch(`/api/search/count?keyword=${encodeURIComponent(query)}`, { method: 'POST' })
+				.then(response => {
+					if (!response.ok) throw new Error(`HTTP 상태코드: ${response.status}`);
 					loadPopularKeywords();
-				});
+				})
+				.catch(err => console.error("카운트 증가 실패 상세:", err));
 
-				// 1. 검색 실행 및 DB 카운트 증가 함수
-				function searchByInput() {
-					const query = document.getElementById('search-input').value.trim();
-					if (!query) return alert("검색어를 입력해주세요.");
+			fetchRestaurants(query);
+		}
 
-					console.log("검색 요청 시작:", query);
+		function searchTag(tag) {
+			document.getElementById('search-input').value = tag;
+			searchByInput();
+		}
 
-					// DB에 검색어 카운트 증가 요청
-					fetch(`/api/search/count?keyword=${encodeURIComponent(query)}`, { method: 'POST' })
-						.then(response => {
-							if (!response.ok) throw new Error(`HTTP 에러! 상태코드: ${response.status}`);
-							console.log("카운트 증가 성공");
-							loadPopularKeywords(); // 카운트 올린 후 인기 검색어 목록 즉시 갱신
-						})
-						.catch(err => console.error("카운트 증가 실패 상세:", err));
+		function loadPopularKeywords() {
+			fetch('/api/search/popular')
+				.then(response => {
+					if (!response.ok) throw new Error(`HTTP 상태코드: ${response.status}`);
+					return response.json();
+				})
+				.then(data => {
+					const container = document.getElementById('popular-keywords');
+					if (!container) return;
+					container.innerHTML = '';
 
-					// 맛집 검색 실행
-					fetchRestaurants(query);
-				}
+					if (!data || data.length === 0) {
+						container.innerHTML = '<span style="font-size: 12px; color: #888;">검색 기록이 없습니다.</span>';
+						return;
+					}
 
-				// 2. 인기 태그 클릭 시 검색
-				function searchTag(tag) {
-					document.getElementById('search-input').value = tag;
-					searchByInput(); // 태그 클릭 시에도 DB 카운트 증가 + 검색 동시 작동
-				}
+					data.forEach(item => {
+						const btn = document.createElement('button');
+						btn.className = 'tag-badge';
+						btn.innerText = item.keyword;
+						btn.onclick = function() {
+							searchTag(item.keyword);
+						};
+						container.appendChild(btn);
+					});
+				})
+				.catch(error => console.error('인기 검색어 로드 실패:', error));
+		}
 
-				// 3. 인기 검색어 목록 불러오기
-				function loadPopularKeywords() {
-							fetch('/api/search/popular')
-								.then(response => {
-									if (!response.ok) throw new Error(`HTTP 에러! 상태코드: ${response.status}`);
-									return response.json();
-								})
-								.then(data => {
-									console.log("인기 검색어 데이터:", data);
-									const container = document.getElementById('popular-keywords');
-									if (!container) return;
-									
-									container.innerHTML = '';
-
-									if (!data || data.length === 0) {
-										container.innerHTML = '<span style="font-size: 12px; color: #888;">검색 기록이 없습니다.</span>';
-										return;
-									}
-
-									data.forEach(item => {
-										const btn = document.createElement('button');
-										btn.className = 'tag-badge';
-										// item.keyword로 키워드 표시
-										btn.innerText = item.keyword; 
-										btn.onclick = function() {
-											searchTag(item.keyword);
-										};
-										container.appendChild(btn);
-									});
-								})
-								.catch(error => console.error('인기 검색어 로드 실패:', error));
-						}
 		// 2. 맛집 검색 (FD6 음식점)
 		async function fetchRestaurants(query) {
 			const emptyState = document.getElementById('empty-state');
@@ -1287,6 +1270,12 @@
 				const data = await res.json();
 				currentPlaces = data.documents || [];
 				renderList(currentPlaces);
+
+				if (currentPlaces.length > 0) {
+					const addr = currentPlaces[0].address_name || currentPlaces[0].road_address_name || "";
+					currentSearchRegion = addr.split(" ")[0] || "현재";
+					fetchWeatherForHero(currentPlaces[0].y, currentPlaces[0].x, currentSearchRegion);
+				}
 			} catch (err) {
 				console.error(err);
 				listEl.innerHTML = "<p style='text-align:center; color:red; padding:30px;'>맛집 정보를 불러오지 못했습니다.</p>";
@@ -1328,7 +1317,7 @@
 			});
 		}
 
-		// 3. 맛집 선택 시 메인 지도 갱신 & 버튼 활성화
+		// 3. 맛집 선택 시 지도 갱신 & 날씨 조회 & 버튼 활성화
 		function selectPlace(place) {
 			currentSelectedPlace = place;
 
@@ -1373,7 +1362,12 @@
                 <a href="${place.place_url}" target="_blank" style="color:#2ba6cf; text-decoration:none; font-weight:bold;">🔗 카카오맵 바로가기</a>
             `;
 
-			// 주변 관광지 버튼 및 리뷰 버튼 활성화
+			const addr = place.address_name || place.road_address_name || "";
+			if (addr) {
+				currentSearchRegion = addr.split(" ")[0];
+				fetchWeatherForHero(place.y, place.x, currentSearchRegion);
+			}
+
 			document.getElementById('open-modal-btn').style.display = "inline-block";
 			document.getElementById('open-review-btn').style.display = "inline-block";
 		}
@@ -1383,7 +1377,6 @@
 		// =========================
 		function toggleFavorite(event, place) {
 			event.stopPropagation();
-
 			const index = favoriteList.findIndex(item => item.id === place.id);
 			const targetBtn = document.getElementById(`fav-btn-${place.id}`);
 
@@ -1451,7 +1444,6 @@
 			}
 			const targetBtn = document.getElementById(`fav-btn-${id}`);
 			if (targetBtn) targetBtn.innerText = "🤍";
-
 			openFavoriteModal();
 		}
 
@@ -1607,15 +1599,12 @@
 				if (confirm("로그아웃 하시겠습니까?")) {
 					currentLoggedInUser = null;
 					localStorage.removeItem("currentLoggedInUser");
-
 					document.getElementById("header-auth-btn").innerText = "로그인";
 					document.getElementById("my-page-btn").style.display = "none";
-
 					alert("로그아웃되었습니다.");
 				}
 				return;
 			}
-
 			switchAuthTab('login');
 			document.getElementById("auth-modal").style.display = "flex";
 		}
@@ -1649,9 +1638,6 @@
 			}
 		}
 
-		// =========================
-		// 백엔드 연동: 로그인 / 회원가입
-		// =========================
 		function requestLogin() {
 			const id = document.getElementById("login-id").value.trim();
 			const pw = document.getElementById("login-pw").value.trim();
@@ -1663,247 +1649,203 @@
 
 			fetch('/api/member/login', {
 				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify({
-					username: id,
-					password: pw
-				})
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ username: id, password: pw })
 			})
 				.then(res => {
-					if (!res.ok) {
-						throw new Error();
-					}
-
+					if (!res.ok) throw new Error();
 					return res.text();
 				})
 				.then(msg => {
-
-					// 로그인한 회원 정보 가져오기
 					fetch(`/api/member/${encodeURIComponent(id)}`)
 						.then(res => {
-							if (!res.ok) {
-								throw new Error();
-							}
+							if (!res.ok) throw new Error();
 							return res.json();
 						})
 						.then(member => {
-
-							// 현재 로그인한 회원 정보 저장
 							currentLoggedInUser = {
 								id: id,
 								username: id,
 								nickname: member.nickname
 							};
-
-							// 마이페이지에서 사용할 수 있도록 저장
-							localStorage.setItem(
-								"currentLoggedInUser",
-								JSON.stringify(currentLoggedInUser)
-							);
-
-							// 헤더 로그인 버튼 → 로그아웃
-							document.getElementById("header-auth-btn").innerText =
-								"로그아웃";
-
-							// 마이페이지 메뉴 표시
-							document.getElementById("my-page-btn").style.display =
-								"flex";
-
+							localStorage.setItem("currentLoggedInUser", JSON.stringify(currentLoggedInUser));
+							document.getElementById("header-auth-btn").innerText = "로그아웃";
+							document.getElementById("my-page-btn").style.display = "flex";
 							alert(`${member.nickname}님, 환영합니다!`);
-
-							// 입력창 초기화
 							document.getElementById("login-id").value = "";
 							document.getElementById("login-pw").value = "";
-
 							closeAuthModal();
 						});
 				})
-				.catch(() => {
-					alert("다시 입력해주세요.");
-				});
+				.catch(() => alert("아이디 또는 비밀번호를 다시 확인해주세요."));
 		}
 
 		function requestRegister() {
-		    const nickname = document.getElementById("reg-nickname").value.trim();
-		    const id = document.getElementById("reg-id").value.trim();
-		    const pw = document.getElementById("reg-pw").value.trim();
+			const nickname = document.getElementById("reg-nickname").value.trim();
+			const id = document.getElementById("reg-id").value.trim();
+			const pw = document.getElementById("reg-pw").value.trim();
 
-		    // 1. 필수값 비어있는지 체크
-		    if (!nickname || !id || !pw) {
-		        alert("닉네임, 아이디, 비밀번호를 모두 입력해주세요.");
-		        return;
-		    }
+			if (!nickname || !id || !pw) {
+				alert("닉네임, 아이디, 비밀번호를 모두 입력해주세요.");
+				return;
+			}
 
-		    // 2. 아이디 검사: 영문 또는 숫자 4~12자
-		    const idRegex = /^[a-zA-Z0-9]{4,12}$/;
-		    if (!idRegex.test(id)) {
-		        alert("아이디는 영문 또는 숫자 4~12자리로 입력해주세요.");
-		        return;
-		    }
+			const idRegex = /^[a-zA-Z0-9]{4,12}$/;
+			if (!idRegex.test(id)) {
+				alert("아이디는 영문 또는 숫자 4~12자리로 입력해주세요.");
+				return;
+			}
 
-		    // 3. 비밀번호 검사: 영문 또는 숫자 4~16자
-		    const pwRegex = /^[a-zA-Z0-9]{4,16}$/;
-		    if (!pwRegex.test(pw)) {
-		        alert("비밀번호는 영문 또는 숫자 4~16자리로 입력해주세요.");
-		        return;
-		    }
+			const pwRegex = /^[a-zA-Z0-9]{4,16}$/;
+			if (!pwRegex.test(pw)) {
+				alert("비밀번호는 영문 또는 숫자 4~16자리로 입력해주세요.");
+				return;
+			}
 
-		    // 4. 닉네임 검사: 한글, 영문, 숫자 2~20자
-		    const nickRegex = /^[a-zA-Z0-9가-힣]{2,20}$/;
-		    if (!nickRegex.test(nickname)) {
-		        alert("닉네임은 한글, 영문, 숫자 2~20자리로 입력해주세요.");
-		        return;
-		    }
+			const nickRegex = /^[a-zA-Z0-9가-힣]{2,20}$/;
+			if (!nickRegex.test(nickname)) {
+				alert("닉네임은 한글, 영문, 숫자 2~20자리로 입력해주세요.");
+				return;
+			}
 
-		    // 5. 서버 전송
-		    fetch('/api/member/register', {
-		        method: 'POST',
-		        headers: { 'Content-Type': 'application/json' },
-		        body: JSON.stringify({ nickname: nickname, username: id, password: pw })
-		    })
-		    .then(async res => {
-		        if (!res.ok) {
-		            const errMsg = await res.text();
-		            throw new Error(errMsg);
-		        }
-		        return res.text();
-		    })
-		    .then(msg => {
-		        alert("회원가입이 완료되었습니다! 로그인해 주세요.");
-		        document.getElementById("reg-nickname").value = "";
-		        document.getElementById("reg-id").value = "";
-		        document.getElementById("reg-pw").value = "";
-		        switchAuthTab('login');
-		    })
-		    .catch(err => {
-		        alert(err.message || "회원가입 중 오류가 발생했습니다.");
-		    });
+			fetch('/api/member/register', {
+				method: 'POST',
+				headers: {'Content-Type': 'application/json'},
+				body: JSON.stringify({nickname: nickname, username: id, password: pw})
+			})
+				.then(async res => {
+					if (!res.ok) {
+						const errMsg = await res.text();
+						throw new Error(errMsg);
+					}
+					return res.text();
+				})
+				.then(msg => {
+					alert("회원가입이 완료되었습니다! 로그인해 주세요.");
+					document.getElementById("reg-nickname").value = "";
+					document.getElementById("reg-id").value = "";
+					document.getElementById("reg-pw").value = "";
+					switchAuthTab('login');
+				})
+				.catch(err => {
+					alert(err.message || "회원가입 중 오류가 발생했습니다.");
+				});
 		}
 
 		// =========================
-		// 백엔드 연동: 리뷰 조회 및 등록
+		// 날씨 정보 및 추천 음식 기능
 		// =========================
+		async function fetchWeatherForHero(lat, lng, regionName) {
+			const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&appid=${OPENWEATHER_API_KEY}&units=metric&lang=kr`;
+
+			try {
+				const res = await fetch(url);
+				if (!res.ok) throw new Error();
+				const data = await res.json();
+
+				const temp = Math.round(data.main.temp);
+				const weatherMain = data.weather[0].main;
+				const iconCode = data.weather[0].icon;
+
+				document.getElementById("weather-title").innerText = `지금 ${regionName} (${temp}°C)`;
+				document.getElementById("weather-icon-area").innerHTML = `<img src="https://openweathermap.org/img/wn/${iconCode}.png" style="width: 44px; height: 44px;">`;
+
+				if (weatherMain === "Rain" || weatherMain === "Drizzle") {
+					document.getElementById("weather-recommend-text").innerHTML = "비 오는 날엔<br><strong>전과 막걸리! 🍶</strong>";
+					currentWeatherRecommendFood = "전집";
+				} else if (temp >= 28) {
+					document.getElementById("weather-recommend-text").innerHTML = "무더운 날씨엔<br><strong>시원한 냉면! 🧊</strong>";
+					currentWeatherRecommendFood = "냉면";
+				} else if (weatherMain === "Clear") {
+					document.getElementById("weather-recommend-text").innerHTML = "화창한 날엔<br><strong>야외 카페/디저트 ☕</strong>";
+					currentWeatherRecommendFood = "카페";
+				} else {
+					document.getElementById("weather-recommend-text").innerHTML = "오늘 같은 날엔<br><strong>따끈한 국밥! 🍲</strong>";
+					currentWeatherRecommendFood = "국밥";
+				}
+
+				document.getElementById("weather-recommend-btn").innerText = `추천 ${currentWeatherRecommendFood} 보기`;
+			} catch (err) {
+				console.error(err);
+			}
+		}
+
+		function searchRecommendFood() {
+			const targetQuery = `${currentSearchRegion} ${currentWeatherRecommendFood}`;
+			document.getElementById("search-input").value = targetQuery;
+			fetchRestaurants(targetQuery);
+		}
+
+		// ===================================
+		// 백엔드 연동: 맛집별 리뷰 조회 및 등록
+		// ===================================
 		function loadReviews() {
 			const container = document.getElementById("review-list-container");
+			if (!container) return;
 
-			if (!container) {
-				console.error("review-list-container를 찾을 수 없습니다.");
-				return;
-			}
-
-			container.innerHTML =
-				`<p style="text-align: center; color: #888; font-size: 0.85rem;">
-					리뷰를 불러오는 중입니다...
-				</p>`;
+			container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">리뷰를 불러오는 중입니다...</p>`;
 
 			if (!currentSelectedPlace) {
-				container.innerHTML =
-					`<p style="text-align: center; color: #888; font-size: 0.85rem;">
-						맛집을 먼저 선택해주세요.
-					</p>`;
+				container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">맛집을 먼저 선택해주세요.</p>`;
 				return;
 			}
 
-			// 현재 선택한 맛집의 카카오 장소 ID
 			const placeId = currentSelectedPlace.id;
 
-			console.log("리뷰 조회 placeId:", placeId);
-
+			// 백엔드 컨트롤러 엔드포인트(@GetMapping("/api/reviews/place/{placeId}"))와 정확히 일치
 			fetch("/api/reviews/place/" + encodeURIComponent(placeId))
 				.then(res => {
-					if (!res.ok) {
-						throw new Error("리뷰를 불러오지 못했습니다.");
-					}
+					if (!res.ok) throw new Error("리뷰를 불러오지 못했습니다.");
 					return res.json();
 				})
 				.then(data => {
 					container.innerHTML = "";
-
 					if (!data || data.length === 0) {
-						container.innerHTML =
-							`<p style="text-align: center; color: #888; font-size: 0.85rem;">
-								등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!
-							</p>`;
+						container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
 						return;
 					}
 
-					// 최신 리뷰가 위로 오도록 역순 출력
+					// 최신순으로 정렬하여 닉네임/작성자 및 내용 렌더링
 					data.slice().reverse().forEach(rev => {
 						const div = document.createElement("div");
-
-						div.style.cssText =
-							"background: #f1f5f9; " +
-							"padding: 10px 14px; " +
-							"border-radius: 8px; " +
-							"font-size: 0.88rem; " +
-							"color: #334155; " +
-							"line-height: 1.4;";
-
+						div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4; margin-bottom: 6px;";
 						div.innerHTML = `
-							<strong>${rev.username}</strong>
-							<p style="margin-top: 4px;">${rev.content}</p>
+							<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+								<strong style="color: #1e293b;">💬 ${rev.username || '익명'}</strong>
+							</div>
+							<p style="margin: 0; color: #475569;">${rev.content}</p>
 						`;
-
 						container.appendChild(div);
 					});
 				})
 				.catch(err => {
 					console.error("리뷰 조회 오류:", err);
-
-					container.innerHTML =
-						`<p style="text-align: center; color: red; font-size: 0.85rem;">
-							리뷰를 불러오지 못했습니다.
-						</p>`;
+					container.innerHTML = `<p style="text-align: center; color: red; font-size: 0.85rem;">리뷰를 불러오지 못했습니다.</p>`;
 				});
 		}
 
 		function submitReview() {
 			const input = document.getElementById("review-content-input");
-
-			if (!input) {
-				console.error("review-content-input을 찾을 수 없습니다.");
-				return;
-			}
+			if (!input) return;
 
 			const content = input.value.trim();
+			if (!content) return alert("리뷰 내용을 입력해주세요.");
+			if (!currentLoggedInUser) return alert("로그인 후 리뷰를 작성해주세요.");
+			if (!currentSelectedPlace) return alert("맛집을 먼저 선택해주세요.");
 
-			if (!content) {
-				alert("리뷰 내용을 입력해주세요.");
-				return;
-			}
-
-			// 로그인 여부 확인
-			if (!currentLoggedInUser) {
-				alert("로그인 후 리뷰를 작성해주세요.");
-				return;
-			}
-
-			// 맛집 선택 여부 확인
-			if (!currentSelectedPlace) {
-				alert("맛집을 먼저 선택해주세요.");
-				return;
-			}
-
-			// 현재 선택한 맛집의 카카오 장소 ID
 			const placeId = currentSelectedPlace.id;
 
-			console.log("리뷰 등록 정보:", {
-				content: content,
-				username: currentLoggedInUser.username,
-				placeId: placeId
-			});
-
+			// 스프링 백엔드 DTO(content, username, placeId) 규격에 맞게 전송
 			fetch("/api/reviews", {
 				method: "POST",
-				headers: {
-					"Content-Type": "application/json"
-				},
+				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					content: content,
 					username: currentLoggedInUser.username,
-					placeId: placeId
+					placeId: placeId,
+					restaurantName: currentSelectedPlace.place_name,
+					    restaurantAddress: currentSelectedPlace.road_address_name || currentSelectedPlace.address_name,
+					    restaurantUrl: currentSelectedPlace.place_url
 				})
 			})
 				.then(async res => {
@@ -1911,30 +1853,18 @@
 						const errMsg = await res.text();
 						throw new Error(errMsg);
 					}
-
 					return res.text();
 				})
-				.then(msg => {
+				.then(() => {
 					alert("리뷰가 정상적으로 등록되었습니다!");
-
 					input.value = "";
-
-					// 등록 후 현재 맛집의 리뷰 다시 조회
 					loadReviews();
 				})
 				.catch(err => {
-					console.error("리뷰 등록 오류:", err);
-
-					alert(
-						err.message ||
-						"리뷰 등록 중 오류가 발생했습니다."
-					);
+					alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
 				});
 		}
 
-		// =========================
-		// 리뷰 모달 열기 / 닫기
-		// =========================
 		function openReviewModal() {
 			if (!currentSelectedPlace) {
 				alert("맛집을 먼저 선택해주세요.");
@@ -1944,13 +1874,11 @@
 			const modal = document.getElementById("review-modal");
 			if (!modal) return;
 
-			// 모달 제목에 현재 선택한 맛집 이름 표시
 			const titleEl = document.getElementById("review-modal-title");
 			if (titleEl) {
 				titleEl.innerHTML = `<i class="fa-solid fa-comments"></i> [${currentSelectedPlace.place_name}] 리뷰`;
 			}
 
-			// 로그인 여부에 따른 폼 분기
 			const writeSec = document.getElementById("review-write-section");
 			const alertSec = document.getElementById("review-login-alert");
 
@@ -1963,7 +1891,7 @@
 			}
 
 			modal.style.display = "flex";
-			loadReviews(); // 모달 열리면서 DB에 저장된 리뷰 조회
+			loadReviews();
 		}
 
 		function closeReviewModal(event) {
