@@ -1,6 +1,7 @@
 package com.yse.dev.review.Service;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -22,7 +23,10 @@ public class RestaurantReactionService {
     public Map<String, Object> toggleReaction(
             String placeId,
             String username,
-            String reactionType) {
+            String reactionType,
+            String restaurantName,
+            String restaurantAddress,
+            String restaurantUrl) {
 
         if (placeId == null || placeId.isBlank()) {
             throw new IllegalArgumentException("식당 정보가 없습니다.");
@@ -34,7 +38,6 @@ public class RestaurantReactionService {
 
         if (!"LIKE".equals(reactionType) &&
             !"DISLIKE".equals(reactionType)) {
-
             throw new IllegalArgumentException("잘못된 반응입니다.");
         }
 
@@ -56,6 +59,10 @@ public class RestaurantReactionService {
 
                 // 좋아요 ↔ 싫어요 변경
                 reaction.setReactionType(reactionType);
+                reaction.setRestaurantName(restaurantName);
+                reaction.setRestaurantAddress(restaurantAddress);
+                reaction.setRestaurantUrl(restaurantUrl);
+
                 reactionRepository.save(reaction);
             }
 
@@ -67,6 +74,9 @@ public class RestaurantReactionService {
                             .placeId(placeId)
                             .username(username)
                             .reactionType(reactionType)
+                            .restaurantName(restaurantName)
+                            .restaurantAddress(restaurantAddress)
+                            .restaurantUrl(restaurantUrl)
                             .build();
 
             reactionRepository.save(reaction);
@@ -111,5 +121,12 @@ public class RestaurantReactionService {
         result.put("userReaction", userReaction);
 
         return result;
+    }
+
+    // 내가 좋아요/싫어요한 맛집 조회
+    public List<RestaurantReaction> getMyReactions(
+            String username) {
+
+        return reactionRepository.findByUsername(username);
     }
 }
