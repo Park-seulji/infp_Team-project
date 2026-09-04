@@ -70,6 +70,6 @@ public class ReviewController {
     public List<Review> getReviewsByPlaceId(
             @PathVariable("placeId") String placeId) {
 
-        return reviewService.findReviewsByPlaceId(placeId);
+        return reviewService.getReviewsByplaceId(placeId);
     }
 }
