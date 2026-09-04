@@ -1785,153 +1785,78 @@
 		// =========================
 		// 백엔드 연동: 리뷰 조회 및 등록
 		// =========================
-		function loadReviews() {
-			const container = document.getElementById("review-list-container");
+		function loadReviews(placeId) {
+		    const container = document.getElementById("review-list-container");
+		    if (!container) return;
+		    
+		    container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">리뷰를 불러오는 중입니다...</p>`;
 
-			if (!container) {
-				console.error("review-list-container를 찾을 수 없습니다.");
-				return;
-			}
+		    // 맛집 ID별로 리뷰를 불러오도록 엔드포인트 수정
+		    fetch(`/api/reviews?placeId=${placeId}`)
+		        .then(res => res.json())
+		        .then(data => {
+		            container.innerHTML = "";
+		            if (!data || data.length === 0) {
+		                container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
+		                return;
+		            }
 
-			container.innerHTML =
-				`<p style="text-align: center; color: #888; font-size: 0.85rem;">
-					리뷰를 불러오는 중입니다...
-				</p>`;
-
-			if (!currentSelectedPlace) {
-				container.innerHTML =
-					`<p style="text-align: center; color: #888; font-size: 0.85rem;">
-						맛집을 먼저 선택해주세요.
-					</p>`;
-				return;
-			}
-
-			// 현재 선택한 맛집의 카카오 장소 ID
-			const placeId = currentSelectedPlace.id;
-
-			console.log("리뷰 조회 placeId:", placeId);
-
-			fetch("/api/reviews/place/" + encodeURIComponent(placeId))
-				.then(res => {
-					if (!res.ok) {
-						throw new Error("리뷰를 불러오지 못했습니다.");
-					}
-					return res.json();
-				})
-				.then(data => {
-					container.innerHTML = "";
-
-					if (!data || data.length === 0) {
-						container.innerHTML =
-							`<p style="text-align: center; color: #888; font-size: 0.85rem;">
-								등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!
-							</p>`;
-						return;
-					}
-
-					// 최신 리뷰가 위로 오도록 역순 출력
-					data.slice().reverse().forEach(rev => {
-						const div = document.createElement("div");
-
-						div.style.cssText =
-							"background: #f1f5f9; " +
-							"padding: 10px 14px; " +
-							"border-radius: 8px; " +
-							"font-size: 0.88rem; " +
-							"color: #334155; " +
-							"line-height: 1.4;";
-
-						div.innerHTML = `
-							<strong>${rev.username}</strong>
-							<p style="margin-top: 4px;">${rev.content}</p>
-						`;
-
-						container.appendChild(div);
-					});
-				})
-				.catch(err => {
-					console.error("리뷰 조회 오류:", err);
-
-					container.innerHTML =
-						`<p style="text-align: center; color: red; font-size: 0.85rem;">
-							리뷰를 불러오지 못했습니다.
-						</p>`;
-				});
+		            data.slice().reverse().forEach(rev => {
+		                const div = document.createElement("div");
+		                div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4; margin-bottom: 8px;";
+		                div.innerHTML = `💬 <b>${rev.username || '익명'}</b>: ${rev.content} <span style="font-size: 0.75rem; color: #94a3b8; float: right;">${rev.createdAt || ''}</span>`;
+		                container.appendChild(div);
+		            });
+		        })
+		        .catch(err => {
+		            console.error(err);
+		            container.innerHTML = `<p style="text-align: center; color: red; font-size: 0.85rem;">리뷰를 불러오지 못했습니다.</p>`;
+		        });
 		}
 
-		function submitReview() {
-			const input = document.getElementById("review-content-input");
+		function submitReview( placeId) {
+		    const contentInput = document.getElementById("review-content-input");
+		    const content = contentInput ? contentInput.value.trim() : "";
 
-			if (!input) {
-				console.error("review-content-input을 찾을 수 없습니다.");
-				return;
-			}
+		    if (!content) {
+		        alert("리뷰 내용을 입력해주세요.");
+		        return;
+		    }
 
-			const content = input.value.trim();
+		    if (!currentLoggedInUser) {
+		        alert("로그인 후 리뷰를 작성해주세요.");
+		        return;
+		    }
 
-			if (!content) {
-				alert("리뷰 내용을 입력해주세요.");
-				return;
-			}
-
-			// 로그인 여부 확인
-			if (!currentLoggedInUser) {
-				alert("로그인 후 리뷰를 작성해주세요.");
-				return;
-			}
-
-			// 맛집 선택 여부 확인
-			if (!currentSelectedPlace) {
-				alert("맛집을 먼저 선택해주세요.");
-				return;
-			}
-
-			// 현재 선택한 맛집의 카카오 장소 ID
-			const placeId = currentSelectedPlace.id;
-
-			console.log("리뷰 등록 정보:", {
-				content: content,
-				username: currentLoggedInUser.username,
-				placeId: placeId
-			});
-
-			fetch("/api/reviews", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json"
-				},
-				body: JSON.stringify({
-					content: content,
-					username: currentLoggedInUser.username,
-					placeId: placeId
-				})
-			})
-				.then(async res => {
-					if (!res.ok) {
-						const errMsg = await res.text();
-						throw new Error(errMsg);
-					}
-
-					return res.text();
-				})
-				.then(msg => {
-					alert("리뷰가 정상적으로 등록되었습니다!");
-
-					input.value = "";
-
-					// 등록 후 현재 맛집의 리뷰 다시 조회
-					loadReviews();
-				})
-				.catch(err => {
-					console.error("리뷰 등록 오류:", err);
-
-					alert(
-						err.message ||
-						"리뷰 등록 중 오류가 발생했습니다."
-					);
-				});
+		    // 데이터베이스 Null 에러 방지를 위해  placeId와 username을 함께 전송
+		    fetch('/api/reviews', {
+		        method: 'POST',
+		        headers: {
+		            'Content-Type': 'application/json'
+		        },
+		        body: JSON.stringify({
+		             placeId:  placeId,
+		            content: content,
+		            username: currentLoggedInUser.username
+		        })
+		    })
+		        .then(async res => {
+		            if (!res.ok) {
+		                const errMsg = await res.text();
+		                throw new Error(errMsg);
+		            }
+		            return res.text();
+		        })
+		        .then(msg => {
+		            alert("리뷰가 정상적으로 등록되었습니다!");
+		            if (contentInput) contentInput.value = "";
+		            loadReviews(placeId);
+		        })
+		        .catch(err => {
+		            alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
+		        });
 		}
-
+		
 		// =========================
 		// 리뷰 모달 열기 / 닫기
 		// =========================
