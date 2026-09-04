@@ -1842,7 +1842,10 @@
 				body: JSON.stringify({
 					content: content,
 					username: currentLoggedInUser.username,
-					placeId: placeId
+					placeId: placeId,
+					restaurantName: currentSelectedPlace.place_name,
+					    restaurantAddress: currentSelectedPlace.road_address_name || currentSelectedPlace.address_name,
+					    restaurantUrl: currentSelectedPlace.place_url
 				})
 			})
 				.then(async res => {
