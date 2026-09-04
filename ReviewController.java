@@ -1,4 +1,5 @@
-package com.yse.dev.review.Controller;
+package com.yse.dev.review;
+
 
 import java.util.List;
 
@@ -10,9 +11,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.yse.dev.review.DTO.ReviewRequestDTO;
-import com.yse.dev.review.Entity.Review;
-import com.yse.dev.review.Service.ReviewService;
+import com.yse.dev.review.ReviewRequestDTO;
+import com.yse.dev.review.Review;
+import com.yse.dev.review.ReviewService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -70,6 +71,6 @@ public class ReviewController {
     public List<Review> getReviewsByPlaceId(
             @PathVariable("placeId") String placeId) {
 
-        return reviewService.findReviewsByPlaceId(placeId);
+        return reviewService.getReviewsByplaceId(placeId);
     }
 }
