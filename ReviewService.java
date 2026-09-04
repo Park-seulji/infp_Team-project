@@ -1,4 +1,4 @@
-package com.yse.dev.review;
+package com.yse.dev.review.Service;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -12,6 +12,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+
+import com.yse.dev.review.Entity.Review;
+import com.yse.dev.review.Entity.ReviewRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -34,7 +37,9 @@ public class ReviewService {
     
     
     // 1. 리뷰 작성 (placeId 포함)
-    public String createReview(String placeId, String content, String username) {
+    public String createReview(String placeId, String content, String username,String restaurantName,
+            String restaurantAddress,
+            String restaurantUrl) {
 
     	// 1차 방어선 금칙어 검증 메서드 호출 추가
         checkForbiddenWords(content);
@@ -49,6 +54,9 @@ public class ReviewService {
                 .placeId(placeId)
                 .content(content)
                 .username(username)
+                .restaurantName(restaurantName)
+                .restaurantAddress(restaurantAddress)
+                .restaurantUrl(restaurantUrl)
                 .build();
 
         reviewRepository.save(review);
