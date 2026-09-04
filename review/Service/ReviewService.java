@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -12,7 +11,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import com.yse.dev.review.Entity.Review;
@@ -32,13 +30,10 @@ public class ReviewService {
     private final String GEMINI_API_URL =
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=";
 
-    // 1차 방어선: 무조건 차단할 금칙어 목록
     private final List<String> forbiddenWords = Arrays.asList(
         "바보", "멍청이", "존나", "씨발", "병신", "개새끼", "쓰레기", "죽어", "꺼져"
     );
 
-
-    // 1. 리뷰 작성
     public String createReview(
             String placeId,
             String content,
@@ -47,7 +42,10 @@ public class ReviewService {
             String restaurantAddress,
             String restaurantUrl) {
 
-        // 1차 방어선 금칙어 검증
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("리뷰 내용을 입력해주세요.");
+        }
+
         checkForbiddenWords(content);
 
         if (isContentInappropriate(content)) {
@@ -55,10 +53,9 @@ public class ReviewService {
                     "부적절한 내용이 포함되어있어 리뷰를 등록할 수 없습니다.");
         }
 
-        // Review 객체 생성 및 저장
         Review review = Review.builder()
                 .placeId(placeId)
-                .content(content)
+                .content(content.trim())
                 .username(username)
                 .restaurantName(restaurantName)
                 .restaurantAddress(restaurantAddress)
@@ -70,11 +67,58 @@ public class ReviewService {
         return "리뷰가 등록되었습니다.";
     }
 
+    public String updateReview(
+            Long reviewId,
+            String username,
+            String content) {
 
-    // 1차 방어선 검증 메서드
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("리뷰 내용을 입력해주세요.");
+        }
+
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("리뷰를 찾을 수 없습니다."));
+
+        if (!review.getUsername().equals(username)) {
+            throw new IllegalArgumentException(
+                    "본인이 작성한 리뷰만 수정할 수 있습니다.");
+        }
+
+        checkForbiddenWords(content);
+
+        if (isContentInappropriate(content)) {
+            throw new IllegalArgumentException(
+                    "부적절한 내용이 포함되어있어 리뷰를 수정할 수 없습니다.");
+        }
+
+        review.setContent(content.trim());
+
+        reviewRepository.save(review);
+
+        return "리뷰가 수정되었습니다.";
+    }
+
+    public String deleteReview(
+            Long reviewId,
+            String username) {
+
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("리뷰를 찾을 수 없습니다."));
+
+        if (!review.getUsername().equals(username)) {
+            throw new IllegalArgumentException(
+                    "본인이 작성한 리뷰만 삭제할 수 있습니다.");
+        }
+
+        reviewRepository.delete(review);
+
+        return "리뷰가 삭제되었습니다.";
+    }
+
     private void checkForbiddenWords(String content) {
 
-        // 띄어쓰기 제거 및 소문자 변환
         String cleanedContent =
                 content.replaceAll(" ", "").toLowerCase();
 
@@ -84,16 +128,13 @@ public class ReviewService {
                     word.replaceAll(" ", "").toLowerCase();
 
             if (cleanedContent.contains(cleanedWord)) {
-
                 throw new IllegalArgumentException(
-                        "부적절한 단어('" + word
-                        + "')가 포함되어 있어 리뷰를 등록할 수 없습니다.");
+                        "부적절한 단어('" + word +
+                        "')가 포함되어 있어 리뷰를 등록할 수 없습니다.");
             }
         }
     }
 
-
-    // 부적절한 리뷰인지 확인
     private boolean isContentInappropriate(String content) {
 
         String url = GEMINI_API_URL + apikey;
@@ -139,16 +180,14 @@ public class ReviewService {
             }
 
         } catch (Exception e) {
-
             e.printStackTrace();
         }
 
         return false;
     }
 
-
-    // Gemini 응답에서 텍스트 추출
-    private String extractTextFromResponse(Map responseBody) {
+    private String extractTextFromResponse(
+            Map responseBody) {
 
         try {
 
@@ -169,71 +208,19 @@ public class ReviewService {
         }
     }
 
-
-    // 전체 리뷰 조회
     public List<Review> findAll() {
-
         return reviewRepository.findAll();
     }
 
-
-    // 특정 사용자의 리뷰 조회
-    public List<Review> findMyReviews(String username) {
+    public List<Review> findMyReviews(
+            String username) {
 
         return reviewRepository.findByUsername(username);
     }
 
-
-    // 특정 맛집의 리뷰 목록 조회
-    public List<Review> getReviewsByplaceId(String placeId) {
+    public List<Review> getReviewsByplaceId(
+            String placeId) {
 
         return reviewRepository.findByPlaceId(placeId);
     }
-
-
-    // 리뷰 수정
-    @Transactional
-    public void updateReview(
-            Long id,
-            String username,
-            String content) {
-
-        if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("로그인이 필요합니다.");
-        }
-
-        if (content == null || content.isBlank()) {
-            throw new IllegalArgumentException(
-                    "리뷰 내용을 입력해주세요.");
-        }
-
-        // 기존 리뷰와 동일하게 금칙어 검사
-        checkForbiddenWords(content);
-
-        // 기존 리뷰와 동일하게 Gemini 검사
-        if (isContentInappropriate(content)) {
-            throw new IllegalArgumentException(
-                    "부적절한 내용이 포함되어있어 리뷰를 수정할 수 없습니다.");
-        }
-
-        // 리뷰 ID + 작성자 확인
-        Optional<Review> optionalReview =
-                reviewRepository.findByIdAndUsername(
-                        id,
-                        username
-                );
-
-        if (optionalReview.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "수정할 리뷰를 찾을 수 없습니다.");
-        }
-
-        Review review = optionalReview.get();
-
-        // 리뷰 내용만 수정
-        review.setContent(content);
-
-        reviewRepository.save(review);
-    }
-
 }
