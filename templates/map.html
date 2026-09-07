@@ -1171,7 +1171,7 @@
 		</div>
 	</div>
 
-	<!-- 로그인 / 회원가입 팝업 모달창 -->
+	<!-- 로그인 / 회원가입 / 계정 찾기 팝업 모달창 -->
 	<div class="modal-overlay" id="auth-modal" onclick="closeAuthModal(event)">
 		<div class="auth-modal-window" onclick="event.stopPropagation()">
 			<div class="modal-header">
@@ -1180,7 +1180,7 @@
 			</div>
 
 			<!-- 탭 전환 버튼 -->
-			<div class="auth-tabs">
+			<div class="auth-tabs" id="auth-main-tabs">
 				<button type="button" class="auth-tab-btn active" id="tab-login"
 					onclick="switchAuthTab('login')">로그인</button>
 				<button type="button" class="auth-tab-btn" id="tab-register"
@@ -1199,9 +1199,18 @@
 						onkeyup="if(event.key==='Enter') requestLogin()">
 				</div>
 				<button type="button" class="auth-submit-btn" onclick="requestLogin()">로그인</button>
+
+				<!-- 아이디/비밀번호 찾기 링크 -->
+				<div style="display: flex; justify-content: center; gap: 14px; margin-top: 10px; font-size: 13px;">
+					<a href="javascript:void(0)" onclick="switchAuthTab('find-id')"
+						style="color: #64748b; text-decoration: none;">아이디 찾기</a>
+					<span style="color: #cbd5e1;">|</span>
+					<a href="javascript:void(0)" onclick="goToPwReset()"
+						style="color: #64748b; text-decoration: none;">비밀번호 재설정</a>
+				</div>
 			</div>
 
-			<!-- 2) 회원가입 폼 -->
+			<!-- 2) 회원가입 폼 (보안 질문 & 답변 추가) -->
 			<div class="auth-form-wrap" id="register-form-area" style="display: none;">
 				<div class="auth-input-group">
 					<label for="reg-nickname">닉네임</label>
@@ -1209,14 +1218,86 @@
 				</div>
 				<div class="auth-input-group">
 					<label for="reg-id">아이디</label>
-					<input type="text" id="reg-id" placeholder="아이디를 입력하세요">
+					<input type="text" id="reg-id" placeholder="아이디를 입력하세요 (영문/숫자 4~12자)">
 				</div>
 				<div class="auth-input-group">
 					<label for="reg-pw">비밀번호</label>
-					<input type="password" id="reg-pw" placeholder="비밀번호를 입력하세요"
+					<input type="password" id="reg-pw" placeholder="비밀번호를 입력하세요 (4~16자)">
+				</div>
+				<div class="auth-input-group">
+					<label for="reg-question">비밀번호 분실 질문</label>
+					<select id="reg-question"
+						style="width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;">
+						<option value="가장 기억에 남는 장소는?">가장 기억에 남는 장소는?</option>
+						<option value="가장 좋아하는 음식은?">가장 좋아하는 음식은?</option>
+						<option value="나의 어릴 적 별명은?">나의 어릴 적 별명은?</option>
+						<option value="나의 보물 1호는?">나의 보물 1호는?</option>
+					</select>
+				</div>
+				<div class="auth-input-group">
+					<label for="reg-answer">답변</label>
+					<input type="text" id="reg-answer" placeholder="답변을 입력하세요"
 						onkeyup="if(event.key==='Enter') requestRegister()">
 				</div>
 				<button type="button" class="auth-submit-btn" onclick="requestRegister()">회원가입 완료</button>
+			</div>
+
+			<!-- 3) 아이디 찾기 폼 -->
+			<div class="auth-form-wrap" id="find-id-form-area" style="display: none;">
+				<div class="auth-input-group">
+					<label for="find-id-nickname">가입 시 등록한 닉네임</label>
+					<input type="text" id="find-id-nickname" placeholder="닉네임을 입력하세요">
+				</div>
+				<div class="auth-input-group">
+					<label for="find-id-question">보안 질문</label>
+					<select id="find-id-question"
+						style="width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;">
+						<option value="가장 기억에 남는 장소는?">가장 기억에 남는 장소는?</option>
+						<option value="가장 좋아하는 음식은?">가장 좋아하는 음식은?</option>
+						<option value="나의 어릴 적 별명은?">나의 어릴 적 별명은?</option>
+						<option value="나의 보물 1호는?">나의 보물 1호는?</option>
+					</select>
+				</div>
+				<div class="auth-input-group">
+					<label for="find-id-answer">답변</label>
+					<input type="text" id="find-id-answer" placeholder="등록한 답변을 입력하세요"
+						onkeyup="if(event.key==='Enter') requestFindId()">
+				</div>
+				<button type="button" class="auth-submit-btn" onclick="requestFindId()">아이디 찾기</button>
+				<button type="button"
+					style="background: none; border: none; color: #64748b; font-size: 13px; cursor: pointer; margin-top: 5px;"
+					onclick="switchAuthTab('login')">← 로그인으로 돌아가기</button>
+			</div>
+
+			<!-- 4) 비밀번호 재설정 폼 -->
+			<div class="auth-form-wrap" id="reset-pw-form-area" style="display: none;">
+				<div class="auth-input-group">
+					<label for="reset-pw-id">아이디</label>
+					<input type="text" id="reset-pw-id" placeholder="아이디를 입력하세요">
+				</div>
+				<div class="auth-input-group">
+					<label for="reset-pw-question">보안 질문</label>
+					<select id="reset-pw-question"
+						style="width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;">
+						<option value="가장 기억에 남는 장소는?">가장 기억에 남는 장소는?</option>
+						<option value="가장 좋아하는 음식은?">가장 좋아하는 음식은?</option>
+						<option value="나의 어릴 적 별명은?">나의 어릴 적 별명은?</option>
+						<option value="나의 보물 1호는?">나의 보물 1호는?</option>
+					</select>
+				</div>
+				<div class="auth-input-group">
+					<label for="reset-pw-answer">답변</label>
+					<input type="text" id="reset-pw-answer" placeholder="등록한 답변을 입력하세요">
+				</div>
+				<div class="auth-input-group">
+					<label for="reset-pw-new">새로운 비밀번호</label>
+					<input type="password" id="reset-pw-new" placeholder="새 비밀번호를 입력하세요 (4~16자)"
+						onkeyup="if(event.key==='Enter') requestResetPw()">
+				</div>
+				<button type="button" class="auth-submit-btn" onclick="requestResetPw()">비밀번호 변경하기</button>
+				<button type="button"
+					style="background: none; border: none; color: #64748b; font-size: 13px; cursor: pointer; margin-top: 5px;"
+					onclick="switchAuthTab('login')">← 로그인으로 돌아가기</button>
 			</div>
 		</div>
 	</div>
@@ -1816,26 +1897,87 @@
 			document.getElementById("auth-modal").style.display = "none";
 		}
 
+		// 모달 화면 전환 (로그인 / 회원가입 / 아이디 찾기)
 		function switchAuthTab(type) {
 			const loginTab = document.getElementById("tab-login");
 			const regTab = document.getElementById("tab-register");
+			const mainTabs = document.getElementById("auth-main-tabs");
+
 			const loginForm = document.getElementById("login-form-area");
 			const regForm = document.getElementById("register-form-area");
+			const findIdForm = document.getElementById("find-id-form-area");
 			const title = document.getElementById("auth-modal-title");
 
+			// 모든 영역 우선 숨김
+			if (loginForm) loginForm.style.display = "none";
+			if (regForm) regForm.style.display = "none";
+			if (findIdForm) findIdForm.style.display = "none";
+
 			if (type === 'login') {
+				if (mainTabs) mainTabs.style.display = "flex";
 				loginTab.classList.add("active");
 				regTab.classList.remove("active");
 				loginForm.style.display = "flex";
-				regForm.style.display = "none";
 				title.innerHTML = '<i class="fa-solid fa-user-lock"></i> 로그인';
-			} else {
+			} else if (type === 'register') {
+				if (mainTabs) mainTabs.style.display = "flex";
 				regTab.classList.add("active");
 				loginTab.classList.remove("active");
 				regForm.style.display = "flex";
-				loginForm.style.display = "none";
 				title.innerHTML = '<i class="fa-solid fa-user-plus"></i> 회원가입';
+			} else if (type === 'find-id') {
+				// 아이디 찾기 화면: 상단 탭 숨기고 아이디 찾기 전용 폼 표시
+				if (mainTabs) mainTabs.style.display = "none";
+				findIdForm.style.display = "flex";
+				title.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> 아이디 찾기';
 			}
+		}
+
+		// 비밀번호 재설정 클릭 시 마이페이지 이동
+		function goToPwReset() {
+			if (!currentLoggedInUser) {
+				alert("비밀번호 변경은 로그인 후 마이페이지에서 가능합니다.");
+				return;
+			}
+			location.href = '/mypage';
+		}
+
+		// 아이디 찾기 요청
+		function requestFindId() {
+			const nickname = document.getElementById("find-id-nickname").value.trim();
+			const question = document.getElementById("find-id-question").value;
+			const answer = document.getElementById("find-id-answer").value.trim();
+
+			if (!nickname || !answer) {
+				alert("닉네임과 답변을 모두 입력해주세요.");
+				return;
+			}
+
+			fetch('/api/member/find-id', {
+				method: 'POST',
+				headers: {'Content-Type': 'application/json'},
+				body: JSON.stringify({
+					nickname: nickname,
+					securityQuestion: question,
+					securityAnswer: answer
+				})
+			})
+				.then(async res => {
+					if (!res.ok) {
+						const errMsg = await res.text();
+						throw new Error(errMsg);
+					}
+					return res.json();
+				})
+				.then(data => {
+					alert(`회원님의 아이디는 [ ${data.username} ] 입니다.`);
+					document.getElementById("find-id-nickname").value = "";
+					document.getElementById("find-id-answer").value = "";
+					switchAuthTab('login');
+				})
+				.catch(err => {
+					alert(err.message || "일치하는 회원 정보를 찾을 수 없습니다.");
+				});
 		}
 
 		function requestLogin() {
@@ -1880,13 +2022,20 @@
 				.catch(() => alert("아이디 또는 비밀번호를 다시 확인해주세요."));
 		}
 
+		// 회원가입 전송 (보안 질문 및 답변 포함)
 		function requestRegister() {
 			const nickname = document.getElementById("reg-nickname").value.trim();
 			const id = document.getElementById("reg-id").value.trim();
 			const pw = document.getElementById("reg-pw").value.trim();
 
-			if (!nickname || !id || !pw) {
-				alert("닉네임, 아이디, 비밀번호를 모두 입력해주세요.");
+			// 질문과 답변 엘리먼트 값 가져오기
+			const questionEl = document.getElementById("reg-question");
+			const answerEl = document.getElementById("reg-answer");
+			const question = questionEl ? questionEl.value : "";
+			const answer = answerEl ? answerEl.value.trim() : "";
+
+			if (!nickname || !id || !pw || !answer) {
+				alert("닉네임, 아이디, 비밀번호, 보안 질문 답변을 모두 입력해주세요.");
 				return;
 			}
 
@@ -1911,7 +2060,13 @@
 			fetch('/api/member/register', {
 				method: 'POST',
 				headers: {'Content-Type': 'application/json'},
-				body: JSON.stringify({nickname: nickname, username: id, password: pw})
+				body: JSON.stringify({
+					nickname: nickname,
+					username: id,
+					password: pw,
+					securityQuestion: question,
+					securityAnswer: answer
+				})
 			})
 				.then(async res => {
 					if (!res.ok) {
@@ -1925,6 +2080,7 @@
 					document.getElementById("reg-nickname").value = "";
 					document.getElementById("reg-id").value = "";
 					document.getElementById("reg-pw").value = "";
+					if (answerEl) answerEl.value = "";
 					switchAuthTab('login');
 				})
 				.catch(err => {
@@ -2174,120 +2330,120 @@
 
 		function toggleReaction(event, placeId, reactionType) {
 
-		    event.stopPropagation();
+			event.stopPropagation();
 
-		    // 로그인 확인
-		    if (!currentLoggedInUser) {
-		        alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
-		        return;
-		    }
+			// 로그인 확인
+			if (!currentLoggedInUser) {
+				alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
+				return;
+			}
 
-		    // 현재 검색 결과에서 식당 정보 찾기
-		    const place = currentPlaces.find(
-		        p => String(p.id) === String(placeId)
-		    );
+			// 현재 검색 결과에서 식당 정보 찾기
+			const place = currentPlaces.find(
+				p => String(p.id) === String(placeId)
+			);
 
-		    if (!place) {
-		        alert("식당 정보를 찾을 수 없습니다.");
-		        return;
-		    }
+			if (!place) {
+				alert("식당 정보를 찾을 수 없습니다.");
+				return;
+			}
 
-		    fetch("/api/reactions", {
-		        method: "POST",
-		        headers: {
-		            "Content-Type": "application/json"
-		        },
-		        body: JSON.stringify({
+			fetch("/api/reactions", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
 
-		            // 기본 정보
-		            placeId: place.id,
-		            username: currentLoggedInUser.username,
-		            reactionType: reactionType,
+					// 기본 정보
+					placeId: place.id,
+					username: currentLoggedInUser.username,
+					reactionType: reactionType,
 
-		            // 식당 정보
-		            restaurantName:
-		                place.place_name || "",
+					// 식당 정보
+					restaurantName:
+						place.place_name || "",
 
-		            restaurantAddress:
-		                place.road_address_name ||
-		                place.address_name ||
-		                "",
+					restaurantAddress:
+						place.road_address_name ||
+						place.address_name ||
+						"",
 
-		            restaurantUrl:
-		                place.place_url ||
-		                ""
-		        })
-		    })
-		    .then(async res => {
+					restaurantUrl:
+						place.place_url ||
+						""
+				})
+			})
+				.then(async res => {
 
-		        if (!res.ok) {
-		            const message = await res.text();
-		            throw new Error(message);
-		        }
+					if (!res.ok) {
+						const message = await res.text();
+						throw new Error(message);
+					}
 
-		        return res.json();
-		    })
-		    .then(data => {
+					return res.json();
+				})
+				.then(data => {
 
-		        const likeCount =
-		            document.getElementById(`like-count-${placeId}`);
+					const likeCount =
+						document.getElementById(`like-count-${placeId}`);
 
-		        const dislikeCount =
-		            document.getElementById(`dislike-count-${placeId}`);
+					const dislikeCount =
+						document.getElementById(`dislike-count-${placeId}`);
 
-		        const likeBtn =
-		            document.getElementById(`like-btn-${placeId}`);
+					const likeBtn =
+						document.getElementById(`like-btn-${placeId}`);
 
-		        const dislikeBtn =
-		            document.getElementById(`dislike-btn-${placeId}`);
+					const dislikeBtn =
+						document.getElementById(`dislike-btn-${placeId}`);
 
-		        // 숫자 갱신
-		        if (likeCount) {
-		            likeCount.innerText =
-		                data.likeCount || 0;
-		        }
+					// 숫자 갱신
+					if (likeCount) {
+						likeCount.innerText =
+							data.likeCount || 0;
+					}
 
-		        if (dislikeCount) {
-		            dislikeCount.innerText =
-		                data.dislikeCount || 0;
-		        }
+					if (dislikeCount) {
+						dislikeCount.innerText =
+							data.dislikeCount || 0;
+					}
 
-		        // 기존 active 제거
-		        if (likeBtn) {
-		            likeBtn.classList.remove("active");
-		        }
+					// 기존 active 제거
+					if (likeBtn) {
+						likeBtn.classList.remove("active");
+					}
 
-		        if (dislikeBtn) {
-		            dislikeBtn.classList.remove("active");
-		        }
+					if (dislikeBtn) {
+						dislikeBtn.classList.remove("active");
+					}
 
-		        // 현재 선택된 반응 표시
-		        if (
-		            data.userReaction === "LIKE" &&
-		            likeBtn
-		        ) {
-		            likeBtn.classList.add("active");
-		        }
+					// 현재 선택된 반응 표시
+					if (
+						data.userReaction === "LIKE" &&
+						likeBtn
+					) {
+						likeBtn.classList.add("active");
+					}
 
-		        if (
-		            data.userReaction === "DISLIKE" &&
-		            dislikeBtn
-		        ) {
-		            dislikeBtn.classList.add("active");
-		        }
-		    })
-		    .catch(err => {
+					if (
+						data.userReaction === "DISLIKE" &&
+						dislikeBtn
+					) {
+						dislikeBtn.classList.add("active");
+					}
+				})
+				.catch(err => {
 
-		        console.error(
-		            "좋아요/싫어요 오류:",
-		            err
-		        );
+					console.error(
+						"좋아요/싫어요 오류:",
+						err
+					);
 
-		        alert(
-		            err.message ||
-		            "좋아요/싫어요 처리 중 오류가 발생했습니다."
-		        );
-		    });
+					alert(
+						err.message ||
+						"좋아요/싫어요 처리 중 오류가 발생했습니다."
+					);
+				});
 		}
 		function loadReviewReactions() {
 			if (!currentSelectedPlace) return;
