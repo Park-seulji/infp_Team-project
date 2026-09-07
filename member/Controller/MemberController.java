@@ -78,8 +78,8 @@ public class MemberController {
         }
 
         return ResponseEntity.badRequest()
-                .body("회원정보 수정에 실패했습니다.");
-    }
+                .body("회원정보 수정에 실패했습니다. (중복된 닉네임이거나 부적절한 단어가 포함되어 있습니다.)");
+        }
 
     @DeleteMapping("/{username}")
     public ResponseEntity<String> deleteMember(
