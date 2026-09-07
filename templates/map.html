@@ -1121,22 +1121,6 @@
 
 						    <button
 						        type="button"
-						        id="review-like-btn"
-						        onclick="toggleReviewReaction('LIKE')"
-						        style="border: 1px solid #e2e8f0; background: white; padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 12px;">
-						        👍 <span id="review-like-count">0</span>
-						    </button>
-
-						    <button
-						        type="button"
-						        id="review-dislike-btn"
-						        onclick="toggleReviewReaction('DISLIKE')"
-						        style="border: 1px solid #e2e8f0; background: white; padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 12px;">
-						        👎 <span id="review-dislike-count">0</span>
-						    </button>
-
-						    <button
-						        type="button"
 						        onclick="submitReview()"
 						        style="background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;">
 						        리뷰 등록
@@ -1934,15 +1918,19 @@
 
 					// 최신순으로 정렬하여 닉네임/작성자 및 내용 렌더링
 					data.slice().reverse().forEach(rev => {
-						const div = document.createElement("div");
-						div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4; margin-bottom: 6px;";
-						div.innerHTML = `
-							<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-								<strong style="color: #1e293b;">💬 ${rev.username || '익명'}</strong>
-							</div>
-							<p style="margin: 0; color: #475569;">${rev.content}</p>
-						`;
-						container.appendChild(div);
+					    const isDeletedUser = rev.username === "탈퇴한 회원";
+					    const userDisplayName = isDeletedUser ? "(탈퇴한 회원)" : rev.username;
+					    const userColor = isDeletedUser ? "#94a3b8" : "#1e293b"; // 탈퇴 회원은 회색 처리
+
+					    const div = document.createElement("div");
+					    div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4; margin-bottom: 6px;";
+					    div.innerHTML = `
+					        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+					            <strong style="color: ${userColor};">💬 ${userDisplayName}</strong>
+					        </div>
+					        <p style="margin: 0; color: #475569;">${rev.content}</p>
+					    `;
+					    container.appendChild(div);
 					});
 				})
 				.catch(err => {
