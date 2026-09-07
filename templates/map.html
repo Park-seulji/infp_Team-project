@@ -2174,81 +2174,120 @@
 
 		function toggleReaction(event, placeId, reactionType) {
 
-			event.stopPropagation();
+		    event.stopPropagation();
 
-			// 로그인 확인
-			if (!currentLoggedInUser) {
-				alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
-				return;
-			}
+		    // 로그인 확인
+		    if (!currentLoggedInUser) {
+		        alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
+		        return;
+		    }
 
-			fetch("/api/reactions", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json"
-				},
-				body: JSON.stringify({
-					placeId: placeId,
-					username: currentLoggedInUser.username,
-					reactionType: reactionType
-				})
-			})
-				.then(async res => {
+		    // 현재 검색 결과에서 식당 정보 찾기
+		    const place = currentPlaces.find(
+		        p => String(p.id) === String(placeId)
+		    );
 
-					if (!res.ok) {
-						const message = await res.text();
-						throw new Error(message);
-					}
+		    if (!place) {
+		        alert("식당 정보를 찾을 수 없습니다.");
+		        return;
+		    }
 
-					return res.json();
-				})
-				.then(data => {
+		    fetch("/api/reactions", {
+		        method: "POST",
+		        headers: {
+		            "Content-Type": "application/json"
+		        },
+		        body: JSON.stringify({
 
-					const likeCount =
-						document.getElementById(`like-count-${placeId}`);
+		            // 기본 정보
+		            placeId: place.id,
+		            username: currentLoggedInUser.username,
+		            reactionType: reactionType,
 
-					const dislikeCount =
-						document.getElementById(`dislike-count-${placeId}`);
+		            // 식당 정보
+		            restaurantName:
+		                place.place_name || "",
 
-					const likeBtn =
-						document.getElementById(`like-btn-${placeId}`);
+		            restaurantAddress:
+		                place.road_address_name ||
+		                place.address_name ||
+		                "",
 
-					const dislikeBtn =
-						document.getElementById(`dislike-btn-${placeId}`);
+		            restaurantUrl:
+		                place.place_url ||
+		                ""
+		        })
+		    })
+		    .then(async res => {
 
-					if (likeCount) {
-						likeCount.innerText = data.likeCount || 0;
-					}
+		        if (!res.ok) {
+		            const message = await res.text();
+		            throw new Error(message);
+		        }
 
-					if (dislikeCount) {
-						dislikeCount.innerText = data.dislikeCount || 0;
-					}
+		        return res.json();
+		    })
+		    .then(data => {
 
-					if (likeBtn) {
-						likeBtn.classList.remove("active");
-					}
+		        const likeCount =
+		            document.getElementById(`like-count-${placeId}`);
 
-					if (dislikeBtn) {
-						dislikeBtn.classList.remove("active");
-					}
+		        const dislikeCount =
+		            document.getElementById(`dislike-count-${placeId}`);
 
-					if (data.userReaction === "LIKE" && likeBtn) {
-						likeBtn.classList.add("active");
-					}
+		        const likeBtn =
+		            document.getElementById(`like-btn-${placeId}`);
 
-					if (data.userReaction === "DISLIKE" && dislikeBtn) {
-						dislikeBtn.classList.add("active");
-					}
-				})
-				.catch(err => {
+		        const dislikeBtn =
+		            document.getElementById(`dislike-btn-${placeId}`);
 
-					console.error("좋아요/싫어요 오류:", err);
+		        // 숫자 갱신
+		        if (likeCount) {
+		            likeCount.innerText =
+		                data.likeCount || 0;
+		        }
 
-					alert(
-						err.message ||
-						"좋아요/싫어요 처리 중 오류가 발생했습니다."
-					);
-				});
+		        if (dislikeCount) {
+		            dislikeCount.innerText =
+		                data.dislikeCount || 0;
+		        }
+
+		        // 기존 active 제거
+		        if (likeBtn) {
+		            likeBtn.classList.remove("active");
+		        }
+
+		        if (dislikeBtn) {
+		            dislikeBtn.classList.remove("active");
+		        }
+
+		        // 현재 선택된 반응 표시
+		        if (
+		            data.userReaction === "LIKE" &&
+		            likeBtn
+		        ) {
+		            likeBtn.classList.add("active");
+		        }
+
+		        if (
+		            data.userReaction === "DISLIKE" &&
+		            dislikeBtn
+		        ) {
+		            dislikeBtn.classList.add("active");
+		        }
+		    })
+		    .catch(err => {
+
+		        console.error(
+		            "좋아요/싫어요 오류:",
+		            err
+		        );
+
+		        alert(
+		            err.message ||
+		            "좋아요/싫어요 처리 중 오류가 발생했습니다."
+		        );
+		    });
 		}
 		function loadReviewReactions() {
 			if (!currentSelectedPlace) return;
