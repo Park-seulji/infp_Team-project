@@ -2,21 +2,14 @@
 <html lang="ko">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>마이페이지 - 맛따라 여행따라</title>
-
     <link rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
-
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <style>
-
         * {
             box-sizing: border-box;
             margin: 0;
@@ -27,6 +20,7 @@
         body {
             background: #f7fbfe;
             color: #202b36;
+            line-height: 1.15;
         }
 
         header {
@@ -111,13 +105,21 @@
         .profile-icon {
             width: 65px;
             height: 65px;
+            min-width: 65px;
             border-radius: 50%;
+            overflow: hidden;
             background: linear-gradient(135deg, #4ecdc4, #2ba6cf);
             color: white;
             display: flex;
             justify-content: center;
             align-items: center;
             font-size: 1.6rem;
+        }
+
+        .profile-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .profile h3 {
@@ -127,6 +129,26 @@
         .profile p {
             color: #87939d;
             font-size: 0.85rem;
+        }
+
+        .profile-image-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        .profile-image-buttons button {
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            background: #f1f5f9;
+        }
+
+        .profile-image-buttons button:hover {
+            background: #e2e8f0;
         }
 
         .row {
@@ -160,6 +182,7 @@
             padding: 11px 20px;
             cursor: pointer;
             font-weight: 700;
+            font-size: 14px;
         }
 
         .btn-primary {
@@ -188,7 +211,6 @@
         }
 
         /* 리뷰 */
-
         .review-item {
             padding: 15px 0;
             border-bottom: 1px solid #edf1f4;
@@ -246,7 +268,6 @@
         }
 
         /* 좋아요 / 싫어요 맛집 */
-
         .reaction-restaurant {
             padding: 18px 0;
             border-bottom: 1px solid #edf1f4;
@@ -272,47 +293,65 @@
             font-size: 14px;
             color: #2ba6cf;
             cursor: pointer;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
         }
 
-        .restaurant-reviews-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #526373;
-            margin: 12px 0 8px;
+        /* mypage_4의 맛집별 리뷰 연동 영역 스타일 */
+        .restaurant-reviews {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ddd;
+            font-size: 13px;
+            color: #555;
         }
 
-        .restaurant-review {
-            background: #f8fbfd;
-            border: 1px solid #e6eef3;
+        /* 내부 스크롤 설정 */
+        #my-review-list,
+        #my-like-list,
+        #my-dislike-list {
+            max-height: 420px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 10px;
+            box-sizing: border-box;
+        }
+
+        #my-review-list::-webkit-scrollbar,
+        #my-like-list::-webkit-scrollbar,
+        #my-dislike-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #my-review-list::-webkit-scrollbar-thumb,
+        #my-like-list::-webkit-scrollbar-thumb,
+        #my-dislike-list::-webkit-scrollbar-thumb {
+            background: #cfd9df;
             border-radius: 10px;
-            padding: 12px;
-            margin-top: 8px;
         }
 
-        .restaurant-review-user {
-            font-size: 13px;
-            font-weight: 700;
-            color: #526373;
-            margin-bottom: 5px;
+        #my-review-list::-webkit-scrollbar-track,
+        #my-like-list::-webkit-scrollbar-track,
+        #my-dislike-list::-webkit-scrollbar-track {
+            background: #f5f8fa;
+            border-radius: 10px;
         }
 
-        .restaurant-review-content {
-            font-size: 13px;
-            line-height: 1.5;
-            white-space: pre-wrap;
+        /* 좋아요 / 싫어요 좌우 배치 그리드 */
+        .reaction-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: start;
         }
 
-        .restaurant-review-footer {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 8px;
+        .reaction-grid .card {
+            margin-bottom: 0;
         }
 
-        .no-review {
-            color: #999;
-            font-size: 13px;
-            padding: 5px 0;
+        @media (max-width: 700px) {
+            .reaction-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .toast-message {
@@ -351,118 +390,7 @@
             font-size: 0.8rem;
             margin-top: 5px;
         }
-
-		/* 프로필 이미지 */
-
-		.profile-icon {
-		    width: 65px;
-		    height: 65px;
-		    min-width: 65px;
-		    border-radius: 50%;
-		    overflow: hidden;
-		    display: flex;
-		    align-items: center;
-		    justify-content: center;
-		}
-
-		.profile-icon img {
-		    width: 100%;
-		    height: 100%;
-		    object-fit: cover;
-		}
-
-		.profile-image-buttons {
-		    display: flex;
-		    gap: 8px;
-		    margin-top: 10px;
-		    margin-bottom: 15px;
-		}
-
-		.profile-image-buttons button {
-		    border: none;
-		    border-radius: 8px;
-		    padding: 7px 12px;
-		    cursor: pointer;
-		    font-size: 12px;
-		    background: #f1f5f9;
-		}
-
-		.profile-image-buttons button:hover {
-		    background: #e2e8f0;
-		}
-		.reaction-grid {
-		    display: grid;
-		    grid-template-columns: 1fr 1fr;
-		    gap: 20px;
-		    align-items: start;
-		}
-
-		.reaction-grid .card {
-		    margin-bottom: 0;
-		}
-
-		@media (max-width: 700px) {
-		    .reaction-grid {
-		        grid-template-columns: 1fr;
-		    }
-		}
-		/* =========================================
-		   리뷰 / 좋아요 / 싫어요 내부 스크롤
-		   ========================================= */
-
-		#my-review-list,
-		#my-like-list,
-		#my-dislike-list {
-		    height: 420px;
-		    overflow-y: auto;
-		    overflow-x: hidden;
-		    padding-right: 10px;
-		    box-sizing: border-box;
-		}
-
-		/* 스크롤바 */
-		#my-review-list::-webkit-scrollbar,
-		#my-like-list::-webkit-scrollbar,
-		#my-dislike-list::-webkit-scrollbar {
-		    width: 6px;
-		}
-
-		#my-review-list::-webkit-scrollbar-thumb,
-		#my-like-list::-webkit-scrollbar-thumb,
-		#my-dislike-list::-webkit-scrollbar-thumb {
-		    background: #cfd9df;
-		    border-radius: 10px;
-		}
-
-		#my-review-list::-webkit-scrollbar-track,
-		#my-like-list::-webkit-scrollbar-track,
-		#my-dislike-list::-webkit-scrollbar-track {
-		    background: #f5f8fa;
-		    border-radius: 10px;
-		}
-
-
-		/* 좋아요 / 싫어요 좌우 배치 */
-		.reaction-grid {
-		    display: grid;
-		    grid-template-columns: 1fr 1fr;
-		    gap: 20px;
-		    align-items: start;
-		}
-
-		.reaction-grid .card {
-		    margin-bottom: 0;
-		}
-
-
-		/* 작은 화면에서는 다시 위아래 */
-		@media (max-width: 700px) {
-		    .reaction-grid {
-		        grid-template-columns: 1fr;
-		    }
-		}
     </style>
-
 </head>
 
 <body>
@@ -473,1277 +401,599 @@
 </div>
 
 <header>
-
     <div class="header-inner">
-
         <div class="logo" onclick="location.href='/map'">
             <i class="fa-solid fa-utensils"></i>
             맛따라 여행따라
         </div>
-
         <button class="back-btn" onclick="location.href='/map'">
             <i class="fa-solid fa-arrow-left"></i>
             메인으로
         </button>
-
     </div>
-
 </header>
 
-
 <main>
-
     <div class="title">
         <h2>마이페이지</h2>
         <p>내 회원정보를 관리할 수 있습니다.</p>
     </div>
 
-
-    <!-- 회원정보 -->
-
+    <!-- 회원정보 섹션 (보안 질문/답변 포함) -->
     <section class="card">
-
         <div class="profile">
-
-			<div class="profile-icon" id="profile-icon">
-
-			    <i
-			        class="fa-solid fa-user"
-			        id="default-profile-icon">
-			    </i>
-
-			    <img
-			        id="profile-image"
-			        src=""
-			        alt="프로필 사진"
-			        style="display: none;"
-			    >
-
-			</div>
-
+            <div class="profile-icon" id="profile-icon">
+                <i class="fa-solid fa-user" id="default-profile-icon"></i>
+                <img id="profile-image" src="" alt="프로필 사진" style="display: none;">
+            </div>
             <div>
                 <h3 id="profile-nickname">회원</h3>
                 <p>맛따라 여행따라 회원</p>
             </div>
-
         </div>
 
-		<div class="profile-image-buttons">
-
-		    <button
-		        type="button"
-		        onclick="document.getElementById('profileImageInput').click()">
-		        프로필 사진 변경
-		    </button>
-
-		    <input
-		        type="file"
-		        id="profileImageInput"
-		        accept="image/*"
-		        style="display: none;"
-		        onchange="uploadProfileImage(this)"
-		    >
-
-		    <button
-		        type="button"
-		        onclick="deleteProfileImage()">
-		        사진 삭제
-		    </button>
-
-		</div>
+        <div class="profile-image-buttons">
+            <button type="button" onclick="document.getElementById('profileImageInput').click()">
+                프로필 사진 변경
+            </button>
+            <input type="file" id="profileImageInput" accept="image/*" style="display: none;" onchange="uploadProfileImage(this)">
+            <button type="button" onclick="deleteProfileImage()">
+                사진 삭제
+            </button>
+        </div>
 
         <h3>
             <i class="fa-solid fa-user-pen"></i>
             회원정보
         </h3>
 
-
         <div class="row">
-
             <label>아이디</label>
-
-            <input type="text"
-                   id="username"
-                   readonly>
-
+            <input type="text" id="username" readonly>
         </div>
 
-
         <div class="row">
-
             <label>닉네임</label>
-
-            <input type="text"
-                   id="nickname">
-
+            <input type="text" id="nickname">
         </div>
 
-
         <div class="row">
-
             <label>새 비밀번호</label>
-
-            <input type="password"
-                   id="password"
-                   placeholder="변경할 경우에만 입력">
-
+            <input type="password" id="password" placeholder="변경할 경우에만 입력">
         </div>
-
 
         <div class="row">
-
             <label>새 비밀번호 확인</label>
-
-            <input type="password"
-                   id="passwordConfirm"
-                   placeholder="비밀번호를 다시 입력해주세요."
-                   oninput="checkPassword()">
-
-            <p id="passwordMessage"
-               style="font-size:0.8rem; margin-top:6px;">
-            </p>
-
+            <input type="password" id="passwordConfirm" placeholder="비밀번호를 다시 입력해주세요." oninput="checkPassword()">
+            <p id="passwordMessage" style="font-size:0.8rem; margin-top:6px;"></p>
         </div>
 
+        <!-- mypage_4의 보안 질문/답변 필드 추가 -->
+        <div class="row">
+            <label for="securityQuestion">보안 질문</label>
+            <input type="text" id="securityQuestion" placeholder="예: 보물 1호는?">
+        </div>
+
+        <div class="row">
+            <label for="securityAnswer">보안 답변</label>
+            <input type="text" id="securityAnswer" placeholder="변경할 답변을 입력해주세요">
+        </div>
 
         <div class="button-area">
-
-            <button class="btn btn-primary"
-                    onclick="updateMember()">
-
+            <button class="btn btn-primary" onclick="updateMember()">
                 회원정보 수정
-
             </button>
-
         </div>
-
     </section>
 
-
-    <!-- 내가 작성한 리뷰 -->
-
+    <!-- 내가 작성한 리뷰 섹션 -->
     <section class="card">
-
         <h3>
             <i class="fa-solid fa-comments"></i>
             내가 작성한 리뷰
         </h3>
-
         <div id="my-review-list">
-
-            <p style="color:#888;">
-                작성한 리뷰를 불러오는 중입니다...
-            </p>
-
+            <p style="color:#888;">작성한 리뷰를 불러오는 중입니다...</p>
         </div>
-
     </section>
 
+    <!-- 좋아요 / 싫어요 맛집 그리드 섹션 -->
+    <div class="reaction-grid">
+        <!-- 내가 좋아요한 맛집 -->
+        <section class="card">
+            <h3>
+                <i class="fa-solid fa-thumbs-up" style="color:#2563eb;"></i>
+                내가 좋아요한 맛집
+                <span id="my-like-count" style="font-size:0.8rem; color:#888;">(0)</span>
+            </h3>
+            <div id="my-like-list">
+                <p style="color:#888;">좋아요한 맛집을 불러오는 중입니다...</p>
+            </div>
+        </section>
 
-	<!-- 좋아요 / 싫어요 -->
-	<div class="reaction-grid">
+        <!-- 내가 싫어요한 맛집 -->
+        <section class="card">
+            <h3>
+                <i class="fa-solid fa-thumbs-down" style="color:#ef4444;"></i>
+                내가 싫어요한 맛집
+                <span id="my-dislike-count" style="font-size:0.8rem; color:#888;">(0)</span>
+            </h3>
+            <div id="my-dislike-list">
+                <p style="color:#888;">싫어요한 맛집을 불러오는 중입니다...</p>
+            </div>
+        </section>
+    </div>
 
-	    <!-- 내가 좋아요한 맛집 -->
-	    <section class="card">
-	        <h3>
-	            <i class="fa-solid fa-thumbs-up"
-	               style="color:#2563eb;"></i>
-	            내가 좋아요한 맛집
-	            <span id="my-like-count"
-	                  style="font-size:0.8rem; color:#888;">
-	                (0)
-	            </span>
-	        </h3>
-
-	        <div id="my-like-list">
-	            <p style="color:#888;">
-	                좋아요한 맛집을 불러오는 중입니다...
-	            </p>
-	        </div>
-	    </section>
-
-	    <!-- 내가 싫어요한 맛집 -->
-	    <section class="card">
-	        <h3>
-	            <i class="fa-solid fa-thumbs-down"
-	               style="color:#ef4444;"></i>
-	            내가 싫어요한 맛집
-	            <span id="my-dislike-count"
-	                  style="font-size:0.8rem; color:#888;">
-	                (0)
-	            </span>
-	        </h3>
-
-	        <div id="my-dislike-list">
-	            <p style="color:#888;">
-	                싫어요한 맛집을 불러오는 중입니다...
-	            </p>
-	        </div>
-	    </section>
-
-	</div>
-
-
-    <!-- 회원탈퇴 -->
-
-    <section class="card">
-
+    <!-- 회원탈퇴 섹션 -->
+    <section class="card" style="margin-top: 20px;">
         <h3>
-
             <i class="fa-solid fa-user-xmark"></i>
             회원탈퇴
-
         </h3>
-
         <p style="color:#888; font-size:0.85rem; margin-bottom:15px;">
-
             회원탈퇴를 하면 회원정보가 삭제됩니다.
-
         </p>
-
         <div class="danger-area">
-
-            <button class="btn btn-danger"
-                    onclick="deleteMember()">
-
+            <button class="btn btn-danger" onclick="deleteMember()">
                 회원탈퇴
-
             </button>
-
         </div>
-
     </section>
-
 </main>
 
-
 <footer>
-
     <strong>맛따라 여행따라</strong>
-
-    <p>
-        맛집을 따라 새로운 여행을 발견하세요.
-    </p>
-
+    <p>맛집을 따라 새로운 여행을 발견하세요.</p>
 </footer>
 
-
 <script>
-
-    // =====================================================
-    // 로그인한 사용자
-    // =====================================================
-
-    const currentUser =
-        JSON.parse(localStorage.getItem("currentLoggedInUser"));
-
-
-    // =====================================================
-    // 로그인 확인
-    // =====================================================
+    const currentUser = JSON.parse(localStorage.getItem("currentLoggedInUser"));
 
     if (!currentUser) {
-
         alert("로그인이 필요한 페이지입니다.");
-
         location.href = "/map";
-
     } else {
-
         loadMember();
         loadMyReviews();
         loadMyReactions();
-
     }
 
-
-    // =====================================================
-    // 회원정보 조회
-    // =====================================================
-
+    // 회원정보 조회 (보안 질문/답변 바인딩 추가)
     function loadMember() {
-
-        const username =
-            currentUser.username || currentUser.id;
+        const username = currentUser.username || currentUser.id;
 
         fetch(`/api/member/${encodeURIComponent(username)}`)
-
             .then(res => {
-
-                if (!res.ok) {
-                    throw new Error();
+                if (!res.ok) throw new Error();
+                return res.json();
+            })
+            .then(member => {
+                document.getElementById("username").value = member.username || "";
+                document.getElementById("nickname").value = member.nickname || "";
+                document.getElementById("profile-nickname").innerText = member.nickname || "회원";
+                
+                // 보안 질문/답변 데이터 매핑 (API 응답 필드명에 맞춰 사용)
+                if (document.getElementById("securityQuestion")) {
+                    document.getElementById("securityQuestion").value = member.securityQuestion || "";
+                }
+                if (document.getElementById("securityAnswer")) {
+                    document.getElementById("securityAnswer").value = member.securityAnswer || "";
                 }
 
-                return res.json();
-
+                loadProfileImage();
             })
-
-            .then(member => {
-
-                document.getElementById("username").value =
-                    member.username || "";
-
-                document.getElementById("nickname").value =
-                    member.nickname || "";
-		
-				document.getElementById("securityQuestion").value =
-				member.securityQuestion || "";
-
-				document.getElementById("securityAnswer").value =
-				member.securityAnswer || "";
-
-                document.getElementById("profile-nickname").innerText =
-                    member.nickname || "회원";
-				
-				loadProfileImage();
-            })
-
             .catch(() => {
-
                 alert("회원정보를 불러오지 못했습니다.");
-
             });
-
     }
 
-
-    // =====================================================
-    // 회원정보 수정
-    // =====================================================
-
+    // 회원정보 수정 (보안 질문/답변 포함 전송)
     function updateMember() {
-
-        const username =
-            document.getElementById("username").value;
-
-        const nickname =
-            document.getElementById("nickname").value.trim();
-
-        const password =
-            document.getElementById("password").value.trim();
-
-        const passwordConfirm =
-            document.getElementById("passwordConfirm").value.trim();
-
-		const securityQuestion =
-		    document.getElementById("securityQuestion").value.trim();
-
-		const securityAnswer =
-		    document.getElementById("securityAnswer").value.trim();	
-		
+        const username = document.getElementById("username").value;
+        const nickname = document.getElementById("nickname").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const passwordConfirm = document.getElementById("passwordConfirm").value.trim();
+        const securityQuestion = document.getElementById("securityQuestion").value.trim();
+        const securityAnswer = document.getElementById("securityAnswer").value.trim();
 
         if (password && password !== passwordConfirm) {
-
             alert("비밀번호가 일치하지 않습니다.");
-
             return;
-
         }
-
 
         if (!nickname) {
-
             alert("닉네임을 입력해주세요.");
-
             return;
-
         }
 
-
         fetch(`/api/member/${encodeURIComponent(username)}`, {
-
             method: "PUT",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
-
                 username: username,
                 nickname: nickname,
                 password: password,
-				securityQuestion: securityQuestion,
+                securityQuestion: securityQuestion,
                 securityAnswer: securityAnswer
-
             })
-
         })
-
         .then(async res => {
-
             const message = await res.text();
-
-            if (!res.ok) {
-                throw new Error(message);
-            }
-
+            if (!res.ok) throw new Error(message);
             return message;
-
         })
-
         .then(message => {
-
             showToast();
-
             currentUser.nickname = nickname;
-
-            localStorage.setItem(
-                "currentLoggedInUser",
-                JSON.stringify(currentUser)
-            );
+            localStorage.setItem("currentLoggedInUser", JSON.stringify(currentUser));
 
             document.getElementById("password").value = "";
-
             document.getElementById("passwordConfirm").value = "";
-
             loadMember();
-
         })
-
         .catch(error => {
-
-            alert(
-                error.message ||
-                "회원정보 수정에 실패했습니다."
-            );
-
+            alert(error.message || "회원정보 수정에 실패했습니다.");
         });
-
     }
 
-
-    // =====================================================
     // 회원탈퇴
-    // =====================================================
-
     function deleteMember() {
-
-        if (!confirm(
-            "정말 회원탈퇴 하시겠습니까?\n삭제된 회원정보는 복구할 수 없습니다."
-        )) {
-
+        if (!confirm("정말 회원탈퇴 하시겠습니까?\n삭제된 회원정보는 복구할 수 없습니다.")) {
             return;
-
         }
 
-
-        const username =
-            document.getElementById("username").value;
-
+        const username = document.getElementById("username").value;
 
         fetch(`/api/member/${encodeURIComponent(username)}`, {
-
             method: "DELETE"
-
         })
-
         .then(async res => {
-
             const message = await res.text();
-
-            if (!res.ok) {
-                throw new Error(message);
-            }
-
+            if (!res.ok) throw new Error(message);
             return message;
-
         })
-
         .then(message => {
-
-            localStorage.removeItem(
-                "currentLoggedInUser"
-            );
-
+            localStorage.removeItem("currentLoggedInUser");
             alert(message);
-
             location.href = "/map";
-
         })
-
         .catch(error => {
-
-            alert(
-                error.message ||
-                "회원탈퇴에 실패했습니다."
-            );
-
+            alert(error.message || "회원탈퇴에 실패했습니다.");
         });
-
     }
 
-
-    // =====================================================
     // 내가 작성한 리뷰 조회
-    // =====================================================
-
     function loadMyReviews() {
-
-        const username =
-            currentUser.username || currentUser.id;
-
+        const username = currentUser.username || currentUser.id;
 
         fetch(`/api/reviews/my/${encodeURIComponent(username)}`)
-
             .then(res => {
-
-                if (!res.ok) {
-                    throw new Error();
-                }
-
+                if (!res.ok) throw new Error();
                 return res.json();
-
             })
-
             .then(reviews => {
-
-                const reviewList =
-                    document.getElementById("my-review-list");
-
+                const reviewList = document.getElementById("my-review-list");
 
                 if (reviews.length === 0) {
-
-                    reviewList.innerHTML = `
-                        <p style="color:#888;">
-                            작성한 리뷰가 없습니다.
-                        </p>
-                    `;
-
+                    reviewList.innerHTML = `<p style="color:#888;">작성한 리뷰가 없습니다.</p>`;
                     return;
-
                 }
-
 
                 reviewList.innerHTML = "";
 
-
                 reviews.forEach(review => {
-
-                    const reviewItem =
-                        document.createElement("div");
-
-                    reviewItem.className =
-                        "review-item";
-
+                    const reviewItem = document.createElement("div");
+                    reviewItem.className = "review-item";
 
                     reviewItem.innerHTML = `
-
-					<div class="review-header">
-
-					    <div class="review-place">
-
-					        📍 ${escapeHtml(
-
-					            review.restaurantName ||
-
-					            "식당 정보 없음"
-
-					        )}
-
-					    </div>
-
-					    <div style="display: flex; gap: 6px;">
-
-					        <button
-
-					            class="edit-btn"
-
-					            onclick='editReview(${JSON.stringify(review)})'>
-
-					            수정
-
-					        </button>
-
-					        <button
-
-					            class="edit-btn"
-
-					            style="color: #ef6262; border-color: #f1caca;"
-
-					            onclick="deleteReview(${review.id})">
-
-					            삭제
-
-					        </button>
-
-					    </div>
-
-					</div>
-
-
-                        <div class="review-address">
-
-                            주소:
-                            ${escapeHtml(
-                                review.restaurantAddress ||
-                                "주소 정보 없음"
-                            )}
-
+                        <div class="review-header">
+                            <div class="review-place">
+                                📍 ${escapeHtml(review.restaurantName || "식당 정보 없음")}
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                <button class="edit-btn" onclick='editReview(${JSON.stringify(review)})'>수정</button>
+                                <button class="edit-btn" style="color: #ef6262; border-color: #f1caca;" onclick="deleteReview(${review.id})">삭제</button>
+                            </div>
                         </div>
-
-
-                        ${
-                            review.restaurantUrl
-                            ? `
-
-                                <div
-                                    class="kakao-link"
-                                    onclick='openRestaurant(${JSON.stringify(review.restaurantUrl)})'
-                                >
-
-                                    🔗 카카오맵에서 식당 보기
-
-                                </div>
-
-                            `
-                            : ""
-                        }
-
-
-                        <p class="review-content">
-
-                            ${escapeHtml(review.content)}
-
-                        </p>
-
+                        <div class="review-address">
+                            주소: ${escapeHtml(review.restaurantAddress || "주소 정보 없음")}
+                        </div>
+                        ${review.restaurantUrl ? `
+                            <div class="kakao-link" onclick='openRestaurant(${JSON.stringify(review.restaurantUrl)})'>
+                                🔗 카카오맵에서 식당 보기
+                            </div>
+                        ` : ""}
+                        <p class="review-content">${escapeHtml(review.content)}</p>
                     `;
-
-
                     reviewList.appendChild(reviewItem);
-
                 });
-
             })
-
             .catch(() => {
-
-                document.getElementById(
-                    "my-review-list"
-                ).innerHTML = `
-
-                    <p style="color:#888;">
-                        리뷰를 불러오지 못했습니다.
-                    </p>
-
+                document.getElementById("my-review-list").innerHTML = `
+                    <p style="color:#888;">리뷰를 불러오지 못했습니다.</p>
                 `;
-
             });
-
     }
 
-
-    // =====================================================
     // 좋아요 / 싫어요한 맛집 조회
-    // =====================================================
-
     function loadMyReactions() {
+        const username = currentUser.username || currentUser.id;
 
-        const username =
-            currentUser.username || currentUser.id;
+        fetch(`/api/reactions/my/${encodeURIComponent(username)}`)
+            .then(res => {
+                if (!res.ok) throw new Error();
+                return res.json();
+            })
+            .then(reactions => {
+                const likes = reactions.filter(reaction => reaction.reactionType === "LIKE");
+                const dislikes = reactions.filter(reaction => reaction.reactionType === "DISLIKE");
 
+                document.getElementById("my-like-count").innerText = `(${likes.length})`;
+                document.getElementById("my-dislike-count").innerText = `(${dislikes.length})`;
 
-        fetch(
-            `/api/reactions/my/${encodeURIComponent(username)}`
-        )
-
-        .then(res => {
-
-            if (!res.ok) {
-                throw new Error();
-            }
-
-            return res.json();
-
-        })
-
-        .then(reactions => {
-
-            const likes =
-                reactions.filter(
-                    reaction =>
-                        reaction.reactionType === "LIKE"
-                );
-
-
-            const dislikes =
-                reactions.filter(
-                    reaction =>
-                        reaction.reactionType === "DISLIKE"
-                );
-
-
-            document.getElementById(
-                "my-like-count"
-            ).innerText =
-                `(${likes.length})`;
-
-
-            document.getElementById(
-                "my-dislike-count"
-            ).innerText =
-                `(${dislikes.length})`;
-
-
-            renderReactionRestaurants(
-                likes,
-                document.getElementById("my-like-list")
-            );
-
-
-            renderReactionRestaurants(
-                dislikes,
-                document.getElementById("my-dislike-list")
-            );
-
-        })
-
-        .catch(error => {
-
-            console.error(
-                "좋아요 / 싫어요 조회 오류:",
-                error
-            );
-
-
-            document.getElementById(
-                "my-like-list"
-            ).innerHTML = `
-
-                <p style="color:#888;">
-                    좋아요 정보를 불러오지 못했습니다.
-                </p>
-
-            `;
-
-
-            document.getElementById(
-                "my-dislike-list"
-            ).innerHTML = `
-
-                <p style="color:#888;">
-                    싫어요 정보를 불러오지 못했습니다.
-                </p>
-
-            `;
-
-        });
-
+                renderReactionRestaurants(likes, document.getElementById("my-like-list"), "LIKE");
+                renderReactionRestaurants(dislikes, document.getElementById("my-dislike-list"), "DISLIKE");
+            })
+            .catch(error => {
+                console.error("좋아요 / 싫어요 조회 오류:", error);
+                document.getElementById("my-like-list").innerHTML = `<p style="color:#888;">좋아요 정보를 불러오지 못했습니다.</p>`;
+                document.getElementById("my-dislike-list").innerHTML = `<p style="color:#888;">싫어요 정보를 불러오지 못했습니다.</p>`;
+            });
     }
 
-
-    // =====================================================
-    // 좋아요 / 싫어요 맛집 + 리뷰 표시
-    // =====================================================
-
-	// =====================================================
-	// 좋아요 / 싫어요 맛집 표시
-	// API에서 받은 식당 정보만 표시
-	// =====================================================
-
-	function renderReactionRestaurants(
-	    reactions,
-	    listElement
-	) {
-	    if (!reactions || reactions.length === 0) {
-	        const message =
-	            listElement.id === "my-like-list"
-	                ? "좋아요한 맛집이 없습니다."
-	                : "싫어요한 맛집이 없습니다.";
-
-	        listElement.innerHTML = `
-	            <p style="
-	                color:#888;
-	                font-size:0.85rem;
-	            ">
-	                ${message}
-	            </p>
-	        `;
-	        return;
-	    }
-
-	    listElement.innerHTML = "";
-
-	    reactions.forEach(reaction => {
-
-	        const item = document.createElement("div");
-	        item.className = "reaction-restaurant";
-
-	        const restaurantName =
-	            reaction.restaurantName ||
-	            reaction.placeName ||
-	            "식당 정보 없음";
-
-	        const restaurantAddress =
-	            reaction.restaurantAddress ||
-	            reaction.address ||
-	            "주소 정보 없음";
-
-	        const restaurantUrl =
-	            reaction.restaurantUrl ||
-	            reaction.placeUrl ||
-	            "";
-
-	        item.innerHTML = `
-	            <div class="restaurant-name">
-	                📍 ${escapeHtml(restaurantName)}
-	            </div>
-
-	            <div class="restaurant-address">
-	                주소:
-	                ${escapeHtml(restaurantAddress)}
-	            </div>
-
-	            ${
-	                restaurantUrl
-	                    ? `
-	                        <div
-	                            class="restaurant-link"
-	                            onclick='openRestaurant(${JSON.stringify(restaurantUrl)})'
-	                        >
-	                            🔗 카카오맵에서 식당 보기
-	                        </div>
-	                    `
-	                    : ""
-	            }
-	        `;
-
-	        listElement.appendChild(item);
-	    });
-	}
-
-
-    // =====================================================
-    // 해당 맛집의 리뷰 조회
-    // =====================================================
-
-
-
-
-    // =====================================================
-    // 리뷰 수정
-    // =====================================================
-
-    function editReview(review) {
-
-        const content =
-            prompt(
-                "리뷰 내용을 수정해주세요.",
-                review.content || ""
-            );
-
-
-        if (content === null) {
+    // 좋아요 / 싫어요 맛집 + 맛집별 리뷰 연동 영역 표시
+    function renderReactionRestaurants(reactions, listElement, type) {
+        if (!reactions || reactions.length === 0) {
+            const message = type === "LIKE" ? "좋아요한 맛집이 없습니다." : "싫어요한 맛집이 없습니다.";
+            listElement.innerHTML = `<p style="color:#888; font-size:0.85rem;">${message}</p>`;
             return;
         }
 
+        listElement.innerHTML = "";
+
+        reactions.forEach(reaction => {
+            const item = document.createElement("div");
+            item.className = "reaction-restaurant";
+
+            const restaurantName = reaction.restaurantName || reaction.placeName || "식당 정보 없음";
+            const restaurantAddress = reaction.restaurantAddress || reaction.address || "주소 정보 없음";
+            const restaurantUrl = reaction.restaurantUrl || reaction.placeUrl || "";
+
+            item.innerHTML = `
+                <div class="restaurant-name">
+                    📍 ${escapeHtml(restaurantName)}
+                </div>
+                <div class="restaurant-address">
+                    주소: ${escapeHtml(restaurantAddress)}
+                </div>
+                ${restaurantUrl ? `
+                    <div class="restaurant-link" onclick='openRestaurant(${JSON.stringify(restaurantUrl)})'>
+                        🔗 카카오맵에서 식당 보기
+                    </div>
+                ` : ""}
+                <!-- mypage_4에서 반영된 맛집별 리뷰 영역 (필요시 API 데이터를 연동할 수 있는 구조) -->
+                <div class="restaurant-reviews">
+                    <strong>💬 이 맛집의 리뷰 요약</strong>
+                    <p>${escapeHtml(reaction.latestReview || "등록된 리뷰가 없습니다.")}</p>
+                </div>
+            `;
+            listElement.appendChild(item);
+        });
+    }
+
+    // 리뷰 수정
+    function editReview(review) {
+        const content = prompt("리뷰 내용을 수정해주세요.", review.content || "");
+        if (content === null) return;
 
         if (!content.trim()) {
-
             alert("리뷰 내용을 입력해주세요.");
-
             return;
-
         }
 
-
-        const username =
-            currentUser.username || currentUser.id;
-
+        const username = currentUser.username || currentUser.id;
 
         fetch(`/api/reviews/${review.id}`, {
-
             method: "PUT",
-
             headers: {
-
                 "Content-Type": "application/json"
-
             },
-
             body: JSON.stringify({
-
                 username: username,
-
                 content: content.trim()
-
             })
-
         })
-
         .then(async res => {
-
-            const message =
-                await res.text();
-
-
-            if (!res.ok) {
-
-                throw new Error(message);
-
-            }
-
-
+            const message = await res.text();
+            if (!res.ok) throw new Error(message);
             return message;
-
         })
-
         .then(message => {
-
             alert(message);
-
             loadMyReviews();
-
             loadMyReactions();
-
         })
-
         .catch(error => {
-
-            alert(
-                error.message ||
-                "리뷰 수정에 실패했습니다."
-            );
-
+            alert(error.message || "리뷰 수정에 실패했습니다.");
         });
-
     }
-	function deleteReview(reviewId) {
-	    if (!confirm("정말 이 리뷰를 삭제하시겠습니까?")) {
-	        return;
-	    }
 
-	    const username = currentUser.username || currentUser.id;
+    // 리뷰 삭제
+    function deleteReview(reviewId) {
+        if (!confirm("정말 이 리뷰를 삭제하시겠습니까?")) return;
 
-	    fetch(
-	        `/api/reviews/${reviewId}?username=${encodeURIComponent(username)}`,
-	        {
-	            method: "DELETE"
-	        }
-	    )
-	    .then(async res => {
-	        const message = await res.text();
+        const username = currentUser.username || currentUser.id;
 
-	        if (!res.ok) {
-	            throw new Error(message);
-	        }
+        fetch(`/api/reviews/${reviewId}?username=${encodeURIComponent(username)}`, {
+            method: "DELETE"
+        })
+        .then(async res => {
+            const message = await res.text();
+            if (!res.ok) throw new Error(message);
+            return message;
+        })
+        .then(message => {
+            alert(message);
+            loadMyReviews();
+            loadMyReactions();
+        })
+        .catch(error => {
+            alert(error.message || "리뷰 삭제에 실패했습니다.");
+        });
+    }
 
-	        return message;
-	    })
-	    .then(message => {
-	        alert(message);
-
-	        loadMyReviews();
-	        loadMyReactions();
-	    })
-	    .catch(error => {
-	        alert(error.message || "리뷰 삭제에 실패했습니다.");
-	    });
-	}
-
-    // =====================================================
     // 카카오맵 열기
-    // =====================================================
-
     function openRestaurant(url) {
-
-        if (!url) {
-            return;
-        }
-
+        if (!url) return;
         window.open(url, "_blank");
-
     }
 
-
-    // =====================================================
-    // HTML 문자 처리
-    // =====================================================
-
+    // HTML 문자 이스케이프 처리
     function escapeHtml(value) {
-
-        if (value === null || value === undefined) {
-            return "";
-        }
-
-
+        if (value === null || value === undefined) return "";
         return String(value)
-
             .replace(/&/g, "&amp;")
-
             .replace(/</g, "&lt;")
-
             .replace(/>/g, "&gt;")
-
             .replace(/"/g, "&quot;")
-
             .replace(/'/g, "&#039;");
-
     }
 
-
-    // =====================================================
-    // 비밀번호 확인
-    // =====================================================
-
+    // 비밀번호 확인 검증
     function checkPassword() {
-
-        const password =
-            document.getElementById("password").value;
-
-
-        const passwordConfirm =
-            document.getElementById("passwordConfirm").value;
-
-
-        const message =
-            document.getElementById("passwordMessage");
-
+        const password = document.getElementById("password").value;
+        const passwordConfirm = document.getElementById("passwordConfirm").value;
+        const message = document.getElementById("passwordMessage");
 
         if (!passwordConfirm) {
-
             message.innerText = "";
-
             return;
-
         }
-
 
         if (password === passwordConfirm) {
-
-            message.innerText =
-                "비밀번호가 일치합니다.";
-
-            message.style.color =
-                "#2ba6cf";
-
+            message.innerText = "비밀번호가 일치합니다.";
+            message.style.color = "#2ba6cf";
         } else {
+            message.innerText = "비밀번호가 일치하지 않습니다.";
+            message.style.color = "#ef6262";
+        }
+    }
 
-            message.innerText =
-                "비밀번호가 일치하지 않습니다.";
+    // 토스트 메시지 표시
+    function showToast() {
+        const toast = document.getElementById("toast-message");
+        toast.classList.add("show");
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2500);
+    }
 
-            message.style.color =
-                "#ef6262";
+    // 프로필 이미지 불러오기
+    function loadProfileImage() {
+        if (!currentUser) return;
+        const username = currentUser.username || currentUser.id;
+        if (!username) return;
 
+        const image = document.getElementById("profile-image");
+        const defaultIcon = document.getElementById("default-profile-icon");
+        const url = `/api/member/${encodeURIComponent(username)}/profile-image`;
+
+        image.src = url + "?t=" + new Date().getTime();
+
+        image.onload = function () {
+            image.style.display = "block";
+            defaultIcon.style.display = "none";
+        };
+
+        image.onerror = function () {
+            image.style.display = "none";
+            defaultIcon.style.display = "block";
+        };
+    }
+
+    // 프로필 이미지 업로드
+    function uploadProfileImage(input) {
+        if (!input.files || input.files.length === 0) return;
+        const file = input.files[0];
+
+        if (!file.type.startsWith("image/")) {
+            alert("이미지 파일만 선택해주세요.");
+            input.value = "";
+            return;
         }
 
+        if (file.size > 5 * 1024 * 1024) {
+            alert("프로필 사진은 5MB 이하만 가능합니다.");
+            input.value = "";
+            return;
+        }
+
+        if (!currentUser) {
+            alert("로그인이 필요합니다.");
+            input.value = "";
+            return;
+        }
+
+        const username = currentUser.username || currentUser.id;
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch(`/api/member/${encodeURIComponent(username)}/profile-image`, {
+            method: "PUT",
+            body: formData
+        })
+        .then(async response => {
+            const message = await response.text();
+            if (!response.ok) throw new Error(message);
+            return message;
+        })
+        .then(message => {
+            alert(message);
+            loadProfileImage();
+            input.value = "";
+        })
+        .catch(error => {
+            console.error(error);
+            alert(error.message || "프로필 사진 변경에 실패했습니다.");
+            input.value = "";
+        });
     }
 
+    // 프로필 이미지 삭제
+    function deleteProfileImage() {
+        if (!currentUser) {
+            alert("로그인이 필요합니다.");
+            return;
+        }
 
-    // =====================================================
-    // 토스트
-    // =====================================================
+        const username = currentUser.username || currentUser.id;
+        if (!confirm("프로필 사진을 삭제하시겠습니까?")) return;
 
-    function showToast() {
+        fetch(`/api/member/${encodeURIComponent(username)}/profile-image`, {
+            method: "DELETE"
+        })
+        .then(async response => {
+            const message = await response.text();
+            if (!response.ok) throw new Error(message);
+            return message;
+        })
+        .then(message => {
+            alert(message);
+            const image = document.getElementById("profile-image");
+            const defaultIcon = document.getElementById("default-profile-icon");
 
-        const toast =
-            document.getElementById(
-                "toast-message"
-            );
-
-
-        toast.classList.add("show");
-
-
-        setTimeout(() => {
-
-            toast.classList.remove("show");
-
-        }, 2500);
-
+            image.src = "";
+            image.style.display = "none";
+            defaultIcon.style.display = "block";
+        })
+        .catch(error => {
+            console.error(error);
+            alert(error.message || "프로필 사진 삭제에 실패했습니다.");
+        });
     }
-	// =========================
-	// 프로필 이미지 불러오기
-	// =========================
-	function loadProfileImage() {
-
-	    if (!currentUser) {
-	        return;
-	    }
-
-	    const username =
-	        currentUser.username || currentUser.id;
-
-	    if (!username) {
-	        return;
-	    }
-
-	    const image =
-	        document.getElementById("profile-image");
-
-	    const defaultIcon =
-	        document.getElementById("default-profile-icon");
-
-	    const url =
-	        `/api/member/${encodeURIComponent(username)}/profile-image`;
-
-	    // 캐시 방지
-	    image.src = url + "?t=" + new Date().getTime();
-
-	    image.onload = function () {
-
-	        image.style.display = "block";
-	        defaultIcon.style.display = "none";
-	    };
-
-	    image.onerror = function () {
-
-	        image.style.display = "none";
-	        defaultIcon.style.display = "block";
-	    };
-	}
-
-
-	// =========================
-	// 프로필 이미지 업로드
-	// =========================
-	function uploadProfileImage(input) {
-
-	    if (!input.files || input.files.length === 0) {
-	        return;
-	    }
-
-	    const file = input.files[0];
-
-	    // 이미지 파일 확인
-	    if (!file.type.startsWith("image/")) {
-
-	        alert("이미지 파일만 선택해주세요.");
-
-	        input.value = "";
-
-	        return;
-	    }
-
-	    // 5MB 확인
-	    if (file.size > 5 * 1024 * 1024) {
-
-	        alert("프로필 사진은 5MB 이하만 가능합니다.");
-
-	        input.value = "";
-
-	        return;
-	    }
-
-	    if (!currentUser) {
-
-	        alert("로그인이 필요합니다.");
-
-	        input.value = "";
-
-	        return;
-	    }
-
-	    const username =
-	        currentUser.username || currentUser.id;
-
-	    const formData = new FormData();
-
-	    formData.append("file", file);
-
-	    fetch(
-	        `/api/member/${encodeURIComponent(username)}/profile-image`,
-	        {
-	            method: "PUT",
-	            body: formData
-	        }
-	    )
-	    .then(async response => {
-
-	        const message =
-	            await response.text();
-
-	        if (!response.ok) {
-	            throw new Error(message);
-	        }
-
-	        return message;
-	    })
-	    .then(message => {
-
-	        alert(message);
-
-	        loadProfileImage();
-
-	        input.value = "";
-	    })
-	    .catch(error => {
-
-	        console.error(error);
-
-	        alert(
-	            error.message ||
-	            "프로필 사진 변경에 실패했습니다."
-	        );
-
-	        input.value = "";
-	    });
-	}
-
-
-	// =========================
-	// 프로필 이미지 삭제
-	// =========================
-	function deleteProfileImage() {
-
-	    if (!currentUser) {
-
-	        alert("로그인이 필요합니다.");
-
-	        return;
-	    }
-
-	    const username =
-	        currentUser.username || currentUser.id;
-
-	    if (!confirm("프로필 사진을 삭제하시겠습니까?")) {
-	        return;
-	    }
-
-	    fetch(
-	        `/api/member/${encodeURIComponent(username)}/profile-image`,
-	        {
-	            method: "DELETE"
-	        }
-	    )
-	    .then(async response => {
-
-	        const message =
-	            await response.text();
-
-	        if (!response.ok) {
-	            throw new Error(message);
-	        }
-
-	        return message;
-	    })
-	    .then(message => {
-
-	        alert(message);
-
-	        const image =
-	            document.getElementById("profile-image");
-
-	        const defaultIcon =
-	            document.getElementById("default-profile-icon");
-
-	        image.src = "";
-	        image.style.display = "none";
-
-	        defaultIcon.style.display = "block";
-	    })
-	    .catch(error => {
-
-	        console.error(error);
-
-	        alert(
-	            error.message ||
-	            "프로필 사진 삭제에 실패했습니다."
-	        );
-	    });
-	}
 </script>
 
 </body>
-
 </html>
