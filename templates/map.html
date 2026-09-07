@@ -11,37 +11,38 @@
 
 	<style>
 		.review-reaction-wrap {
-		    display: inline-flex;
-		    align-items: center;
-		    gap: 3px;
-		    margin-right: 8px;
+			display: inline-flex;
+			align-items: center;
+			gap: 3px;
+			margin-right: 8px;
 		}
 
 		.review-reaction-btn {
-		    border: none;
-		    background: transparent;
-		    cursor: pointer;
-		    font-size: 12px;
-		    padding: 4px 5px;
-		    border-radius: 5px;
-		    white-space: nowrap;
+			border: none;
+			background: transparent;
+			cursor: pointer;
+			font-size: 12px;
+			padding: 4px 5px;
+			border-radius: 5px;
+			white-space: nowrap;
 		}
 
 		.review-reaction-btn:hover {
-		    background: #f1f5f9;
+			background: #f1f5f9;
 		}
 
 		.review-reaction-btn.active {
-		    font-weight: 700;
+			font-weight: 700;
 		}
 
 		#review-like-btn.active {
-		    color: #2563eb;
+			color: #2563eb;
 		}
 
 		#review-dislike-btn.active {
-		    color: #ef4444;
+			color: #ef4444;
 		}
+
 		:root {
 			--primary: #2ba6cf;
 			--primary-dark: #1f8ab0;
@@ -467,44 +468,45 @@
 			padding: 8px;
 			transition: transform 0.15s ease;
 		}
+
 		.reaction-wrap {
-		    display: flex;
-		    align-items: center;
-		    gap: 6px;
-		    margin-left: 10px;
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			margin-left: 10px;
 		}
 
 		.reaction-btn {
-		    border: none;
-		    background: none;
-		    cursor: pointer;
-		    font-size: 13px;
-		    padding: 5px 3px;
-		    border-radius: 6px;
-		    transition: 0.15s;
-		    white-space: nowrap;
+			border: none;
+			background: none;
+			cursor: pointer;
+			font-size: 13px;
+			padding: 5px 3px;
+			border-radius: 6px;
+			transition: 0.15s;
+			white-space: nowrap;
 		}
 
 		.reaction-btn:hover {
-		    background: #f1f5f9;
+			background: #f1f5f9;
 		}
 
 		.reaction-btn.active {
-		    font-weight: 700;
+			font-weight: 700;
 		}
 
 		.like-btn.active {
-		    color: #2563eb;
+			color: #2563eb;
 		}
 
 		.dislike-btn.active {
-		    color: #ef4444;
+			color: #ef4444;
 		}
 
 		.reaction-count {
-		    font-size: 12px;
-		    color: #64748b;
-		    margin-left: -3px;
+			font-size: 12px;
+			color: #64748b;
+			margin-left: -3px;
 		}
 
 		.heart-btn:hover {
@@ -630,6 +632,7 @@
 				transform: translateY(20px);
 				opacity: 0;
 			}
+
 			to {
 				transform: translateY(0);
 				opacity: 1;
@@ -976,7 +979,8 @@
 						</div>
 						<h4 id="weather-title">지금 날씨는?</h4>
 						<p id="weather-recommend-text">날씨 정보를<br>불러오는 중입니다...</p>
-						<button class="twin-btn" id="weather-recommend-btn" onclick="searchRecommendFood()">추천 음식 보기</button>
+						<button class="twin-btn" id="weather-recommend-btn" onclick="searchRecommendFood()">추천 음식
+							보기</button>
 					</div>
 
 					<!-- 2. 추천 맛집 -->
@@ -1020,9 +1024,11 @@
 				<p id="selected-sub">선택한 맛집과 주변 여행지를 찾을 수 있어요.</p>
 				<!-- 버튼 그룹 (주변 관광지 + 리뷰) -->
 				<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px;">
-					<button class="tour-modal-open-btn" id="open-modal-btn" onclick="openTourModal()">🗺️ 주변 관광지 같이 보기</button>
+					<button class="tour-modal-open-btn" id="open-modal-btn" onclick="openTourModal()">🗺️ 주변 관광지 같이
+						보기</button>
 					<button class="tour-modal-open-btn" id="open-review-btn" onclick="openReviewModal()"
-						style="display: none; background: linear-gradient(135deg, #f59f00, #e67e22);">📝 리뷰 남기기/보기</button>
+						style="display: none; background: linear-gradient(135deg, #f59f00, #e67e22);">📝 리뷰
+						남기기/보기</button>
 				</div>
 			</div>
 		</section>
@@ -1038,8 +1044,8 @@
 				</div>
 				<p style="margin: 6px 0; font-size: 13px; opacity: 0.95;">맛집을 따라 새로운 여행을 발견하세요.</p>
 				<p style="margin: 6px 0; font-size: 13px; opacity: 0.9;">
-					<a href="/terms.html" style="color: inherit; text-decoration: none;">이용약관</a> | 
-					<a href="/privacy.html" style="color: inherit; text-decoration: none;">개인정보처리방침</a> | 
+					<a href="/terms.html" style="color: inherit; text-decoration: none;">이용약관</a> |
+					<a href="/privacy.html" style="color: inherit; text-decoration: none;">개인정보처리방침</a> |
 					<a href="/help.html" style="color: inherit; text-decoration: none;">고객센터</a>
 				</p>
 				<p style="margin: 6px 0; font-size: 12px; opacity: 0.8;">© 2026 맛따라 여행따라. All rights reserved.</p>
@@ -1114,37 +1120,21 @@
 				<!-- 리뷰 작성 영역 (로그인 시에만 활성화) -->
 				<div id="review-write-section"
 					style="background: #f8fbfd; padding: 16px; border-radius: 12px; border: 1px solid #e3edf5;">
-					<h4 style="font-size: 0.95rem; margin-bottom: 8px; color: #202b36;">✍️ 솔직한 리뷰를 남겨주세요 (AI 부적절 내용 필터링 적용)</h4>
+					<h4 style="font-size: 0.95rem; margin-bottom: 8px; color: #202b36;">✍️ 솔직한 리뷰를 남겨주세요 (AI 부적절 내용 필터링
+						적용)</h4>
 					<textarea id="review-content-input" placeholder="리뷰 내용을 입력하세요 (비속어, 광고성 내용 작성 불가)"
 						style="width: 100%; height: 80px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; resize: none; font-size: 0.9rem; outline: none;"></textarea>
-						<div style="display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 8px;">
+					<div
+						style="display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 8px;">
 
-						    <button
-						        type="button"
-						        id="review-like-btn"
-						        onclick="toggleReviewReaction('LIKE')"
-						        style="border: 1px solid #e2e8f0; background: white; padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 12px;">
-						        👍 <span id="review-like-count">0</span>
-						    </button>
+						<button type="button" onclick="submitReview()"
+							style="background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;">
+							리뷰 등록
+						</button>
 
-						    <button
-						        type="button"
-						        id="review-dislike-btn"
-						        onclick="toggleReviewReaction('DISLIKE')"
-						        style="border: 1px solid #e2e8f0; background: white; padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 12px;">
-						        👎 <span id="review-dislike-count">0</span>
-						    </button>
+					</div>
 
-						    <button
-						        type="button"
-						        onclick="submitReview()"
-						        style="background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;">
-						        리뷰 등록
-						    </button>
-
-						</div>
-
-						<div style="clear: both;"></div>
+					<div style="clear: both;"></div>
 					<div style="clear: both;"></div>
 				</div>
 
@@ -1174,7 +1164,8 @@
 		<div class="favorite-modal-window" onclick="event.stopPropagation()">
 			<div class="modal-header">
 				<h3><i class="fa-solid fa-heart" style="color: #ef4444;"></i> 내가 찜한 맛집</h3>
-				<button class="modal-close-btn" onclick="closeFavoriteModal()"><i class="fa-solid fa-xmark"></i></button>
+				<button class="modal-close-btn" onclick="closeFavoriteModal()"><i
+						class="fa-solid fa-xmark"></i></button>
 			</div>
 			<div class="favorite-modal-body" id="favorite-list-content"></div>
 		</div>
@@ -1310,7 +1301,7 @@
 			const query = document.getElementById('search-input').value.trim();
 			if (!query) return alert("검색어를 입력해주세요.");
 
-			fetch(`/api/search/count?keyword=${encodeURIComponent(query)}`, { method: 'POST' })
+			fetch(`/api/search/count?keyword=${encodeURIComponent(query)}`, {method: 'POST'})
 				.then(response => {
 					if (!response.ok) throw new Error(`HTTP 상태코드: ${response.status}`);
 					loadPopularKeywords();
@@ -1345,7 +1336,7 @@
 						const btn = document.createElement('button');
 						btn.className = 'tag-badge';
 						btn.innerText = item.keyword;
-						btn.onclick = function() {
+						btn.onclick = function () {
 							searchTag(item.keyword);
 						};
 						container.appendChild(btn);
@@ -1577,7 +1568,7 @@
 
 			fetch("/api/favorites", {
 				method: "POST",
-				headers: { "Content-Type": "application/json" },
+				headers: {"Content-Type": "application/json"},
 				body: JSON.stringify({
 					username: currentLoggedInUser.username,
 					placeId: place.id,
@@ -1858,8 +1849,8 @@
 
 			fetch('/api/member/login', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ username: id, password: pw })
+				headers: {'Content-Type': 'application/json'},
+				body: JSON.stringify({username: id, password: pw})
 			})
 				.then(res => {
 					if (!res.ok) throw new Error();
@@ -2001,7 +1992,6 @@
 
 			const placeId = currentSelectedPlace.id;
 
-			// 백엔드 컨트롤러 엔드포인트(@GetMapping("/api/reviews/place/{placeId}"))와 정확히 일치
 			fetch("/api/reviews/place/" + encodeURIComponent(placeId))
 				.then(res => {
 					if (!res.ok) throw new Error("리뷰를 불러오지 못했습니다.");
@@ -2014,16 +2004,21 @@
 						return;
 					}
 
-					// 최신순으로 정렬하여 닉네임/작성자 및 내용 렌더링
+					// 최신순 정렬 및 탈퇴 회원 스타일 적용
 					data.slice().reverse().forEach(rev => {
+						const isDeletedUser = rev.username === "탈퇴한 회원";
+						// 탈퇴한 회원이면 "(탈퇴한 회원)" 글씨 + 연한 회색(#94a3b8) 적용
+						const userDisplayName = isDeletedUser ? "(탈퇴한 회원)" : rev.username;
+						const userColor = isDeletedUser ? "#94a3b8" : "#1e293b";
+
 						const div = document.createElement("div");
 						div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4; margin-bottom: 6px;";
 						div.innerHTML = `
-							<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-								<strong style="color: #1e293b;">💬 ${rev.username || '익명'}</strong>
-							</div>
-							<p style="margin: 0; color: #475569;">${rev.content}</p>
-						`;
+									<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+										<strong style="color: ${userColor}; font-weight: ${isDeletedUser ? 'normal' : 'bold'};">💬 ${userDisplayName}</strong>
+									</div>
+									<p style="margin: 0; color: #475569;">${rev.content}</p>
+								`;
 						container.appendChild(div);
 					});
 				})
@@ -2047,14 +2042,14 @@
 			// 스프링 백엔드 DTO(content, username, placeId) 규격에 맞게 전송
 			fetch("/api/reviews", {
 				method: "POST",
-				headers: { "Content-Type": "application/json" },
+				headers: {"Content-Type": "application/json"},
 				body: JSON.stringify({
 					content: content,
 					username: currentLoggedInUser.username,
 					placeId: placeId,
 					restaurantName: currentSelectedPlace.place_name,
-					    restaurantAddress: currentSelectedPlace.road_address_name || currentSelectedPlace.address_name,
-					    restaurantUrl: currentSelectedPlace.place_url
+					restaurantAddress: currentSelectedPlace.road_address_name || currentSelectedPlace.address_name,
+					restaurantUrl: currentSelectedPlace.place_url
 				})
 			})
 				.then(async res => {
@@ -2115,255 +2110,255 @@
 
 		function loadReactions(placeId) {
 
-		    const username = currentLoggedInUser
-		        ? currentLoggedInUser.username
-		        : "";
+			const username = currentLoggedInUser
+				? currentLoggedInUser.username
+				: "";
 
-		    let url = "/api/reactions/" + encodeURIComponent(placeId);
+			let url = "/api/reactions/" + encodeURIComponent(placeId);
 
-		    if (username) {
-		        url += "?username=" + encodeURIComponent(username);
-		    }
+			if (username) {
+				url += "?username=" + encodeURIComponent(username);
+			}
 
-		    fetch(url)
-		        .then(res => {
-		            if (!res.ok) {
-		                throw new Error("반응 정보를 불러오지 못했습니다.");
-		            }
+			fetch(url)
+				.then(res => {
+					if (!res.ok) {
+						throw new Error("반응 정보를 불러오지 못했습니다.");
+					}
 
-		            return res.json();
-		        })
-		        .then(data => {
+					return res.json();
+				})
+				.then(data => {
 
-		            const likeCount =
-		                document.getElementById(`like-count-${placeId}`);
+					const likeCount =
+						document.getElementById(`like-count-${placeId}`);
 
-		            const dislikeCount =
-		                document.getElementById(`dislike-count-${placeId}`);
+					const dislikeCount =
+						document.getElementById(`dislike-count-${placeId}`);
 
-		            const likeBtn =
-		                document.getElementById(`like-btn-${placeId}`);
+					const likeBtn =
+						document.getElementById(`like-btn-${placeId}`);
 
-		            const dislikeBtn =
-		                document.getElementById(`dislike-btn-${placeId}`);
+					const dislikeBtn =
+						document.getElementById(`dislike-btn-${placeId}`);
 
-		            if (likeCount) {
-		                likeCount.innerText = data.likeCount || 0;
-		            }
+					if (likeCount) {
+						likeCount.innerText = data.likeCount || 0;
+					}
 
-		            if (dislikeCount) {
-		                dislikeCount.innerText = data.dislikeCount || 0;
-		            }
+					if (dislikeCount) {
+						dislikeCount.innerText = data.dislikeCount || 0;
+					}
 
-		            if (likeBtn) {
-		                likeBtn.classList.remove("active");
-		            }
+					if (likeBtn) {
+						likeBtn.classList.remove("active");
+					}
 
-		            if (dislikeBtn) {
-		                dislikeBtn.classList.remove("active");
-		            }
+					if (dislikeBtn) {
+						dislikeBtn.classList.remove("active");
+					}
 
-		            if (data.userReaction === "LIKE" && likeBtn) {
-		                likeBtn.classList.add("active");
-		            }
+					if (data.userReaction === "LIKE" && likeBtn) {
+						likeBtn.classList.add("active");
+					}
 
-		            if (data.userReaction === "DISLIKE" && dislikeBtn) {
-		                dislikeBtn.classList.add("active");
-		            }
-		        })
-		        .catch(err => {
-		            console.error("좋아요/싫어요 조회 오류:", err);
-		        });
+					if (data.userReaction === "DISLIKE" && dislikeBtn) {
+						dislikeBtn.classList.add("active");
+					}
+				})
+				.catch(err => {
+					console.error("좋아요/싫어요 조회 오류:", err);
+				});
 		}
 
 
 		function toggleReaction(event, placeId, reactionType) {
 
-		    event.stopPropagation();
+			event.stopPropagation();
 
-		    // 로그인 확인
-		    if (!currentLoggedInUser) {
-		        alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
-		        return;
-		    }
+			// 로그인 확인
+			if (!currentLoggedInUser) {
+				alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
+				return;
+			}
 
-		    fetch("/api/reactions", {
-		        method: "POST",
-		        headers: {
-		            "Content-Type": "application/json"
-		        },
-		        body: JSON.stringify({
-		            placeId: placeId,
-		            username: currentLoggedInUser.username,
-		            reactionType: reactionType
-		        })
-		    })
-		        .then(async res => {
+			fetch("/api/reactions", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					placeId: placeId,
+					username: currentLoggedInUser.username,
+					reactionType: reactionType
+				})
+			})
+				.then(async res => {
 
-		            if (!res.ok) {
-		                const message = await res.text();
-		                throw new Error(message);
-		            }
+					if (!res.ok) {
+						const message = await res.text();
+						throw new Error(message);
+					}
 
-		            return res.json();
-		        })
-		        .then(data => {
+					return res.json();
+				})
+				.then(data => {
 
-		            const likeCount =
-		                document.getElementById(`like-count-${placeId}`);
+					const likeCount =
+						document.getElementById(`like-count-${placeId}`);
 
-		            const dislikeCount =
-		                document.getElementById(`dislike-count-${placeId}`);
+					const dislikeCount =
+						document.getElementById(`dislike-count-${placeId}`);
 
-		            const likeBtn =
-		                document.getElementById(`like-btn-${placeId}`);
+					const likeBtn =
+						document.getElementById(`like-btn-${placeId}`);
 
-		            const dislikeBtn =
-		                document.getElementById(`dislike-btn-${placeId}`);
+					const dislikeBtn =
+						document.getElementById(`dislike-btn-${placeId}`);
 
-		            if (likeCount) {
-		                likeCount.innerText = data.likeCount || 0;
-		            }
+					if (likeCount) {
+						likeCount.innerText = data.likeCount || 0;
+					}
 
-		            if (dislikeCount) {
-		                dislikeCount.innerText = data.dislikeCount || 0;
-		            }
+					if (dislikeCount) {
+						dislikeCount.innerText = data.dislikeCount || 0;
+					}
 
-		            if (likeBtn) {
-		                likeBtn.classList.remove("active");
-		            }
+					if (likeBtn) {
+						likeBtn.classList.remove("active");
+					}
 
-		            if (dislikeBtn) {
-		                dislikeBtn.classList.remove("active");
-		            }
+					if (dislikeBtn) {
+						dislikeBtn.classList.remove("active");
+					}
 
-		            if (data.userReaction === "LIKE" && likeBtn) {
-		                likeBtn.classList.add("active");
-		            }
+					if (data.userReaction === "LIKE" && likeBtn) {
+						likeBtn.classList.add("active");
+					}
 
-		            if (data.userReaction === "DISLIKE" && dislikeBtn) {
-		                dislikeBtn.classList.add("active");
-		            }
-		        })
-		        .catch(err => {
+					if (data.userReaction === "DISLIKE" && dislikeBtn) {
+						dislikeBtn.classList.add("active");
+					}
+				})
+				.catch(err => {
 
-		            console.error("좋아요/싫어요 오류:", err);
+					console.error("좋아요/싫어요 오류:", err);
 
-		            alert(
-		                err.message ||
-		                "좋아요/싫어요 처리 중 오류가 발생했습니다."
-		            );
-		        });
+					alert(
+						err.message ||
+						"좋아요/싫어요 처리 중 오류가 발생했습니다."
+					);
+				});
 		}
 		function loadReviewReactions() {
-		    if (!currentSelectedPlace) return;
+			if (!currentSelectedPlace) return;
 
-		    const placeId = currentSelectedPlace.id;
+			const placeId = currentSelectedPlace.id;
 
-		    const username = currentLoggedInUser
-		        ? currentLoggedInUser.username
-		        : "";
+			const username = currentLoggedInUser
+				? currentLoggedInUser.username
+				: "";
 
-		    let url = "/api/reactions/" + encodeURIComponent(placeId);
+			let url = "/api/reactions/" + encodeURIComponent(placeId);
 
-		    if (username) {
-		        url += "?username=" + encodeURIComponent(username);
-		    }
+			if (username) {
+				url += "?username=" + encodeURIComponent(username);
+			}
 
-		    fetch(url)
-		        .then(res => res.json())
-		        .then(data => {
+			fetch(url)
+				.then(res => res.json())
+				.then(data => {
 
-		            document.getElementById("review-like-count").innerText =
-		                data.likeCount || 0;
+					document.getElementById("review-like-count").innerText =
+						data.likeCount || 0;
 
-		            document.getElementById("review-dislike-count").innerText =
-		                data.dislikeCount || 0;
+					document.getElementById("review-dislike-count").innerText =
+						data.dislikeCount || 0;
 
-		            const likeBtn =
-		                document.getElementById("review-like-btn");
+					const likeBtn =
+						document.getElementById("review-like-btn");
 
-		            const dislikeBtn =
-		                document.getElementById("review-dislike-btn");
+					const dislikeBtn =
+						document.getElementById("review-dislike-btn");
 
-		            likeBtn.classList.remove("active");
-		            dislikeBtn.classList.remove("active");
+					likeBtn.classList.remove("active");
+					dislikeBtn.classList.remove("active");
 
-		            if (data.userReaction === "LIKE") {
-		                likeBtn.classList.add("active");
-		            }
+					if (data.userReaction === "LIKE") {
+						likeBtn.classList.add("active");
+					}
 
-		            if (data.userReaction === "DISLIKE") {
-		                dislikeBtn.classList.add("active");
-		            }
-		        })
-		        .catch(err => {
-		            console.error("리뷰 반응 조회 오류:", err);
-		        });
+					if (data.userReaction === "DISLIKE") {
+						dislikeBtn.classList.add("active");
+					}
+				})
+				.catch(err => {
+					console.error("리뷰 반응 조회 오류:", err);
+				});
 		}
 
 
 		function toggleReviewReaction(reactionType) {
 
-		    if (!currentLoggedInUser) {
-		        alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
-		        return;
-		    }
+			if (!currentLoggedInUser) {
+				alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
+				return;
+			}
 
-		    if (!currentSelectedPlace) {
-		        alert("식당을 먼저 선택해주세요.");
-		        return;
-		    }
+			if (!currentSelectedPlace) {
+				alert("식당을 먼저 선택해주세요.");
+				return;
+			}
 
-		    fetch("/api/reactions", {
-		        method: "POST",
-		        headers: {
-		            "Content-Type": "application/json"
-		        },
-		        body: JSON.stringify({
-		            placeId: currentSelectedPlace.id,
-		            username: currentLoggedInUser.username,
-		            reactionType: reactionType
-		        })
-		    })
-		        .then(async res => {
+			fetch("/api/reactions", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					placeId: currentSelectedPlace.id,
+					username: currentLoggedInUser.username,
+					reactionType: reactionType
+				})
+			})
+				.then(async res => {
 
-		            if (!res.ok) {
-		                const message = await res.text();
-		                throw new Error(message);
-		            }
+					if (!res.ok) {
+						const message = await res.text();
+						throw new Error(message);
+					}
 
-		            return res.json();
-		        })
-		        .then(data => {
+					return res.json();
+				})
+				.then(data => {
 
-		            document.getElementById("review-like-count").innerText =
-		                data.likeCount || 0;
+					document.getElementById("review-like-count").innerText =
+						data.likeCount || 0;
 
-		            document.getElementById("review-dislike-count").innerText =
-		                data.dislikeCount || 0;
+					document.getElementById("review-dislike-count").innerText =
+						data.dislikeCount || 0;
 
-		            const likeBtn =
-		                document.getElementById("review-like-btn");
+					const likeBtn =
+						document.getElementById("review-like-btn");
 
-		            const dislikeBtn =
-		                document.getElementById("review-dislike-btn");
+					const dislikeBtn =
+						document.getElementById("review-dislike-btn");
 
-		            likeBtn.classList.remove("active");
-		            dislikeBtn.classList.remove("active");
+					likeBtn.classList.remove("active");
+					dislikeBtn.classList.remove("active");
 
-		            if (data.userReaction === "LIKE") {
-		                likeBtn.classList.add("active");
-		            }
+					if (data.userReaction === "LIKE") {
+						likeBtn.classList.add("active");
+					}
 
-		            if (data.userReaction === "DISLIKE") {
-		                dislikeBtn.classList.add("active");
-		            }
-		        })
-		        .catch(err => {
-		            console.error("리뷰 반응 오류:", err);
-		            alert(err.message || "좋아요/싫어요 처리 중 오류가 발생했습니다.");
-		        });
+					if (data.userReaction === "DISLIKE") {
+						dislikeBtn.classList.add("active");
+					}
+				})
+				.catch(err => {
+					console.error("리뷰 반응 오류:", err);
+					alert(err.message || "좋아요/싫어요 처리 중 오류가 발생했습니다.");
+				});
 		}
 	</script>
 </body>
