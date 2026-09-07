@@ -1,8 +1,10 @@
 package com.yse.dev.favorite.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.yse.dev.favorite.Entity.Favorite;
 import com.yse.dev.favorite.Entity.FavoriteRepository;
@@ -34,12 +36,16 @@ public class FavoriteService {
     }
 
     // 찜 삭제
-    public void removeFavorite(
-            String username,
-            String placeId) {
+    @Transactional
+    public void removeFavorite(String username, String placeId) {
 
-        favoriteRepository.deleteByUsernameAndPlaceId(
-                username,
-                placeId);
+        Optional<Favorite> favorite =
+                favoriteRepository.findByUsernameAndPlaceId(
+                        username,
+                        placeId);
+
+        if (favorite.isPresent()) {
+            favoriteRepository.delete(favorite.get());
+        }
     }
 }
