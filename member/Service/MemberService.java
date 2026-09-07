@@ -138,6 +138,24 @@ public class MemberService {
 
         return member.get().getUsername(); //[cite: 16]
     }
+    
+ // =========================
+    // 비밀번호 찾기 (조회)
+    // =========================
+    public String findPassword(String username, String question, String answer) {
+        if (username == null || question == null || answer == null) {
+            throw new IllegalArgumentException("모든 정보를 입력해주세요.");
+        }
+
+        Optional<Member> memberOpt = memberRepository
+                .findByUsernameAndSecurityQuestionAndSecurityAnswer(username.trim(), question.trim(), answer.trim());
+
+        if (memberOpt.isEmpty()) {
+            throw new IllegalArgumentException("일치하는 회원 정보를 찾을 수 없습니다.");
+        }
+
+        return memberOpt.get().getPassword();
+    }
 
     // =========================
     // 비밀번호 재설정 (추가)[cite: 17]
@@ -229,8 +247,8 @@ public class MemberService {
         return dto;
     }
 
-    // =========================
-    // 회원정보 수정
+ // =========================
+    // 회원정보 수정 (null 방어 코드 적용)
     // =========================
     public boolean updateMember(String username, MemberDTO dto) {
 
@@ -238,53 +256,49 @@ public class MemberService {
                 memberRepository.findByUsername(username);
 
         if (findMember.isEmpty()) {
-            System.out.println("[회원정보 수정 실패]");
+            System.out.println("[회원정보 수정 실패] 회원을 찾을 수 없음");
             return false;
         }
 
         Member member = findMember.get();
 
-        
-        // 1. 닉네임 정규식 유효성 검사 (2~20자 한글/영문/숫자)
-        if (!NICKNAME_PATTERN.matcher(dto.getNickname()).matches()) {
-            System.out.println("❌ [회원정보 수정 실패] 2~20 자 한글/영문/숫자로 입력해주세요.: " + dto.getNickname());
-            return false;
+        // 닉네임 변경 요청이 들어온 경우에만 닉네임 유효성 및 비속어 검사 수행
+        if (dto.getNickname() != null && !dto.getNickname().trim().isEmpty()) {
+            
+            // 1. 닉네임 정규식 유효성 검사 (2~20자 한글/영문/숫자)
+            if (!NICKNAME_PATTERN.matcher(dto.getNickname()).matches()) {
+                System.out.println("❌ [회원정보 수정 실패] 2~20자 한글/영문/숫자로 입력해주세요: " + dto.getNickname());
+                return false;
+            }
+
+            // 2. 닉네임 중복 검사 (기존 본인 닉네임과 다를 때만)
+            if (!member.getNickname().equals(dto.getNickname()) &&
+                memberRepository.existsByNickname(dto.getNickname())) {
+                System.out.println("❌ [회원정보 수정 실패] 이미 존재하는 닉네임: " + dto.getNickname());
+                return false;
+            }
+
+            // 3. 1차 금지어 리스트 검사
+            if (checkForbiddenWords(dto.getNickname())) {
+                System.out.println("❌ [회원정보 수정 실패] 1차 금칙어 감지: " + dto.getNickname());
+                return false;
+            }
+
+            // 4. 2차 Gemini AI 비속어 검사
+            if (isContentInappropriate(dto.getNickname())) {
+                System.out.println("❌ [회원정보 수정 실패] 2차 비속어 감지: " + dto.getNickname());
+                return false;
+            }
+
+            member.setNickname(dto.getNickname().trim());
         }
 
-        // 2. 닉네임 중복 검사 (단, 기존 본인 닉네임과 다른 경우에만 체크)
-        if (!member.getNickname().equals(dto.getNickname()) &&
-            memberRepository.existsByNickname(dto.getNickname())) {
-            System.out.println("❌ [회원정보 수정 실패] 이미 존재하는 닉네임입니다.: " + dto.getNickname());
-            return false;
-        }
-
-        // 3. 1차 금지어 리스트 검사
-        if (checkForbiddenWords(dto.getNickname())) {
-            System.out.println("❌ [회원정보 수정 실패] 비속어가 감지되었습니다.: " + dto.getNickname());
-            return false;
-        }
-
-        // 4. 2차 Gemini AI 비속어 검사
-        if (isContentInappropriate(dto.getNickname())) {
-            System.out.println("❌ [회원정보 수정 실패] 비속어가 감지되었습니다. " + dto.getNickname());
-            return false;
-        }
-        
-
-        if (dto.getNickname() != null &&
-            !dto.getNickname().trim().isEmpty()) {
-
-            member.setNickname(dto.getNickname());
-        }
-
-        if (dto.getPassword() != null &&
-            !dto.getPassword().trim().isEmpty()) {
-
-            member.setPassword(dto.getPassword());
+        // 비밀번호 변경 요청이 들어온 경우 업데이트
+        if (dto.getPassword() != null && !dto.getPassword().trim().isEmpty()) {
+            member.setPassword(dto.getPassword().trim());
         }
 
         memberRepository.save(member);
-
         return true;
     }
 
