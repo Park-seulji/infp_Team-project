@@ -12,4 +12,7 @@ public interface MemberRepository extends JpaRepository<Member, Long>{
 	boolean existsByUsername(String username);
 	// 아이디 중복 확인 (회원가입 검증용)
 
+	boolean existsByNickname(String nickname);
+	// 닉네임 중복 확인
+
 }
