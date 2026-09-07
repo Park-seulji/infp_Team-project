@@ -1,0 +1,45 @@
+
+package com.yse.dev.community.Service;
+
+import com.yse.dev.community.Entity.Community;
+import com.yse.dev.community.Entity.CommunityRepository;
+import com.yse.dev.member.Entity.Member;
+import com.yse.dev.member.Entity.MemberRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class CommunityService {
+
+    private final CommunityRepository communityRepository;
+    private final MemberRepository memberRepository;
+
+    public CommunityService(
+            CommunityRepository communityRepository,
+            MemberRepository memberRepository) {
+
+        this.communityRepository = communityRepository;
+        this.memberRepository = memberRepository;
+    }
+
+    public List<Community> getAllPosts() {
+        return communityRepository.findAll();
+    }
+
+    public Community createPost(Community community) {
+
+        Member member = memberRepository
+                .findByUsername(community.getAuthor())
+                .orElseThrow(() -> new RuntimeException("존재하지 않는 회원입니다."));
+
+        community.setAuthor(member.getUsername());
+        community.setUsername(member.getUsername());
+
+        return communityRepository.save(community);
+    }
+
+    public void deletePost(Long id) {
+        communityRepository.deleteById(id);
+    }
+}
