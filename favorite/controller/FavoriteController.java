@@ -23,10 +23,11 @@ public class FavoriteController {
 
     private final FavoriteService favoriteService;
 
-    // 로그인 사용자의 찜 목록 조회
+    // 로그인한 사용자의 찜 목록 조회
     @GetMapping("/{username}")
     public List<Favorite> getMyFavorites(
             @PathVariable("username") String username) {
+
         return favoriteService.getMyFavorites(username);
     }
 
@@ -45,7 +46,9 @@ public class FavoriteController {
     public ResponseEntity<String> removeFavorite(
             @PathVariable("username") String username,
             @PathVariable("placeId") String placeId) {
+
         favoriteService.removeFavorite(username, placeId);
+
         return ResponseEntity.ok("찜이 삭제되었습니다.");
     }
 }
