@@ -12,31 +12,34 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "member")
+@Table(name="member")
 @Getter
 @Setter
 @NoArgsConstructor
 public class Member {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column
+    
+    @Column(nullable = false, unique = true)
     private String username;
-
-    @Column
+    
+    @Column(nullable = false)
     private String password;
-
-    @Column
+    
+    @Column(nullable = false)
     private String nickname;
 
-    // 프로필 이미지
+    @Column
+    private String securityQuestion;
+
+    @Column
+    private String securityAnswer;
+
     @Lob
-    @Column(name = "profile_image", columnDefinition = "LONGBLOB")
+    @Column(columnDefinition = "LONGBLOB")
     private byte[] profileImage;
 
-    // 프로필 이미지 타입
-    @Column(name = "profile_image_type")
+    @Column
     private String profileImageType;
 }
