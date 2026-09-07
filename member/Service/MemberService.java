@@ -27,6 +27,15 @@ public class MemberService {
     private static final Pattern NICKNAME_PATTERN =
             Pattern.compile("^[a-zA-Z0-9가-힣]{2,20}$");
 
+    @org.springframework.beans.factory.annotation.Value("${gemini.api.key}")
+    private String apikey;
+
+    private final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=";
+
+    private final java.util.List<String> forbiddenWords = java.util.Arrays.asList(
+        "바보", "멍청이", "존나", "씨발", "병신", "개새끼", "쓰레기", "죽어", "꺼져"
+    );	// 비속어 검증 (추가부분)
+
 
     // =========================
     // 회원가입
@@ -56,6 +65,34 @@ public class MemberService {
             return false;
         }
 
+                // 아이디 중복 확인
+        if (memberRepository.existsByUsername(dto.getUsername())) {
+            return false;
+        }
+
+        // 닉네임 중복 확인
+        if (memberRepository.existsByNickname(dto.getNickname())) {
+            return false;
+        }
+
+        // 금지어 리스트 검사
+        checkForbiddenWords(dto.getNickname());
+
+        // Gemini AI 비속어 검사
+        if (isContentInappropriate(dto.getNickname())) {
+            return false;
+        }
+
+        // 1차 금지어 리스트 검사
+        if (checkForbiddenWords(dto.getNickname())) {
+            return false; // 비속어가 감지되면 가입 실패 처리
+        }
+
+        // 2차 Gemini AI 비속어 검사
+        if (isContentInappropriate(dto.getNickname())) {
+            return false;
+        }
+        
         Member member = new Member();
 
         member.setUsername(dto.getUsername());
@@ -67,6 +104,28 @@ public class MemberService {
         return true;
     }
 
+        private boolean checkForbiddenWords(String content) {
+        String cleanedContent = content.replaceAll(" ", "").toLowerCase();
+        for (String word : forbiddenWords) {
+            String cleanedWord = word.replaceAll(" ", "").toLowerCase();
+            if (cleanedContent.contains(cleanedWord)) {
+                return true; // 비속어 포함됨
+            }
+        }
+        return false; // 정상
+    }
+    
+    //-----
+    private String extractTextFromResponse(java.util.Map responseBody) {
+        try {
+            java.util.List<java.util.Map> candidates = (java.util.List<java.util.Map>) responseBody.get("candidates");
+            java.util.Map content = (java.util.Map) candidates.get(0).get("content");
+            java.util.List<java.util.Map> parts = (java.util.List<java.util.Map>) content.get("parts");
+            return (String) parts.get(0).get("text");
+        } catch (Exception e) {
+            return "";
+        }
+    }
 
     // =========================
     // 로그인
@@ -243,5 +302,42 @@ public class MemberService {
         memberRepository.delete(findMember.get());
 
         return true;
+    }
+
+    // 비속어 검증 메서드 추가 
+    private boolean isContentInappropriate(String content) {
+        if (apikey == null || apikey.trim().isEmpty()) {
+            return false;
+        }
+        String url = GEMINI_API_URL + apikey.trim();
+        org.springframework.web.client.RestTemplate restTemplate = new org.springframework.web.client.RestTemplate();
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+
+        String prompt = "다음 닉네임에 욕설, 비속어, 또는 유해한 내용이 포함되어 있나요? 'true' 또는 'false'로만 답해주세요. 내용: " + content;
+
+        java.util.Map<String, Object> part = new java.util.HashMap<>();
+        part.put("text", prompt);
+        java.util.Map<String, Object> contentMap = new java.util.HashMap<>();
+        contentMap.put("parts", java.util.List.of(part));
+        java.util.Map<String, Object> requestBody = new java.util.HashMap<>();
+        requestBody.put("contents", java.util.List.of(contentMap));
+
+        org.springframework.http.HttpEntity<java.util.Map<String, Object>> requestEntity =
+                new org.springframework.http.HttpEntity<>(requestBody, headers);
+
+        try {
+            org.springframework.http.ResponseEntity<java.util.Map> response =
+                    restTemplate.postForEntity(url, requestEntity, java.util.Map.class);
+
+            String aiResponseText = extractTextFromResponse(response.getBody());
+
+            if (aiResponseText != null && aiResponseText.toLowerCase().contains("true")) {
+                return true;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        return false;
     }
 }
