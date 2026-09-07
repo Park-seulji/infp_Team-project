@@ -1,0 +1,34 @@
+package com.yse.dev.community.Controller;
+
+import com.yse.dev.community.Entity.Community;
+import com.yse.dev.community.Service.CommunityService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/community")
+@CrossOrigin
+public class CommunityController {
+
+    private final CommunityService communityService;
+
+    public CommunityController(CommunityService communityService) {
+        this.communityService = communityService;
+    }
+
+    @GetMapping
+    public List<Community> getPosts() {
+        return communityService.getAllPosts();
+    }
+
+    @PostMapping
+    public Community createPost(@RequestBody Community community) {
+        return communityService.createPost(community);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deletePost(@PathVariable Long id) {
+        communityService.deletePost(id);
+    }
+}
