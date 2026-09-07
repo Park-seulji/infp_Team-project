@@ -298,6 +298,15 @@ public class MemberService {
             member.setPassword(dto.getPassword().trim());
         }
 
+        // 보안질문/답변 업데이트 (추가부분)
+        if (dto.getSecurityQuestion() != null && !dto.getSecurityQuestion().trim().isEmpty()) {
+            member.setSecurityQuestion(dto.getSecurityQuestion().trim());
+        }
+
+        if (dto.getSecurityAnswer() != null && !dto.getSecurityAnswer().trim().isEmpty()) {
+            member.setSecurityAnswer(dto.getSecurityAnswer().trim());
+        }
+
         memberRepository.save(member);
         return true;
     }
