@@ -114,6 +114,21 @@ public class MemberController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+    
+ // 비밀번호 찾기 (조회)
+    @PostMapping("/find-pw")
+    public ResponseEntity<?> findPw(@RequestBody Map<String, String> request) {
+        try {
+            String username = request.get("username");
+            String question = request.get("securityQuestion");
+            String answer = request.get("securityAnswer");
+
+            String password = memberService.findPassword(username, question, answer);
+            return ResponseEntity.ok(Map.of("password", password));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 
     // 비밀번호 재설정
     @PostMapping("/reset-pw")
