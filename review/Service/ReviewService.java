@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import com.yse.dev.member.Entity.MemberRepository; // 1. 회원 검증용 리포지토리 추가
 import com.yse.dev.review.Entity.Review;
 import com.yse.dev.review.Entity.ReviewRepository;
 
@@ -23,17 +24,19 @@ import lombok.RequiredArgsConstructor;
 public class ReviewService {
 
     private final ReviewRepository reviewRepository;
+    private final MemberRepository memberRepository; // 2. 회원 탈퇴 여부 체크용 주입
 
     @Value("${gemini.api.key}")
     private String apikey;
 
     private final String GEMINI_API_URL =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=";
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=";
 
     private final List<String> forbiddenWords = Arrays.asList(
         "바보", "멍청이", "존나", "씨발", "병신", "개새끼", "쓰레기", "죽어", "꺼져"
     );
 
+    // 1. 리뷰 작성
     public String createReview(
             String placeId,
             String content,
@@ -67,6 +70,7 @@ public class ReviewService {
         return "리뷰가 등록되었습니다.";
     }
 
+    // 2. 리뷰 수정
     public String updateReview(
             Long reviewId,
             String username,
@@ -99,6 +103,7 @@ public class ReviewService {
         return "리뷰가 수정되었습니다.";
     }
 
+    // 3. 리뷰 삭제
     public String deleteReview(
             Long reviewId,
             String username) {
@@ -118,12 +123,10 @@ public class ReviewService {
     }
 
     private void checkForbiddenWords(String content) {
-
         String cleanedContent =
                 content.replaceAll(" ", "").toLowerCase();
 
         for (String word : forbiddenWords) {
-
             String cleanedWord =
                     word.replaceAll(" ", "").toLowerCase();
 
@@ -136,11 +139,13 @@ public class ReviewService {
     }
 
     private boolean isContentInappropriate(String content) {
+        if (apikey == null || apikey.trim().isEmpty()) {
+            return false;
+        }
 
-        String url = GEMINI_API_URL + apikey;
+        String url = GEMINI_API_URL + apikey.trim();
 
         RestTemplate restTemplate = new RestTemplate();
-
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
@@ -162,7 +167,6 @@ public class ReviewService {
                 new HttpEntity<>(requestBody, headers);
 
         try {
-
             ResponseEntity<Map> response =
                     restTemplate.postForEntity(
                             url,
@@ -175,52 +179,59 @@ public class ReviewService {
 
             if (aiResponseText != null &&
                     aiResponseText.toLowerCase().contains("true")) {
-
                 return true;
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("Gemini 호출 중 오류 (통과 처리): " + e.getMessage());
+            return false;
         }
 
         return false;
     }
 
-    private String extractTextFromResponse(
-            Map responseBody) {
-
+    private String extractTextFromResponse(Map responseBody) {
         try {
-
             List<Map> candidates =
                     (List<Map>) responseBody.get("candidates");
-
             Map content =
                     (Map) candidates.get(0).get("content");
-
             List<Map> parts =
                     (List<Map>) content.get("parts");
-
             return (String) parts.get(0).get("text");
-
         } catch (Exception e) {
-
             return "";
         }
     }
 
+    // 4. 전체 리뷰 조회 (탈퇴 회원 마스킹 적용)
     public List<Review> findAll() {
-        return reviewRepository.findAll();
+        List<Review> reviews = reviewRepository.findAll();
+        reviews.forEach(review -> {
+            if (!memberRepository.existsByUsername(review.getUsername())) {
+                review.setUsername("탈퇴한 회원");
+            }
+        });
+        return reviews;
     }
 
-    public List<Review> findMyReviews(
-            String username) {
-
+    // 5. 특정 사용자의 리뷰 조회
+    public List<Review> findMyReviews(String username) {
         return reviewRepository.findByUsername(username);
     }
 
-    public List<Review> getReviewsByplaceId(
-            String placeId) {
+    // 6. 특정 맛집의 리뷰 목록 조회 (탈퇴 회원 마스킹 적용 핵심)
+    public List<Review> getReviewsByplaceId(String placeId) {
+        List<Review> reviews = reviewRepository.findByPlaceId(placeId);
 
-        return reviewRepository.findByPlaceId(placeId);
+        // 작성자가 member 테이블에 없으면 화면에 "탈퇴한 회원"으로 출력
+        reviews.forEach(review -> {
+            boolean isMemberExists = memberRepository.existsByUsername(review.getUsername());
+            if (!isMemberExists) {
+                review.setUsername("탈퇴한 회원");
+            }
+        });
+
+        return reviews;
     }
 }
