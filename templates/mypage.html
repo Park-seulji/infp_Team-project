@@ -785,6 +785,12 @@
 
                 document.getElementById("nickname").value =
                     member.nickname || "";
+		
+				document.getElementById("securityQuestion").value =
+				member.securityQuestion || "";
+
+				document.getElementById("securityAnswer").value =
+				member.securityAnswer || "";
 
                 document.getElementById("profile-nickname").innerText =
                     member.nickname || "회원";
@@ -819,6 +825,12 @@
         const passwordConfirm =
             document.getElementById("passwordConfirm").value.trim();
 
+		const securityQuestion =
+		    document.getElementById("securityQuestion").value.trim();
+
+		const securityAnswer =
+		    document.getElementById("securityAnswer").value.trim();	
+		
 
         if (password && password !== passwordConfirm) {
 
@@ -850,7 +862,9 @@
 
                 username: username,
                 nickname: nickname,
-                password: password
+                password: password,
+				securityQuestion: securityQuestion,
+                securityAnswer: securityAnswer
 
             })
 
