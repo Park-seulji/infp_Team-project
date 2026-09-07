@@ -9,4 +9,6 @@ public class MemberDTO {
 	private String username;
 	private String password;
 	private String nickname;
+	private String securityQuestion;
+	private String securityAnswer;
 }
