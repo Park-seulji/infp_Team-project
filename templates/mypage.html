@@ -352,6 +352,44 @@
             margin-top: 5px;
         }
 
+		/* 프로필 이미지 */
+
+		.profile-icon {
+		    width: 65px;
+		    height: 65px;
+		    min-width: 65px;
+		    border-radius: 50%;
+		    overflow: hidden;
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		}
+
+		.profile-icon img {
+		    width: 100%;
+		    height: 100%;
+		    object-fit: cover;
+		}
+
+		.profile-image-buttons {
+		    display: flex;
+		    gap: 8px;
+		    margin-top: 10px;
+		    margin-bottom: 15px;
+		}
+
+		.profile-image-buttons button {
+		    border: none;
+		    border-radius: 8px;
+		    padding: 7px 12px;
+		    cursor: pointer;
+		    font-size: 12px;
+		    background: #f1f5f9;
+		}
+
+		.profile-image-buttons button:hover {
+		    background: #e2e8f0;
+		}
     </style>
 
 </head>
@@ -396,9 +434,21 @@
 
         <div class="profile">
 
-            <div class="profile-icon">
-                <i class="fa-solid fa-user"></i>
-            </div>
+			<div class="profile-icon" id="profile-icon">
+
+			    <i
+			        class="fa-solid fa-user"
+			        id="default-profile-icon">
+			    </i>
+
+			    <img
+			        id="profile-image"
+			        src=""
+			        alt="프로필 사진"
+			        style="display: none;"
+			    >
+
+			</div>
 
             <div>
                 <h3 id="profile-nickname">회원</h3>
@@ -407,6 +457,29 @@
 
         </div>
 
+		<div class="profile-image-buttons">
+
+		    <button
+		        type="button"
+		        onclick="document.getElementById('profileImageInput').click()">
+		        프로필 사진 변경
+		    </button>
+
+		    <input
+		        type="file"
+		        id="profileImageInput"
+		        accept="image/*"
+		        style="display: none;"
+		        onchange="uploadProfileImage(this)"
+		    >
+
+		    <button
+		        type="button"
+		        onclick="deleteProfileImage()">
+		        사진 삭제
+		    </button>
+
+		</div>
 
         <h3>
             <i class="fa-solid fa-user-pen"></i>
@@ -660,7 +733,8 @@
 
                 document.getElementById("profile-nickname").innerText =
                     member.nickname || "회원";
-
+				
+				loadProfileImage();
             })
 
             .catch(() => {
@@ -1602,7 +1676,196 @@
         }, 2500);
 
     }
+	// =========================
+	// 프로필 이미지 불러오기
+	// =========================
+	function loadProfileImage() {
 
+	    if (!currentUser) {
+	        return;
+	    }
+
+	    const username =
+	        currentUser.username || currentUser.id;
+
+	    if (!username) {
+	        return;
+	    }
+
+	    const image =
+	        document.getElementById("profile-image");
+
+	    const defaultIcon =
+	        document.getElementById("default-profile-icon");
+
+	    const url =
+	        `/api/member/${encodeURIComponent(username)}/profile-image`;
+
+	    // 캐시 방지
+	    image.src = url + "?t=" + new Date().getTime();
+
+	    image.onload = function () {
+
+	        image.style.display = "block";
+	        defaultIcon.style.display = "none";
+	    };
+
+	    image.onerror = function () {
+
+	        image.style.display = "none";
+	        defaultIcon.style.display = "block";
+	    };
+	}
+
+
+	// =========================
+	// 프로필 이미지 업로드
+	// =========================
+	function uploadProfileImage(input) {
+
+	    if (!input.files || input.files.length === 0) {
+	        return;
+	    }
+
+	    const file = input.files[0];
+
+	    // 이미지 파일 확인
+	    if (!file.type.startsWith("image/")) {
+
+	        alert("이미지 파일만 선택해주세요.");
+
+	        input.value = "";
+
+	        return;
+	    }
+
+	    // 5MB 확인
+	    if (file.size > 5 * 1024 * 1024) {
+
+	        alert("프로필 사진은 5MB 이하만 가능합니다.");
+
+	        input.value = "";
+
+	        return;
+	    }
+
+	    if (!currentUser) {
+
+	        alert("로그인이 필요합니다.");
+
+	        input.value = "";
+
+	        return;
+	    }
+
+	    const username =
+	        currentUser.username || currentUser.id;
+
+	    const formData = new FormData();
+
+	    formData.append("file", file);
+
+	    fetch(
+	        `/api/member/${encodeURIComponent(username)}/profile-image`,
+	        {
+	            method: "PUT",
+	            body: formData
+	        }
+	    )
+	    .then(async response => {
+
+	        const message =
+	            await response.text();
+
+	        if (!response.ok) {
+	            throw new Error(message);
+	        }
+
+	        return message;
+	    })
+	    .then(message => {
+
+	        alert(message);
+
+	        loadProfileImage();
+
+	        input.value = "";
+	    })
+	    .catch(error => {
+
+	        console.error(error);
+
+	        alert(
+	            error.message ||
+	            "프로필 사진 변경에 실패했습니다."
+	        );
+
+	        input.value = "";
+	    });
+	}
+
+
+	// =========================
+	// 프로필 이미지 삭제
+	// =========================
+	function deleteProfileImage() {
+
+	    if (!currentUser) {
+
+	        alert("로그인이 필요합니다.");
+
+	        return;
+	    }
+
+	    const username =
+	        currentUser.username || currentUser.id;
+
+	    if (!confirm("프로필 사진을 삭제하시겠습니까?")) {
+	        return;
+	    }
+
+	    fetch(
+	        `/api/member/${encodeURIComponent(username)}/profile-image`,
+	        {
+	            method: "DELETE"
+	        }
+	    )
+	    .then(async response => {
+
+	        const message =
+	            await response.text();
+
+	        if (!response.ok) {
+	            throw new Error(message);
+	        }
+
+	        return message;
+	    })
+	    .then(message => {
+
+	        alert(message);
+
+	        const image =
+	            document.getElementById("profile-image");
+
+	        const defaultIcon =
+	            document.getElementById("default-profile-icon");
+
+	        image.src = "";
+	        image.style.display = "none";
+
+	        defaultIcon.style.display = "block";
+	    })
+	    .catch(error => {
+
+	        console.error(error);
+
+	        alert(
+	            error.message ||
+	            "프로필 사진 삭제에 실패했습니다."
+	        );
+	    });
+	}
 </script>
 
 </body>
