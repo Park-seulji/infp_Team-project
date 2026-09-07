@@ -390,6 +390,77 @@
 		.profile-image-buttons button:hover {
 		    background: #e2e8f0;
 		}
+		.reaction-grid {
+		    display: grid;
+		    grid-template-columns: 1fr 1fr;
+		    gap: 20px;
+		    align-items: start;
+		}
+
+		.reaction-grid .card {
+		    margin-bottom: 0;
+		}
+
+		@media (max-width: 700px) {
+		    .reaction-grid {
+		        grid-template-columns: 1fr;
+		    }
+		}
+		/* =========================================
+		   리뷰 / 좋아요 / 싫어요 내부 스크롤
+		   ========================================= */
+
+		#my-review-list,
+		#my-like-list,
+		#my-dislike-list {
+		    height: 420px;
+		    overflow-y: auto;
+		    overflow-x: hidden;
+		    padding-right: 10px;
+		    box-sizing: border-box;
+		}
+
+		/* 스크롤바 */
+		#my-review-list::-webkit-scrollbar,
+		#my-like-list::-webkit-scrollbar,
+		#my-dislike-list::-webkit-scrollbar {
+		    width: 6px;
+		}
+
+		#my-review-list::-webkit-scrollbar-thumb,
+		#my-like-list::-webkit-scrollbar-thumb,
+		#my-dislike-list::-webkit-scrollbar-thumb {
+		    background: #cfd9df;
+		    border-radius: 10px;
+		}
+
+		#my-review-list::-webkit-scrollbar-track,
+		#my-like-list::-webkit-scrollbar-track,
+		#my-dislike-list::-webkit-scrollbar-track {
+		    background: #f5f8fa;
+		    border-radius: 10px;
+		}
+
+
+		/* 좋아요 / 싫어요 좌우 배치 */
+		.reaction-grid {
+		    display: grid;
+		    grid-template-columns: 1fr 1fr;
+		    gap: 20px;
+		    align-items: start;
+		}
+
+		.reaction-grid .card {
+		    margin-bottom: 0;
+		}
+
+
+		/* 작은 화면에서는 다시 위아래 */
+		@media (max-width: 700px) {
+		    .reaction-grid {
+		        grid-template-columns: 1fr;
+		    }
+		}
     </style>
 
 </head>
@@ -569,64 +640,48 @@
     </section>
 
 
-    <!-- 내가 좋아요한 맛집 -->
+	<!-- 좋아요 / 싫어요 -->
+	<div class="reaction-grid">
 
-    <section class="card">
+	    <!-- 내가 좋아요한 맛집 -->
+	    <section class="card">
+	        <h3>
+	            <i class="fa-solid fa-thumbs-up"
+	               style="color:#2563eb;"></i>
+	            내가 좋아요한 맛집
+	            <span id="my-like-count"
+	                  style="font-size:0.8rem; color:#888;">
+	                (0)
+	            </span>
+	        </h3>
 
-        <h3>
+	        <div id="my-like-list">
+	            <p style="color:#888;">
+	                좋아요한 맛집을 불러오는 중입니다...
+	            </p>
+	        </div>
+	    </section>
 
-            <i class="fa-solid fa-thumbs-up"
-               style="color:#2563eb;"></i>
+	    <!-- 내가 싫어요한 맛집 -->
+	    <section class="card">
+	        <h3>
+	            <i class="fa-solid fa-thumbs-down"
+	               style="color:#ef4444;"></i>
+	            내가 싫어요한 맛집
+	            <span id="my-dislike-count"
+	                  style="font-size:0.8rem; color:#888;">
+	                (0)
+	            </span>
+	        </h3>
 
-            내가 좋아요한 맛집
+	        <div id="my-dislike-list">
+	            <p style="color:#888;">
+	                싫어요한 맛집을 불러오는 중입니다...
+	            </p>
+	        </div>
+	    </section>
 
-            <span id="my-like-count"
-                  style="font-size:0.8rem; color:#888;">
-                (0)
-            </span>
-
-        </h3>
-
-
-        <div id="my-like-list">
-
-            <p style="color:#888;">
-                좋아요한 맛집을 불러오는 중입니다...
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- 내가 싫어요한 맛집 -->
-
-    <section class="card">
-
-        <h3>
-
-            <i class="fa-solid fa-thumbs-down"
-               style="color:#ef4444;"></i>
-
-            내가 싫어요한 맛집
-
-            <span id="my-dislike-count"
-                  style="font-size:0.8rem; color:#888;">
-                (0)
-            </span>
-
-        </h3>
-
-
-        <div id="my-dislike-list">
-
-            <p style="color:#888;">
-                싫어요한 맛집을 불러오는 중입니다...
-            </p>
-
-        </div>
-
-    </section>
+	</div>
 
 
     <!-- 회원탈퇴 -->
@@ -1167,281 +1222,88 @@
     // 좋아요 / 싫어요 맛집 + 리뷰 표시
     // =====================================================
 
-    function renderReactionRestaurants(
-        reactions,
-        listElement
-    ) {
+	// =====================================================
+	// 좋아요 / 싫어요 맛집 표시
+	// API에서 받은 식당 정보만 표시
+	// =====================================================
 
-        if (reactions.length === 0) {
+	function renderReactionRestaurants(
+	    reactions,
+	    listElement
+	) {
+	    if (!reactions || reactions.length === 0) {
+	        const message =
+	            listElement.id === "my-like-list"
+	                ? "좋아요한 맛집이 없습니다."
+	                : "싫어요한 맛집이 없습니다.";
 
-            const message =
-                listElement.id === "my-like-list"
-                ? "좋아요한 맛집이 없습니다."
-                : "싫어요한 맛집이 없습니다.";
+	        listElement.innerHTML = `
+	            <p style="
+	                color:#888;
+	                font-size:0.85rem;
+	            ">
+	                ${message}
+	            </p>
+	        `;
+	        return;
+	    }
 
+	    listElement.innerHTML = "";
 
-            listElement.innerHTML = `
+	    reactions.forEach(reaction => {
 
-                <p style="
-                    color:#888;
-                    font-size:0.85rem;
-                ">
-                    ${message}
-                </p>
+	        const item = document.createElement("div");
+	        item.className = "reaction-restaurant";
 
-            `;
+	        const restaurantName =
+	            reaction.restaurantName ||
+	            reaction.placeName ||
+	            "식당 정보 없음";
 
-            return;
+	        const restaurantAddress =
+	            reaction.restaurantAddress ||
+	            reaction.address ||
+	            "주소 정보 없음";
 
-        }
+	        const restaurantUrl =
+	            reaction.restaurantUrl ||
+	            reaction.placeUrl ||
+	            "";
 
+	        item.innerHTML = `
+	            <div class="restaurant-name">
+	                📍 ${escapeHtml(restaurantName)}
+	            </div>
 
-        listElement.innerHTML = "";
+	            <div class="restaurant-address">
+	                주소:
+	                ${escapeHtml(restaurantAddress)}
+	            </div>
 
+	            ${
+	                restaurantUrl
+	                    ? `
+	                        <div
+	                            class="restaurant-link"
+	                            onclick='openRestaurant(${JSON.stringify(restaurantUrl)})'
+	                        >
+	                            🔗 카카오맵에서 식당 보기
+	                        </div>
+	                    `
+	                    : ""
+	            }
+	        `;
 
-        reactions.forEach(reaction => {
-
-            const item =
-                document.createElement("div");
-
-            item.className =
-                "reaction-restaurant";
-
-
-            item.innerHTML = `
-
-                <div class="restaurant-name">
-
-                    📍 ${escapeHtml(
-                        reaction.restaurantName ||
-                        "식당 정보 없음"
-                    )}
-
-                </div>
-
-
-                <div class="restaurant-address">
-
-                    주소:
-                    ${escapeHtml(
-                        reaction.restaurantAddress ||
-                        "주소 정보 없음"
-                    )}
-
-                </div>
-
-
-                ${
-                    reaction.restaurantUrl
-                    ? `
-
-                        <div
-                            class="restaurant-link"
-                            onclick='openRestaurant(${JSON.stringify(reaction.restaurantUrl)})'
-                        >
-
-                            🔗 카카오맵에서 식당 보기
-
-                        </div>
-
-                    `
-                    : ""
-                }
-
-
-                <div class="restaurant-reviews-title">
-
-                    💬 이 맛집의 리뷰
-
-                </div>
-
-
-                <div
-                    id="reaction-reviews-${reaction.placeId}"
-                    class="reaction-review-list">
-
-                    <p class="no-review">
-
-                        리뷰를 불러오는 중입니다...
-
-                    </p>
-
-                </div>
-
-            `;
-
-
-            listElement.appendChild(item);
-
-
-            loadRestaurantReviews(
-                reaction.placeId,
-                reaction.restaurantName,
-                reaction.restaurantAddress,
-                reaction.restaurantUrl,
-                item.querySelector(".reaction-review-list")
-            );
-
-        });
-
-    }
+	        listElement.appendChild(item);
+	    });
+	}
 
 
     // =====================================================
     // 해당 맛집의 리뷰 조회
     // =====================================================
 
-    function loadRestaurantReviews(
-        placeId,
-        restaurantName,
-        restaurantAddress,
-        restaurantUrl,
-        reviewList
-    ) {
 
-        fetch(
-            `/api/reviews/place/${encodeURIComponent(placeId)}`
-        )
-
-        .then(res => {
-
-            if (!res.ok) {
-                throw new Error();
-            }
-
-            return res.json();
-
-        })
-
-        .then(reviews => {
-
-            if (reviews.length === 0) {
-
-                reviewList.innerHTML = `
-
-                    <p class="no-review">
-
-                        아직 작성된 리뷰가 없습니다.
-
-                    </p>
-
-                `;
-
-                return;
-
-            }
-
-
-            reviewList.innerHTML = "";
-
-
-            reviews.forEach(review => {
-
-                const reviewItem =
-                    document.createElement("div");
-
-                reviewItem.className =
-                    "restaurant-review";
-
-
-                const isMyReview =
-                    review.username ===
-                    (currentUser.username || currentUser.id);
-
-
-                reviewItem.innerHTML = `
-
-                    <div class="restaurant-review-user">
-
-                        👤 ${escapeHtml(
-                            review.username ||
-                            "사용자"
-                        )}
-
-                    </div>
-
-
-                    <div class="restaurant-review-content">
-
-                        ${escapeHtml(
-                            review.content || ""
-                        )}
-
-                    </div>
-
-
-                    ${
-                        isMyReview
-                        ? `
-
-						<div class="restaurant-review-footer">
-
-						    <div style="display: flex; gap: 6px;">
-
-						        <button
-
-						            class="edit-btn"
-
-						            onclick='editReview(${JSON.stringify(review)})'
-
-						        >
-
-						            수정
-
-						        </button>
-
-						        <button
-
-						            class="edit-btn"
-
-						            style="color: #ef6262; border-color: #f1caca;"
-
-						            onclick="deleteReview(${review.id})"
-
-						        >
-
-						            삭제
-
-						        </button>
-
-						    </div>
-
-						</div>
-
-                        `
-                        : ""
-                    }
-
-                `;
-
-
-                reviewList.appendChild(reviewItem);
-
-            });
-
-        })
-
-        .catch(error => {
-
-            console.error(
-                "맛집 리뷰 조회 오류:",
-                error
-            );
-
-
-            reviewList.innerHTML = `
-
-                <p class="no-review">
-
-                    리뷰를 불러오지 못했습니다.
-
-                </p>
-
-            `;
-
-        });
-
-    }
 
 
     // =====================================================
