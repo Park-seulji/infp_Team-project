@@ -1205,7 +1205,7 @@
 					<a href="javascript:void(0)" onclick="switchAuthTab('find-id')"
 						style="color: #64748b; text-decoration: none;">아이디 찾기</a>
 					<span style="color: #cbd5e1;">|</span>
-					<a href="javascript:void(0)" onclick="goToPwReset()"
+					<a href="javascript:void(0)" onclick="switchAuthTab('reset-pw')"
 						style="color: #64748b; text-decoration: none;">비밀번호 재설정</a>
 				</div>
 			</div>
@@ -1897,7 +1897,7 @@
 			document.getElementById("auth-modal").style.display = "none";
 		}
 
-		// 모달 화면 전환 (로그인 / 회원가입 / 아이디 찾기)
+		// 모달 화면 전환 (로그인 / 회원가입 / 아이디 찾기 / 비번 재설정)
 		function switchAuthTab(type) {
 			const loginTab = document.getElementById("tab-login");
 			const regTab = document.getElementById("tab-register");
@@ -1906,12 +1906,14 @@
 			const loginForm = document.getElementById("login-form-area");
 			const regForm = document.getElementById("register-form-area");
 			const findIdForm = document.getElementById("find-id-form-area");
+			const resetPwForm = document.getElementById("reset-pw-form-area");
 			const title = document.getElementById("auth-modal-title");
 
-			// 모든 영역 우선 숨김
+			// 모든 영역 초기화
 			if (loginForm) loginForm.style.display = "none";
 			if (regForm) regForm.style.display = "none";
 			if (findIdForm) findIdForm.style.display = "none";
+			if (resetPwForm) resetPwForm.style.display = "none";
 
 			if (type === 'login') {
 				if (mainTabs) mainTabs.style.display = "flex";
@@ -1926,11 +1928,61 @@
 				regForm.style.display = "flex";
 				title.innerHTML = '<i class="fa-solid fa-user-plus"></i> 회원가입';
 			} else if (type === 'find-id') {
-				// 아이디 찾기 화면: 상단 탭 숨기고 아이디 찾기 전용 폼 표시
 				if (mainTabs) mainTabs.style.display = "none";
 				findIdForm.style.display = "flex";
 				title.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> 아이디 찾기';
+			} else if (type === 'reset-pw') {
+				if (mainTabs) mainTabs.style.display = "none";
+				resetPwForm.style.display = "flex";
+				title.innerHTML = '<i class="fa-solid fa-key"></i> 비밀번호 재설정';
 			}
+		}
+
+		// 비밀번호 재설정 요청
+		function requestResetPw() {
+			const id = document.getElementById("reset-pw-id").value.trim();
+			const question = document.getElementById("reset-pw-question").value;
+			const answer = document.getElementById("reset-pw-answer").value.trim();
+			const newPw = document.getElementById("reset-pw-new").value.trim();
+
+			if (!id || !answer || !newPw) {
+				alert("아이디, 답변, 새로운 비밀번호를 모두 입력해주세요.");
+				return;
+			}
+
+			const pwRegex = /^[a-zA-Z0-9]{4,16}$/;
+			if (!pwRegex.test(newPw)) {
+				alert("비밀번호는 영문 또는 숫자 4~16자리로 입력해주세요.");
+				return;
+			}
+
+			fetch('/api/member/reset-pw', {
+				method: 'POST',
+				headers: {'Content-Type': 'application/json'},
+				body: JSON.stringify({
+					username: id,
+					securityQuestion: question,
+					securityAnswer: answer,
+					newPassword: newPw
+				})
+			})
+				.then(async res => {
+					if (!res.ok) {
+						const errMsg = await res.text();
+						throw new Error(errMsg);
+					}
+					return res.text();
+				})
+				.then(msg => {
+					alert(msg); // "비밀번호가 성공적으로 변경되었습니다."
+					document.getElementById("reset-pw-id").value = "";
+					document.getElementById("reset-pw-answer").value = "";
+					document.getElementById("reset-pw-new").value = "";
+					switchAuthTab('login'); // 바로 로그인할 수 있게 로그인 탭으로 전환
+				})
+				.catch(err => {
+					alert(err.message || "비밀번호 재설정에 실패했습니다.");
+				});
 		}
 
 		// 비밀번호 재설정 클릭 시 마이페이지 이동
