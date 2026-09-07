@@ -238,10 +238,38 @@ public class MemberService {
                 memberRepository.findByUsername(username);
 
         if (findMember.isEmpty()) {
+            System.out.println("[회원정보 수정 실패]");
             return false;
         }
 
         Member member = findMember.get();
+
+        
+        // 1. 닉네임 정규식 유효성 검사 (2~20자 한글/영문/숫자)
+        if (!NICKNAME_PATTERN.matcher(dto.getNickname()).matches()) {
+            System.out.println("❌ [회원정보 수정 실패] 2~20 자 한글/영문/숫자로 입력해주세요.: " + dto.getNickname());
+            return false;
+        }
+
+        // 2. 닉네임 중복 검사 (단, 기존 본인 닉네임과 다른 경우에만 체크)
+        if (!member.getNickname().equals(dto.getNickname()) &&
+            memberRepository.existsByNickname(dto.getNickname())) {
+            System.out.println("❌ [회원정보 수정 실패] 이미 존재하는 닉네임입니다.: " + dto.getNickname());
+            return false;
+        }
+
+        // 3. 1차 금지어 리스트 검사
+        if (checkForbiddenWords(dto.getNickname())) {
+            System.out.println("❌ [회원정보 수정 실패] 비속어가 감지되었습니다.: " + dto.getNickname());
+            return false;
+        }
+
+        // 4. 2차 Gemini AI 비속어 검사
+        if (isContentInappropriate(dto.getNickname())) {
+            System.out.println("❌ [회원정보 수정 실패] 비속어가 감지되었습니다. " + dto.getNickname());
+            return false;
+        }
+        
 
         if (dto.getNickname() != null &&
             !dto.getNickname().trim().isEmpty()) {
