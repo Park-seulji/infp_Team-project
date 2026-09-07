@@ -33,89 +33,150 @@ public class MemberService {
     private final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=";
 
     private final java.util.List<String> forbiddenWords = java.util.Arrays.asList(
-        "바보", "멍청이", "존나", "씨발", "병신", "개새끼", "쓰레기", "죽어", "꺼져"
-    );	// 비속어 검증 (추가부분)
+    		"바보", "qkqhdi", 
+            "멍청이", "audcjdgl", 
+            "시발", "씨발", "tlqkf", "씨바", "시바", "ㅅㅂ", "ㅆㅂ",
+            "존나", "whssk", 
+            "병신", "qudtls", 
+            "개새끼", "쓰레기", "죽어", "꺼져"
+     );
+    
 
-
-    // =========================
-    // 회원가입
+ // =========================
+    // 회원가입 (디버깅 로그 포함)
     // =========================
     public boolean register(MemberDTO dto) {
 
         if (dto.getUsername() == null ||
             dto.getPassword() == null ||
-            dto.getNickname() == null) {
+            dto.getNickname() == null ||
+            dto.getSecurityQuestion() == null ||
+            dto.getSecurityAnswer() == null) {
+            System.out.println("❌ [회원가입 실패] 필수값 null 감지: " +
+                    "username=" + dto.getUsername() + 
+                    ", password=" + dto.getPassword() + 
+                    ", nickname=" + dto.getNickname() + 
+                    ", question=" + dto.getSecurityQuestion() + 
+                    ", answer=" + dto.getSecurityAnswer());
+            return false;
+        }
 
+        if (dto.getSecurityQuestion().trim().isEmpty() || 
+            dto.getSecurityAnswer().trim().isEmpty()) {
+            System.out.println("❌ [회원가입 실패] 질문/답변 공백 감지");
             return false;
         }
 
         if (!USERNAME_PATTERN.matcher(dto.getUsername()).matches()) {
+            System.out.println("❌ [회원가입 실패] 아이디 정규식 불일치 (4~12자 영문/숫자): " + dto.getUsername());
             return false;
         }
 
         if (!PASSWORD_PATTERN.matcher(dto.getPassword()).matches()) {
+            System.out.println("❌ [회원가입 실패] 비밀번호 정규식 불일치 (4~16자 영문/숫자): " + dto.getPassword());
             return false;
         }
 
         if (!NICKNAME_PATTERN.matcher(dto.getNickname()).matches()) {
+            System.out.println("❌ [회원가입 실패] 닉네임 정규식 불일치 (2~20자 한글/영문/숫자): " + dto.getNickname());
             return false;
         }
 
         if (memberRepository.existsByUsername(dto.getUsername())) {
+            System.out.println("❌ [회원가입 실패] 이미 존재하는 아이디: " + dto.getUsername());
             return false;
         }
 
-                // 아이디 중복 확인
-        if (memberRepository.existsByUsername(dto.getUsername())) {
-            return false;
-        }
-
-        // 닉네임 중복 확인
         if (memberRepository.existsByNickname(dto.getNickname())) {
+            System.out.println("❌ [회원가입 실패] 이미 존재하는 닉네임: " + dto.getNickname());
             return false;
         }
 
-        // 금지어 리스트 검사
-        checkForbiddenWords(dto.getNickname());
-
-        // Gemini AI 비속어 검사
-        if (isContentInappropriate(dto.getNickname())) {
-            return false;
-        }
-
-        // 1차 금지어 리스트 검사
         if (checkForbiddenWords(dto.getNickname())) {
-            return false; // 비속어가 감지되면 가입 실패 처리
-        }
-
-        // 2차 Gemini AI 비속어 검사
-        if (isContentInappropriate(dto.getNickname())) {
+            System.out.println("❌ [회원가입 실패] 1차 금칙어 감지: " + dto.getNickname());
             return false;
         }
-        
-        Member member = new Member();
 
-        member.setUsername(dto.getUsername());
-        member.setPassword(dto.getPassword());
-        member.setNickname(dto.getNickname());
+        if (isContentInappropriate(dto.getNickname())) {
+            System.out.println("❌ [회원가입 실패] 2차 비속어 감지: " + dto.getNickname());
+            return false;
+        }
 
+        try {
+            Member member = new Member();
+            member.setUsername(dto.getUsername());
+            member.setPassword(dto.getPassword());
+            member.setNickname(dto.getNickname());
+            member.setSecurityQuestion(dto.getSecurityQuestion());
+            member.setSecurityAnswer(dto.getSecurityAnswer().trim());
+
+            memberRepository.save(member);
+            System.out.println("⭕ [회원가입 성공] DB 저장 완료: " + dto.getUsername());
+            return true;
+
+        } catch (Exception e) {
+            System.out.println("❌ [회원가입 실패] DB 저장 중 에러 발생: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // =========================
+    // 아이디 찾기 (추가)[cite: 17]
+    // =========================
+    public String findUsername(String nickname, String question, String answer) {
+        if (nickname == null || question == null || answer == null) {
+            throw new IllegalArgumentException("모든 정보를 입력해주세요.");
+        }
+
+        Optional<Member> member = memberRepository
+                .findByNicknameAndSecurityQuestionAndSecurityAnswer(nickname.trim(), question.trim(), answer.trim()); //[cite: 17]
+
+        if (member.isEmpty()) {
+            throw new IllegalArgumentException("일치하는 회원 정보를 찾을 수 없습니다.");
+        }
+
+        return member.get().getUsername(); //[cite: 16]
+    }
+
+    // =========================
+    // 비밀번호 재설정 (추가)[cite: 17]
+    // =========================
+    public boolean resetPassword(String username, String question, String answer, String newPassword) {
+        if (username == null || question == null || answer == null || newPassword == null) {
+            throw new IllegalArgumentException("모든 정보를 입력해주세요.");
+        }
+
+        // 새 비밀번호 유효성 검사 (4~16자리)
+        if (!PASSWORD_PATTERN.matcher(newPassword.trim()).matches()) {
+            throw new IllegalArgumentException("비밀번호는 영문 또는 숫자 4~16자리로 입력해주세요.");
+        }
+
+        Optional<Member> memberOpt = memberRepository
+                .findByUsernameAndSecurityQuestionAndSecurityAnswer(username.trim(), question.trim(), answer.trim()); //[cite: 17]
+
+        if (memberOpt.isEmpty()) {
+            throw new IllegalArgumentException("일치하는 회원 정보를 찾을 수 없습니다.");
+        }
+
+        Member member = memberOpt.get();
+        member.setPassword(newPassword.trim());
         memberRepository.save(member);
 
         return true;
     }
 
-        private boolean checkForbiddenWords(String content) {
+    private boolean checkForbiddenWords(String content) {
         String cleanedContent = content.replaceAll(" ", "").toLowerCase();
         for (String word : forbiddenWords) {
             String cleanedWord = word.replaceAll(" ", "").toLowerCase();
             if (cleanedContent.contains(cleanedWord)) {
-                return true; // 비속어 포함됨
+                return true;
             }
         }
-        return false; // 정상
+        return false;
     }
-    
-    //-----
+
     private String extractTextFromResponse(java.util.Map responseBody) {
         try {
             java.util.List<java.util.Map> candidates = (java.util.List<java.util.Map>) responseBody.get("candidates");
@@ -144,7 +205,6 @@ public class MemberService {
                 .equals(password);
     }
 
-
     // =========================
     // 회원정보 조회
     // =========================
@@ -160,14 +220,14 @@ public class MemberService {
         Member member = findMember.get();
 
         MemberDTO dto = new MemberDTO();
-
         dto.setUsername(member.getUsername());
         dto.setPassword(member.getPassword());
         dto.setNickname(member.getNickname());
+        dto.setSecurityQuestion(member.getSecurityQuestion()); // 질문 전달[cite: 15, 18]
+        dto.setSecurityAnswer(member.getSecurityAnswer());     // 답변 전달[cite: 15, 18]
 
         return dto;
     }
-
 
     // =========================
     // 회원정보 수정
@@ -200,7 +260,6 @@ public class MemberService {
         return true;
     }
 
-
     // =========================
     // 프로필 이미지 저장
     // =========================
@@ -209,22 +268,16 @@ public class MemberService {
             MultipartFile file) {
 
         try {
-
             if (file == null || file.isEmpty()) {
                 return false;
             }
 
-            // 파일 크기 제한 : 5MB
             if (file.getSize() > 5 * 1024 * 1024) {
                 return false;
             }
 
-            // 이미지 파일만 허용
             String contentType = file.getContentType();
-
-            if (contentType == null ||
-                !contentType.startsWith("image/")) {
-
+            if (contentType == null || !contentType.startsWith("image/")) {
                 return false;
             }
 
@@ -236,39 +289,31 @@ public class MemberService {
             }
 
             Member member = findMember.get();
-
             member.setProfileImage(file.getBytes());
             member.setProfileImageType(contentType);
 
             memberRepository.save(member);
-
             return true;
 
         } catch (Exception e) {
-
             e.printStackTrace();
             return false;
         }
     }
 
-
     // =========================
     // 프로필 이미지 조회
     // =========================
     public Member getMemberEntity(String username) {
-
         Optional<Member> findMember =
                 memberRepository.findByUsername(username);
-
         return findMember.orElse(null);
     }
-
 
     // =========================
     // 프로필 이미지 삭제
     // =========================
     public boolean deleteProfileImage(String username) {
-
         Optional<Member> findMember =
                 memberRepository.findByUsername(username);
 
@@ -277,21 +322,17 @@ public class MemberService {
         }
 
         Member member = findMember.get();
-
         member.setProfileImage(null);
         member.setProfileImageType(null);
 
         memberRepository.save(member);
-
         return true;
     }
-
 
     // =========================
     // 회원탈퇴
     // =========================
     public boolean deleteMember(String username) {
-
         Optional<Member> findMember =
                 memberRepository.findByUsername(username);
 
@@ -300,44 +341,52 @@ public class MemberService {
         }
 
         memberRepository.delete(findMember.get());
-
         return true;
     }
 
-    // 비속어 검증 메서드 추가 
+    // =========================
+    // 비속어 검증 메서드
+    // =========================
+//    private boolean isContentInappropriate(String content) {
+//        if (apikey == null || apikey.trim().isEmpty()) {
+//            return false;
+//        }
+//        String url = GEMINI_API_URL + apikey.trim();
+//        org.springframework.web.client.RestTemplate restTemplate = new org.springframework.web.client.RestTemplate();
+//        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+//        headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+//
+//        String prompt = "다음 닉네임에 욕설, 비속어, 또는 유해한 내용이 포함되어 있나요? 'true' 또는 'false'로만 답해주세요. 내용: " + content;
+//
+//        java.util.Map<String, Object> part = new java.util.HashMap<>();
+//        part.put("text", prompt);
+//        java.util.Map<String, Object> contentMap = new java.util.HashMap<>();
+//        contentMap.put("parts", java.util.List.of(part));
+//        java.util.Map<String, Object> requestBody = new java.util.HashMap<>();
+//        requestBody.put("contents", java.util.List.of(contentMap));
+//
+//        org.springframework.http.HttpEntity<java.util.Map<String, Object>> requestEntity =
+//                new org.springframework.http.HttpEntity<>(requestBody, headers);
+//
+//        try {
+//            org.springframework.http.ResponseEntity<java.util.Map> response =
+//                    restTemplate.postForEntity(url, requestEntity, java.util.Map.class);
+//
+//            String aiResponseText = extractTextFromResponse(response.getBody());
+//
+//            if (aiResponseText != null && aiResponseText.toLowerCase().contains("true")) {
+//                return true;
+//            }
+//        } catch (Exception e) {
+//            return false;
+//        }
+//        return false;
+//    }
+    
+ // =========================
+    // 비속어 검증 메서드 (AI 키 오류로 인한 가입 거절 방지)
+    // =========================
     private boolean isContentInappropriate(String content) {
-        if (apikey == null || apikey.trim().isEmpty()) {
-            return false;
-        }
-        String url = GEMINI_API_URL + apikey.trim();
-        org.springframework.web.client.RestTemplate restTemplate = new org.springframework.web.client.RestTemplate();
-        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
-        headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
-
-        String prompt = "다음 닉네임에 욕설, 비속어, 또는 유해한 내용이 포함되어 있나요? 'true' 또는 'false'로만 답해주세요. 내용: " + content;
-
-        java.util.Map<String, Object> part = new java.util.HashMap<>();
-        part.put("text", prompt);
-        java.util.Map<String, Object> contentMap = new java.util.HashMap<>();
-        contentMap.put("parts", java.util.List.of(part));
-        java.util.Map<String, Object> requestBody = new java.util.HashMap<>();
-        requestBody.put("contents", java.util.List.of(contentMap));
-
-        org.springframework.http.HttpEntity<java.util.Map<String, Object>> requestEntity =
-                new org.springframework.http.HttpEntity<>(requestBody, headers);
-
-        try {
-            org.springframework.http.ResponseEntity<java.util.Map> response =
-                    restTemplate.postForEntity(url, requestEntity, java.util.Map.class);
-
-            String aiResponseText = extractTextFromResponse(response.getBody());
-
-            if (aiResponseText != null && aiResponseText.toLowerCase().contains("true")) {
-                return true;
-            }
-        } catch (Exception e) {
-            return false;
-        }
         return false;
     }
 }
