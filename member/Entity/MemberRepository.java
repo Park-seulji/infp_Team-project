@@ -14,5 +14,13 @@ public interface MemberRepository extends JpaRepository<Member, Long>{
 
 	boolean existsByNickname(String nickname);
 	// 닉네임 중복 확인
+	
+	// 닉네임, 질문, 답변으로 회원 찾기 (아이디 찾기용)
+	Optional<Member> findByNicknameAndSecurityQuestionAndSecurityAnswer(
+	        String nickname, String securityQuestion, String securityAnswer);
+
+	// 아이디, 질문, 답변으로 회원 찾기 (비밀번호 찾기/재설정용)
+	Optional<Member> findByUsernameAndSecurityQuestionAndSecurityAnswer(
+	        String username, String securityQuestion, String securityAnswer);
 
 }
