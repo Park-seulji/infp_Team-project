@@ -936,11 +936,7 @@
 					<i class="fa-regular fa-heart"></i>
 					<span>찜한 맛집</span>
 				</div>
-				<!-- 커뮤니티 -->
-				<div class="menu-item" onclick="location.href='/community'">
-				    <i class="fa-regular fa-comments"></i>
-				    <span>커뮤니티</span>
-				</div>
+
 				<!-- 마이페이지 버튼 (로그인 성공 시 표시됨) -->
 				<div class="menu-item" id="my-page-btn" style="display: none;" onclick="location.href='/mypage'">
 					<i class="fa-regular fa-user"></i>
@@ -992,7 +988,7 @@
 						<div class="twin-icon"><i class="fa-solid fa-utensils"></i></div>
 						<h4>맛집 추천</h4>
 						<p>주변 맛집을<br>추천해드려요</p>
-						<button class="twin-btn" onclick="searchTag('맛집')">추천 맛집 더보기</button>
+						<button class="twin-btn" onclick="findNearbyRestaurants()">추천 맛집 더보기</button>
 					</div>
 
 					<!-- 3. 추천 코스 -->
@@ -1421,6 +1417,89 @@
 		function searchTag(tag) {
 			document.getElementById('search-input').value = tag;
 			searchByInput();
+		}
+
+		// 현재 위치 기준으로 주변 맛집 찾기
+		function findNearbyRestaurants() {
+			if (!navigator.geolocation) {
+				alert("이 브라우저에서는 현재 위치를 확인할 수 없습니다.");
+				return;
+			}
+
+			const emptyState = document.getElementById('empty-state');
+			const listEl = document.getElementById('restaurant-list');
+			emptyState.style.display = "none";
+			listEl.style.display = "flex";
+			listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>현재 위치를 확인하고 주변 맛집을 찾는 중입니다...</p>";
+
+			navigator.geolocation.getCurrentPosition(
+				function(position) {
+					const lat = position.coords.latitude;
+					const lng = position.coords.longitude;
+					const currentPosition = new kakao.maps.LatLng(lat, lng);
+
+					// 현재 위치를 지도 중심으로 이동
+					mainMap.setCenter(currentPosition);
+					mainMap.setLevel(5);
+
+					// 현재 위치를 파란색 마커로 표시
+					clearMarkers(mainMarkers);
+					const markerSize = new kakao.maps.Size(32, 42);
+					const locationMarker = new kakao.maps.Marker({
+						position: currentPosition,
+						map: mainMap,
+						image: new kakao.maps.MarkerImage(BLUE_PIN, markerSize)
+					});
+					mainMarkers.push(locationMarker);
+
+					// 카카오 장소 검색 API로 현재 위치 주변 음식점 검색
+					const places = new kakao.maps.services.Places();
+					const searchOptions = {
+						location: currentPosition,
+						radius: 3000,
+						size: 15,
+						sort: kakao.maps.services.SortBy.DISTANCE
+					};
+
+					places.categorySearch('FD6', function(data, status) {
+						if (status === kakao.maps.services.Status.OK) {
+							currentPlaces = data;
+							renderList(currentPlaces);
+
+							const geocoder = new kakao.maps.services.Geocoder();
+							geocoder.coord2Address(lng, lat, function(result, geocoderStatus) {
+								if (geocoderStatus === kakao.maps.services.Status.OK && result.length > 0) {
+									const address = result[0].address;
+									currentSearchRegion = address.region_1depth_name || "현재 위치";
+								} else {
+									currentSearchRegion = "현재 위치";
+								}
+							});
+						} else if (status === kakao.maps.services.Status.ZERO_RESULT) {
+							currentPlaces = [];
+							renderList([]);
+						} else {
+							console.error("주변 맛집 검색 실패:", status);
+							listEl.innerHTML = "<p style='text-align:center; color:red; padding:30px;'>주변 맛집을 불러오지 못했습니다.</p>";
+						}
+					}, searchOptions);
+				},
+				function(error) {
+					console.error("현재 위치 확인 실패:", error);
+					listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>현재 위치를 확인할 수 없습니다.</p>";
+
+					if (error.code === error.PERMISSION_DENIED) {
+						alert("주변 맛집을 찾으려면 위치 정보 사용을 허용해주세요.");
+					} else {
+						alert("현재 위치를 확인하지 못했습니다. 잠시 후 다시 시도해주세요.");
+					}
+				},
+				{
+						enableHighAccuracy: true,
+						timeout: 10000,
+						maximumAge: 0
+				}
+			);
 		}
 
 		function loadPopularKeywords() {
