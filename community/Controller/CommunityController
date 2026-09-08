@@ -1,5 +1,7 @@
 package com.yse.dev.community.Controller;
 
+import com.yse.dev.community.Entity.ChatMessage;
+import com.yse.dev.community.Entity.ChatMessageRepository;
 import com.yse.dev.community.Entity.Community;
 import com.yse.dev.community.Entity.CommunityLike;
 import com.yse.dev.community.Entity.CommunityLikeRepository;
@@ -12,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -23,22 +26,26 @@ public class CommunityController {
     private final CommunityReplyRepository replyRepository;
     private final CommunityLikeRepository likeRepository;
     private final MemberRepository memberRepository;
+    private final ChatMessageRepository chatMessageRepository;
 
     public CommunityController(
             CommunityService communityService,
             CommunityReplyRepository replyRepository,
             CommunityLikeRepository likeRepository,
-            MemberRepository memberRepository) {
+            MemberRepository memberRepository,
+            ChatMessageRepository chatMessageRepository) {
 
         this.communityService = communityService;
         this.replyRepository = replyRepository;
         this.likeRepository = likeRepository;
         this.memberRepository = memberRepository;
+        this.chatMessageRepository = chatMessageRepository;
     }
 
     // 게시글 조회
     @GetMapping
     public List<Community> getPosts() {
+
         return communityService.getAllPosts();
     }
 
@@ -153,6 +160,7 @@ public class CommunityController {
     // ==========================================
     // 프로필 이미지 조회
     // ==========================================
+
     @GetMapping("/profile-image/{username}")
     public ResponseEntity<byte[]> getProfileImage(
             @PathVariable("username") String username) {
@@ -178,7 +186,9 @@ public class CommunityController {
 
             return ResponseEntity
                     .ok()
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .contentType(
+                            MediaType.APPLICATION_OCTET_STREAM
+                    )
                     .body(member.getProfileImage());
         }
 
@@ -190,5 +200,22 @@ public class CommunityController {
                         )
                 )
                 .body(member.getProfileImage());
+    }
+
+    // ==========================================
+    // 이전 채팅 기록 조회
+    // ==========================================
+
+    @GetMapping("/chat/history")
+    public List<ChatMessage> getChatHistory() {
+
+        List<ChatMessage> messages =
+                chatMessageRepository
+                        .findTop100ByOrderByCreatedAtDesc();
+
+        // 최신순으로 가져온 것을 오래된 순으로 변경
+        Collections.reverse(messages);
+
+        return messages;
     }
 }
