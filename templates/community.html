@@ -1,19 +1,27 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
 
 <title>커뮤니티 - 맛따라, 여행따라</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect"
+      href="https://fonts.googleapis.com">
 
-<link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
->
+<link rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet">
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <style>
 
@@ -29,16 +37,13 @@
     --blue: #35a9e8;
     --blue-dark: #168bd0;
     --blue-light: #eaf8ff;
-
     --navy: #17394d;
     --text: #263746;
     --sub-text: #71838e;
     --light-text: #9aaab3;
-
     --background: #f4fbff;
     --white: #ffffff;
     --border: #e3edf2;
-
     --shadow: 0 8px 25px rgba(30, 100, 130, 0.08);
 }
 
@@ -46,7 +51,6 @@ body {
     margin: 0;
     font-family: "Noto Sans KR", sans-serif;
     color: var(--text);
-
     background:
         radial-gradient(
             circle at 10% 0%,
@@ -91,7 +95,6 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     margin-bottom: 18px;
 }
 
@@ -104,38 +107,30 @@ button {
 .logo-mark {
     width: 43px;
     height: 43px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 14px;
-
     color: white;
-
     background:
         linear-gradient(
             135deg,
             var(--blue),
             #6dd8ff
         );
-
     box-shadow:
         0 7px 18px rgba(54, 169, 232, 0.25);
 }
 
 .header-title h1 {
     margin: 0;
-
     font-size: 25px;
     font-weight: 800;
-
     letter-spacing: -0.7px;
 }
 
 .header-sub {
     margin-top: 2px;
-
     color: #8aa0ad;
     font-size: 12px;
 }
@@ -143,15 +138,11 @@ button {
 .home-btn {
     width: 44px;
     height: 44px;
-
     border: 1px solid #e2eef4;
     border-radius: 50%;
-
     background: white;
     color: var(--navy);
-
     font-size: 17px;
-
     box-shadow:
         0 5px 18px rgba(20, 70, 90, 0.08);
 }
@@ -162,57 +153,40 @@ button {
 
 .community-intro {
     position: relative;
-
     overflow: hidden;
-
     padding: 29px 29px 27px;
-
     border-radius: 24px;
-
     color: white;
-
     background:
         linear-gradient(
             120deg,
             #0e9bd7,
             #58c7ee
         );
-
     box-shadow:
         0 16px 35px rgba(35, 156, 207, 0.20);
-
     margin-bottom: 18px;
 }
 
 .community-intro::before {
     content: "";
-
     position: absolute;
-
     width: 220px;
     height: 220px;
-
     right: -60px;
     top: -100px;
-
     border-radius: 50%;
-
     background: rgba(255,255,255,0.13);
 }
 
 .community-intro::after {
     content: "";
-
     position: absolute;
-
     width: 130px;
     height: 130px;
-
     right: 120px;
     bottom: -80px;
-
     border-radius: 50%;
-
     background: rgba(255,255,255,0.13);
 }
 
@@ -223,44 +197,33 @@ button {
 
 .hero-kicker {
     margin-bottom: 7px;
-
     font-size: 12px;
     font-weight: 700;
-
     opacity: 0.9;
 }
 
 .community-intro h2 {
     margin: 0 0 8px;
-
     font-size: 26px;
     font-weight: 800;
-
     letter-spacing: -1px;
 }
 
 .community-intro p {
     margin: 0;
-
     font-size: 14px;
     line-height: 1.7;
-
     opacity: 0.96;
 }
 
 .hero-icons {
     position: absolute;
-
     right: 28px;
     bottom: 18px;
-
     display: flex;
     gap: 11px;
-
     font-size: 23px;
-
     opacity: 0.95;
-
     z-index: 2;
 }
 
@@ -271,25 +234,18 @@ button {
 .toolbar {
     display: flex;
     gap: 9px;
-
     margin-bottom: 14px;
 }
 
 .search-box {
     flex: 1;
-
     display: flex;
     align-items: center;
-
     gap: 8px;
-
     padding: 0 14px;
-
     background: white;
-
     border: 1px solid var(--border);
     border-radius: 14px;
-
     box-shadow:
         0 5px 16px rgba(30,90,110,0.04);
 }
@@ -300,25 +256,18 @@ button {
 
 .search-box input {
     width: 100%;
-
     padding: 12px 0;
-
     border: 0;
     outline: 0;
-
     font-size: 13px;
 }
 
 .sort-select {
     padding: 0 12px;
-
     border: 1px solid var(--border);
     border-radius: 14px;
-
     background: white;
-
     color: #617684;
-
     outline: none;
 }
 
@@ -329,11 +278,8 @@ button {
 .category-area {
     display: flex;
     gap: 8px;
-
     overflow-x: auto;
-
     padding: 2px 0 7px;
-
     margin-bottom: 15px;
 }
 
@@ -343,19 +289,13 @@ button {
 
 .category-btn {
     flex-shrink: 0;
-
     padding: 9px 15px;
-
     border: 1px solid #dbe8ee;
     border-radius: 22px;
-
     background: white;
-
     color: #617684;
-
     font-size: 13px;
     font-weight: 700;
-
     transition: 0.2s;
 }
 
@@ -365,10 +305,8 @@ button {
 
 .category-btn.active {
     border-color: var(--blue);
-
     background: var(--blue);
     color: white;
-
     box-shadow:
         0 5px 14px rgba(54,169,232,0.22);
 }
@@ -381,7 +319,6 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     margin: 4px 2px 9px;
 }
 
@@ -397,11 +334,8 @@ button {
 .popular-row {
     display: flex;
     gap: 10px;
-
     overflow-x: auto;
-
     padding-bottom: 3px;
-
     margin-bottom: 19px;
 }
 
@@ -411,19 +345,13 @@ button {
 
 .popular-card {
     min-width: 210px;
-
     padding: 14px;
-
     background: white;
-
     border: 1px solid #e6f0f4;
     border-radius: 16px;
-
     box-shadow:
         0 5px 15px rgba(20,80,100,0.05);
-
     cursor: pointer;
-
     transition: 0.18s;
 }
 
@@ -433,18 +361,14 @@ button {
 
 .popular-rank {
     color: var(--blue);
-
     font-size: 11px;
     font-weight: 800;
 }
 
 .popular-card b {
     display: block;
-
     margin: 5px 0;
-
     font-size: 13px;
-
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -462,7 +386,6 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     margin-bottom: 12px;
 }
 
@@ -473,16 +396,12 @@ button {
 
 .write-btn {
     padding: 11px 16px;
-
     border: 0;
     border-radius: 13px;
-
     background: var(--navy);
     color: white;
-
     font-size: 13px;
     font-weight: 800;
-
     box-shadow:
         0 8px 18px rgba(18,52,74,0.16);
 }
@@ -503,27 +422,19 @@ button {
 
 .post-card {
     position: relative;
-
     padding: 18px;
-
     background: white;
-
     border: 1px solid #e5eef2;
     border-radius: 18px;
-
     box-shadow:
         0 5px 16px rgba(30,90,110,0.045);
-
     cursor: pointer;
-
     transition: 0.18s;
 }
 
 .post-card:hover {
     transform: translateY(-2px);
-
     border-color: #d3eaf4;
-
     box-shadow:
         0 10px 30px rgba(33,126,170,0.10);
 }
@@ -531,9 +442,7 @@ button {
 .post-top {
     display: flex;
     align-items: center;
-
     gap: 8px;
-
     margin-bottom: 11px;
 }
 
@@ -563,56 +472,42 @@ button {
 
 .post-category {
     padding: 4px 7px;
-
     border-radius: 8px;
-
     background: #f1f8fb;
     color: #5d8aa0;
-
     font-size: 10px;
     font-weight: 700;
 }
 
 .post-date {
     margin-left: auto;
-
     color: #a7b4bc;
-
     font-size: 10px;
 }
 
 .post-title {
     margin: 0 0 6px;
-
     font-size: 17px;
     font-weight: 800;
-
     letter-spacing: -0.35px;
 }
 
 .post-content {
     margin: 0 0 14px;
-
     color: #687984;
-
     font-size: 13px;
     line-height: 1.65;
-
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
-
     overflow: hidden;
 }
 
 .post-footer {
     display: flex;
     align-items: center;
-
     gap: 15px;
-
     color: #8a9ca6;
-
     font-size: 11px;
 }
 
@@ -632,28 +527,21 @@ button {
 
 .empty {
     padding: 58px 20px;
-
     background: white;
-
     border: 1px solid var(--border);
     border-radius: 18px;
-
     text-align: center;
-
     color: #9aabb4;
 }
 
 .empty i {
     margin-bottom: 13px;
-
     color: #9ed8f4;
-
     font-size: 34px;
 }
 
 .empty p {
     margin: 0;
-
     font-size: 13px;
 }
 
@@ -663,30 +551,22 @@ button {
 
 .chat-fab {
     position: fixed;
-
     right: 25px;
     bottom: 25px;
-
     width: 59px;
     height: 59px;
-
     border: 0;
     border-radius: 50%;
-
     background:
         linear-gradient(
             135deg,
             var(--blue),
             #188bcf
         );
-
     color: white;
-
     font-size: 21px;
-
     box-shadow:
         0 10px 25px rgba(25,142,205,0.30);
-
     z-index: 900;
 }
 
@@ -696,22 +576,16 @@ button {
 
 .chat-badge {
     position: absolute;
-
     top: -1px;
     right: -1px;
-
     width: 18px;
     height: 18px;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     border: 2px solid white;
     border-radius: 50%;
-
     background: #ff6f61;
-
     font-size: 9px;
 }
 
@@ -721,27 +595,18 @@ button {
 
 .chat-panel {
     display: none;
-
     position: fixed;
-
     right: 25px;
     bottom: 95px;
-
     width: 350px;
     height: 500px;
-
     overflow: hidden;
-
     flex-direction: column;
-
     background: white;
-
     border: 1px solid #dfeaf0;
     border-radius: 22px;
-
     box-shadow:
         0 18px 50px rgba(15,65,90,0.18);
-
     z-index: 899;
 }
 
@@ -751,18 +616,15 @@ button {
 
 .chat-head {
     padding: 16px 17px;
-
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     background:
         linear-gradient(
             120deg,
             #0e9bd7,
             #58c7ee
         );
-
     color: white;
 }
 
@@ -772,120 +634,87 @@ button {
 
 .chat-head small {
     display: block;
-
     margin-top: 2px;
-
     font-size: 10px;
-
     opacity: 0.85;
 }
 
 .chat-status {
     display: inline-block;
-
     width: 7px;
     height: 7px;
-
     margin-right: 4px;
-
     border-radius: 50%;
-
     background: #63e68a;
 }
 
 .chat-close {
     border: 0;
-
     background: transparent;
-
     color: white;
-
     font-size: 20px;
 }
 
 .chat-messages {
     flex: 1;
-
     overflow-y: auto;
-
     padding: 15px;
-
     background: #f6fbfd;
 }
 
 .message {
     max-width: 78%;
-
     margin-bottom: 12px;
 }
 
 .message.me {
     margin-left: auto;
-
     text-align: right;
 }
 
 .message-name {
     margin-bottom: 3px;
-
     color: #8ba0ab;
-
     font-size: 9px;
 }
 
 .message-time {
     margin-left: 4px;
-
     color: #b2bec4;
-
     font-size: 8px;
 }
 
 .bubble {
     display: inline-block;
-
     padding: 9px 11px;
-
     border: 1px solid #e3edf1;
     border-radius: 13px;
-
     background: white;
-
     font-size: 12px;
     line-height: 1.45;
-
     text-align: left;
-
     word-break: break-word;
 }
 
 .message.me .bubble {
     background: #dff4ff;
-
     border-color: #c6eaff;
 }
 
 .chat-input {
     display: flex;
     gap: 7px;
-
     padding: 10px;
-
     border-top: 1px solid var(--border);
-
     background: white;
 }
 
 .chat-input input {
     flex: 1;
-
     padding: 10px;
-
     border: 1px solid var(--border);
     border-radius: 11px;
-
     outline: none;
-
     font-size: 12px;
 }
 
@@ -895,12 +724,9 @@ button {
 
 .chat-input button {
     width: 40px;
-
     border: 0;
     border-radius: 11px;
-
     background: var(--blue);
-
     color: white;
 }
 
@@ -910,18 +736,12 @@ button {
 
 .modal {
     display: none;
-
     position: fixed;
-
     inset: 0;
-
     justify-content: center;
     align-items: center;
-
     padding: 18px;
-
     background: rgba(9,42,57,0.45);
-
     z-index: 1000;
 }
 
@@ -932,13 +752,9 @@ button {
 .modal-box {
     width: 100%;
     max-width: 560px;
-
     padding: 24px;
-
     background: white;
-
     border-radius: 22px;
-
     box-shadow:
         0 25px 70px rgba(0,0,0,0.20);
 }
@@ -947,27 +763,21 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     margin-bottom: 18px;
 }
 
 .modal-header h2 {
     margin: 0;
-
     font-size: 19px;
 }
 
 .close-btn {
     width: 34px;
     height: 34px;
-
     border: 0;
     border-radius: 50%;
-
     background: #f2f6f8;
-
     color: #607682;
-
     font-size: 18px;
 }
 
@@ -977,9 +787,7 @@ button {
 
 .input-group label {
     display: block;
-
     margin-bottom: 6px;
-
     font-size: 12px;
     font-weight: 800;
 }
@@ -988,20 +796,15 @@ button {
 .input-group textarea,
 .input-group select {
     width: 100%;
-
     padding: 11px;
-
     border: 1px solid #dce8ee;
     border-radius: 11px;
-
     outline: none;
-
     font-size: 13px;
 }
 
 .input-group textarea {
     height: 170px;
-
     resize: none;
 }
 
@@ -1009,23 +812,17 @@ button {
 .input-group textarea:focus,
 .input-group select:focus {
     border-color: #8ed2ee;
-
     box-shadow:
         0 0 0 3px #edf9ff;
 }
 
 .submit-btn {
     width: 100%;
-
     padding: 13px;
-
     border: 0;
     border-radius: 12px;
-
     background: var(--blue);
-
     color: white;
-
     font-size: 14px;
     font-weight: 800;
 }
@@ -1037,56 +834,42 @@ button {
 .detail-box {
     max-width: 650px;
     max-height: 85vh;
-
     overflow-y: auto;
 }
 
 .detail-meta {
     margin-bottom: 15px;
-
     color: #8ea1ab;
-
     font-size: 11px;
 }
 
 .detail-content {
     color: #5f727d;
-
     font-size: 13px;
     line-height: 1.8;
-
     white-space: pre-wrap;
-
     padding-bottom: 18px;
-
     border-bottom: 1px solid var(--border);
 }
 
 .detail-actions {
     display: flex;
     gap: 8px;
-
     margin-top: 13px;
 }
 
 .detail-actions button {
     padding: 8px 12px;
-
     border: 1px solid var(--border);
     border-radius: 10px;
-
     background: white;
-
     color: #738691;
-
     font-size: 11px;
 }
 
 .detail-actions button.active {
     border-color: #bde7fa;
-
     background: #effaff;
-
     color: var(--blue);
 }
 
@@ -1105,31 +888,24 @@ button {
 
 .reply-item {
     padding: 12px 0;
-
     border-bottom: 1px solid #edf2f4;
 }
 
 .reply-user {
     display: flex;
     align-items: center;
-
     gap: 7px;
 }
 
 .reply-user-icon {
     width: 27px;
     height: 27px;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     border-radius: 50%;
-
     background: var(--blue-light);
-
     color: var(--blue);
-
     font-size: 10px;
 }
 
@@ -1139,36 +915,27 @@ button {
 
 .reply-date {
     color: #aab6bc;
-
     font-size: 9px;
 }
 
 .reply-text {
     margin: 6px 0 5px 34px;
-
     color: #687b86;
-
     font-size: 12px;
-
     line-height: 1.55;
 }
 
 .reply-buttons {
     margin-left: 34px;
-
     display: flex;
     gap: 9px;
 }
 
 .reply-buttons button {
     padding: 0;
-
     border: 0;
-
     background: transparent;
-
     color: #9baab1;
-
     font-size: 10px;
 }
 
@@ -1178,43 +945,31 @@ button {
 
 .child-reply {
     margin: 8px 0 0 34px;
-
     padding-left: 12px;
-
     border-left: 2px solid #e4f4fa;
 }
 
 .reply-form {
     display: flex;
-
     gap: 7px;
-
     margin-top: 13px;
 }
 
 .reply-form input {
     flex: 1;
-
     padding: 10px;
-
     border: 1px solid var(--border);
     border-radius: 10px;
-
     outline: none;
-
     font-size: 12px;
 }
 
 .reply-form button {
     padding: 0 14px;
-
     border: 0;
     border-radius: 10px;
-
     background: var(--navy);
-
     color: white;
-
     font-size: 11px;
 }
 
@@ -1261,7 +1016,6 @@ button {
     .chat-panel {
         right: 12px;
         bottom: 88px;
-
         width: calc(100vw - 24px);
         height: 68vh;
     }
@@ -1277,6 +1031,7 @@ button {
 }
 
 </style>
+
 </head>
 
 <body>
@@ -1296,15 +1051,19 @@ button {
         <div class="header-title">
 
             <div class="logo-mark">
+
                 <i class="fa-solid fa-plane-departure"></i>
+
             </div>
 
             <div>
+
                 <h1>커뮤니티</h1>
 
                 <div class="header-sub">
                     여행자들의 맛있는 이야기
                 </div>
+
             </div>
 
         </div>
@@ -1315,11 +1074,12 @@ button {
             class="home-btn"
             onclick="goBack()"
         >
+
             <i class="fa-solid fa-arrow-left"></i>
+
         </button>
 
     </div>
-
 
 
     <!-- 여행 배너 -->
@@ -1355,7 +1115,6 @@ button {
         </div>
 
     </div>
-
 
 
     <!-- 검색 -->
@@ -1397,7 +1156,6 @@ button {
         </select>
 
     </div>
-
 
 
     <!-- 카테고리 -->
@@ -1442,7 +1200,6 @@ button {
     </div>
 
 
-
     <!-- 인기 게시글 -->
 
     <div class="section-label">
@@ -1464,7 +1221,6 @@ button {
     ></div>
 
 
-
     <!-- 게시글 -->
 
     <div class="write-area">
@@ -1480,7 +1236,6 @@ button {
         >
 
             <i class="fa-solid fa-pen"></i>
-
             글쓰기
 
         </button>
@@ -1508,7 +1263,6 @@ button {
 </div>
 
 
-
 <!-- =====================================================
      실시간 채팅 버튼
 ===================================================== -->
@@ -1531,7 +1285,6 @@ button {
 </button>
 
 
-
 <!-- =====================================================
      실시간 채팅
 ===================================================== -->
@@ -1546,12 +1299,15 @@ button {
         <div>
 
             <b>
+
                 <span class="chat-status"></span>
+
                 여행자 라운지
+
             </b>
 
             <small id="chat-status-text">
-                실시간 채팅 연결 중...
+                이전 대화 불러오는 중...
             </small>
 
         </div>
@@ -1567,24 +1323,14 @@ button {
     </div>
 
 
+    <!-- 이전 채팅 + 실시간 채팅 -->
 
-	<div id="chat-messages" class="chat-messages">
-	    <div class="message">
-	        <div class="message-name">
-	            관리자
-	            <span class="message-time">방금 전</span>
-	        </div>
-	        <span class="bubble">
-	            실시간 여행자들과 함께 채팅해보세요 ✈️
-	        </span>
-	    </div>
+    <div
+        id="chat-messages"
+        class="chat-messages"
+    ></div>
 
-		<div class="message me">
-		        <div class="message-name">나</div>
-		        <span class="bubble">여행 같이 가자!</span>
-		    </div>
-		</div>
-		
+
     <div class="chat-input">
 
         <input
@@ -1605,7 +1351,6 @@ button {
     </div>
 
 </div>
-
 
 
 <!-- =====================================================
@@ -1633,7 +1378,6 @@ button {
             </button>
 
         </div>
-
 
 
         <div class="input-group">
@@ -1665,7 +1409,6 @@ button {
         </div>
 
 
-
         <div class="input-group">
 
             <label>
@@ -1679,7 +1422,6 @@ button {
             >
 
         </div>
-
 
 
         <div class="input-group">
@@ -1696,7 +1438,6 @@ button {
         </div>
 
 
-
         <button
             class="submit-btn"
             onclick="createPost()"
@@ -1707,7 +1448,6 @@ button {
     </div>
 
 </div>
-
 
 
 <!-- =====================================================
@@ -1737,7 +1477,6 @@ button {
         </div>
 
 
-
         <div
             id="detail-meta"
             class="detail-meta"
@@ -1750,25 +1489,33 @@ button {
         ></div>
 
 
-
         <div class="detail-actions">
 
             <button
                 id="detail-like-btn"
                 onclick="likeCurrentPost()"
             >
+
                 <i class="fa-regular fa-thumbs-up"></i>
+
                 좋아요
-                <span id="detail-like-count">0</span>
+
+                <span id="detail-like-count">
+                    0
+                </span>
+
             </button>
 
+
             <button onclick="copyCurrentPost()">
+
                 <i class="fa-solid fa-link"></i>
+
                 링크 복사
+
             </button>
 
         </div>
-
 
 
         <div class="reply-list">
@@ -1779,7 +1526,6 @@ button {
 
 
             <div id="reply-list"></div>
-
 
 
             <div class="reply-form">
@@ -1806,7 +1552,6 @@ button {
 </div>
 
 
-
 <script>
 
 /* =========================================================
@@ -1828,7 +1573,6 @@ let reconnectTimer = null;
 let currentUser = getCurrentUser();
 
 
-
 /* =========================================================
    테스트용 데이터
 ========================================================= */
@@ -1837,90 +1581,57 @@ const demoPosts = [
 
     {
         id: "demo1",
-
         author: "여행자A",
-
         title: "부산에서 꼭 가봐야 할 맛집 3곳",
-
         content:
             "해운대와 광안리 주변에서 찾은 맛집들을 공유해요. 바다 보면서 먹기 좋은 곳 위주입니다.",
-
         category: "food",
-
         likeCount: 18,
-
         dislikeCount: 0,
-
         viewCount: 142,
-
         createdAt: "2026-09-07T10:00:00"
     },
 
     {
         id: "demo2",
-
         author: "파도타기",
-
         title: "제주도 2박 3일 코스 추천해주세요!",
-
         content:
             "렌터카로 움직일 예정인데 맛집까지 포함해서 추천받고 싶어요.",
-
         category: "question",
-
         likeCount: 12,
-
         dislikeCount: 0,
-
         viewCount: 97,
-
         createdAt: "2026-09-06T13:00:00"
     },
 
     {
         id: "demo3",
-
         author: "여행좋아",
-
         title: "강릉 바다 보면서 먹은 카페",
-
         content:
             "안목해변 근처에서 발견한 분위기 좋은 카페입니다. 일몰 시간대가 특히 예뻐요.",
-
         category: "recommend",
-
         likeCount: 24,
-
         dislikeCount: 1,
-
         viewCount: 201,
-
         createdAt: "2026-09-05T17:30:00"
     },
 
     {
         id: "demo4",
-
         author: "맛집탐험가",
-
         title: "서울 데이트 맛집 추천",
-
         content:
             "데이트하기 좋은 분위기의 서울 맛집을 찾고 있습니다. 가격대는 1인 3만원 정도 생각하고 있어요.",
-
         category: "food",
-
         likeCount: 8,
-
         dislikeCount: 0,
-
         viewCount: 75,
-
         createdAt: "2026-09-04T12:00:00"
     }
 
 ];
-
 
 
 /* =========================================================
@@ -1942,7 +1653,6 @@ function escapeHtml(value) {
 }
 
 
-
 function formatDate(value) {
 
     const date = new Date(value);
@@ -1953,7 +1663,6 @@ function formatDate(value) {
 
     return date.toLocaleDateString("ko-KR");
 }
-
 
 
 function formatTime(value) {
@@ -1974,25 +1683,19 @@ function formatTime(value) {
 }
 
 
-
 function categoryName(category) {
 
     const categories = {
 
         food: "🍽️ 맛집",
-
         travel: "✈️ 여행",
-
         question: "❓ 질문",
-
         recommend: "📍 추천"
 
     };
 
     return categories[category] || "여행";
-
 }
-
 
 
 function getCurrentUser() {
@@ -2011,11 +1714,8 @@ function getCurrentUser() {
     } catch (e) {
 
         return null;
-
     }
-
 }
-
 
 
 function getUsername() {
@@ -2028,9 +1728,7 @@ function getUsername() {
         user?.id ||
         "여행자"
     );
-
 }
-
 
 
 /* =========================================================
@@ -2045,23 +1743,30 @@ async function loadPosts() {
             await fetch("/api/community");
 
         if (!response.ok) {
-            throw new Error("게시글 조회 실패");
+
+            throw new Error(
+                "게시글 조회 실패"
+            );
         }
 
         const posts =
             await response.json();
 
-        if (Array.isArray(posts) && posts.length) {
+        if (
+            Array.isArray(posts) &&
+            posts.length
+        ) {
 
             allPosts = posts;
 
         } else {
 
             allPosts = demoPosts;
-
         }
 
+
         // 게시글별 댓글 불러오기
+
         for (const post of allPosts) {
 
             try {
@@ -2079,7 +1784,6 @@ async function loadPosts() {
                 } else {
 
                     localReplies[post.id] = [];
-
                 }
 
             } catch (error) {
@@ -2090,7 +1794,6 @@ async function loadPosts() {
                 );
 
                 localReplies[post.id] = [];
-
             }
         }
 
@@ -2101,15 +1804,12 @@ async function loadPosts() {
         );
 
         allPosts = demoPosts;
-
     }
 
     renderPosts();
 
     renderPopular();
-
 }
-
 
 
 /* =========================================================
@@ -2146,6 +1846,7 @@ function renderPosts() {
 
             const searchMatch =
                 !search ||
+
                 String(post.title || "")
                     .toLowerCase()
                     .includes(search) ||
@@ -2163,42 +1864,33 @@ function renderPosts() {
                 categoryMatch &&
                 searchMatch
             );
-
         });
 
 
     if (sort === "popular") {
 
         posts.sort(
-            (a,b) =>
+            (a, b) =>
                 (b.likeCount || 0) -
                 (a.likeCount || 0)
         );
 
-    }
-
-
-    else if (sort === "views") {
+    } else if (sort === "views") {
 
         posts.sort(
-            (a,b) =>
+            (a, b) =>
                 (b.viewCount || 0) -
                 (a.viewCount || 0)
         );
 
-    }
-
-
-    else {
+    } else {
 
         posts.sort(
-            (a,b) =>
+            (a, b) =>
                 new Date(b.createdAt || 0) -
                 new Date(a.createdAt || 0)
         );
-
     }
-
 
 
     if (!posts.length) {
@@ -2218,18 +1910,14 @@ function renderPosts() {
         `;
 
         return;
-
     }
-
 
 
     list.innerHTML =
         posts
             .map(createPostHtml)
             .join("");
-
 }
-
 
 
 function createPostHtml(post) {
@@ -2247,54 +1935,96 @@ function createPostHtml(post) {
 
             <div class="post-top">
 
-				<div class="user-icon">
-				    <img
-				        src="/api/community/profile-image/${encodeURIComponent(post.username)}"
-				        onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-				    >
-				    <i class="fa-solid fa-user" style="display:none;"></i>
-				</div>
+                <div class="user-icon">
+
+                    ${
+                        post.username
+                        ?
+                        `
+                        <img
+                            src="/api/community/profile-image/${encodeURIComponent(post.username)}"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                        >
+                        `
+                        :
+                        ""
+                    }
+
+                    <i
+                        class="fa-solid fa-user"
+                        style="${
+                            post.username
+                            ? "display:none;"
+                            : ""
+                        }"
+                    ></i>
+
+                </div>
+
 
                 <span class="post-user-name">
+
                     ${escapeHtml(post.author)}
+
                 </span>
+
 
                 <span class="post-category">
+
                     ${categoryName(post.category)}
+
                 </span>
 
+
                 <span class="post-date">
+
                     ${formatDate(post.createdAt)}
+
                 </span>
 
             </div>
 
 
             <h3 class="post-title">
+
                 ${escapeHtml(post.title)}
+
             </h3>
 
 
             <p class="post-content">
+
                 ${escapeHtml(post.content)}
+
             </p>
 
 
             <div class="post-footer">
 
                 <span>
+
                     <i class="fa-regular fa-thumbs-up"></i>
+
                     ${post.likeCount || 0}
+
                 </span>
+
 
                 <span>
+
                     <i class="fa-regular fa-eye"></i>
+
                     ${post.viewCount || 0}
+
                 </span>
 
+
                 <span class="comment">
+
                     <i class="fa-regular fa-comment"></i>
+
                     ${replyCount} 댓글
+
                 </span>
 
             </div>
@@ -2302,9 +2032,7 @@ function createPostHtml(post) {
         </div>
 
     `;
-
 }
-
 
 
 /* =========================================================
@@ -2322,17 +2050,17 @@ function renderPopular() {
     const popular =
         [...allPosts]
             .sort(
-                (a,b) =>
+                (a, b) =>
                     (b.likeCount || 0) -
                     (a.likeCount || 0)
             )
-            .slice(0,4);
+            .slice(0, 4);
 
 
     row.innerHTML =
         popular
             .map(
-                (post,index) => `
+                (post, index) => `
 
                     <div
                         class="popular-card"
@@ -2340,17 +2068,25 @@ function renderPopular() {
                     >
 
                         <span class="popular-rank">
+
                             TOP ${index + 1}
+
                         </span>
 
                         <b>
+
                             ${escapeHtml(post.title)}
+
                         </b>
 
                         <small>
+
                             👍 ${post.likeCount || 0}
+
                             ·
+
                             👁 ${post.viewCount || 0}
+
                         </small>
 
                     </div>
@@ -2358,16 +2094,17 @@ function renderPopular() {
                 `
             )
             .join("");
-
 }
-
 
 
 /* =========================================================
    카테고리
 ========================================================= */
 
-function selectCategory(button, category) {
+function selectCategory(
+    button,
+    category
+) {
 
     currentCategory = category;
 
@@ -2384,9 +2121,7 @@ function selectCategory(button, category) {
 
 
     renderPosts();
-
 }
-
 
 
 /* =========================================================
@@ -2398,9 +2133,7 @@ function openWriteModal() {
     document
         .getElementById("write-modal")
         .classList.add("show");
-
 }
-
 
 
 function closeWriteModal() {
@@ -2408,9 +2141,7 @@ function closeWriteModal() {
     document
         .getElementById("write-modal")
         .classList.remove("show");
-
 }
-
 
 
 async function createPost() {
@@ -2437,21 +2168,22 @@ async function createPost() {
 
     if (!title) {
 
-        alert("제목을 입력해주세요.");
+        alert(
+            "제목을 입력해주세요."
+        );
 
         return;
-
     }
 
 
     if (!content) {
 
-        alert("내용을 입력해주세요.");
+        alert(
+            "내용을 입력해주세요."
+        );
 
         return;
-
     }
-
 
 
     const username =
@@ -2473,17 +2205,11 @@ async function createPost() {
 
                     body:
                         JSON.stringify({
-
                             author: username,
-
                             title: title,
-
                             content: content,
-
                             category: category
-
                         })
-
                 }
             );
 
@@ -2493,7 +2219,6 @@ async function createPost() {
             throw new Error(
                 "게시글 등록 실패"
             );
-
         }
 
 
@@ -2506,10 +2231,7 @@ async function createPost() {
 
         loadPosts();
 
-    }
-
-
-    catch (error) {
+    } catch (error) {
 
         const localPost = {
 
@@ -2537,7 +2259,6 @@ async function createPost() {
 
             createdAt:
                 new Date().toISOString()
-
         };
 
 
@@ -2556,9 +2277,7 @@ async function createPost() {
         alert(
             "현재 서버와 연결되지 않아 임시로 표시했습니다."
         );
-
     }
-
 
 
     document
@@ -2569,9 +2288,7 @@ async function createPost() {
     document
         .getElementById("post-content")
         .value = "";
-
 }
-
 
 
 /* =========================================================
@@ -2594,31 +2311,62 @@ function openPost(id) {
 
 
     currentPost = post;
-	
-	const likeButton =
-	    document.getElementById("detail-like-btn");
 
-	likeButton.dataset.liked = "false";
 
-	fetch(`/api/community/${post.id}/view`, {
-	    method: "POST"
-	})
-	.then(response => response.json())
-	.then(updatedPost => {
-	    const index = allPosts.findIndex(
-	        p => String(p.id) === String(updatedPost.id)
-	    );
+    const likeButton =
+        document.getElementById(
+            "detail-like-btn"
+        );
 
-	    if (index !== -1) {
-	        allPosts[index] = updatedPost;
-	        currentPost = updatedPost;
-	        renderPosts();
-	        renderPopular();
-	    }
-	})
-	.catch(error => {
-	    console.error("조회수 증가 오류:", error);
-	});
+    likeButton.dataset.liked =
+        "false";
+
+
+    fetch(
+        `/api/community/${post.id}/view`,
+        {
+            method: "POST"
+        }
+    )
+    .then(
+        response =>
+            response.json()
+    )
+    .then(
+        updatedPost => {
+
+            const index =
+                allPosts.findIndex(
+                    p =>
+                        String(p.id) ===
+                        String(updatedPost.id)
+                );
+
+
+            if (index !== -1) {
+
+                allPosts[index] =
+                    updatedPost;
+
+                currentPost =
+                    updatedPost;
+
+                renderPosts();
+
+                renderPopular();
+            }
+        }
+    )
+    .catch(
+        error => {
+
+            console.error(
+                "조회수 증가 오류:",
+                error
+            );
+        }
+    );
+
 
     document
         .getElementById("detail-title")
@@ -2650,9 +2398,7 @@ function openPost(id) {
     document
         .getElementById("detail-modal")
         .classList.add("show");
-
 }
-
 
 
 function closeDetailModal() {
@@ -2662,137 +2408,230 @@ function closeDetailModal() {
         .classList.remove("show");
 
     currentPost = null;
-
 }
-
 
 
 /* =========================================================
    좋아요
 ========================================================= */
-async function likeCurrentPost() {
-    if (!currentPost) return;
 
-    const username = getUsername();
+async function likeCurrentPost() {
+
+    if (!currentPost) {
+        return;
+    }
+
+
+    const username =
+        getUsername();
+
 
     try {
-        const response = await fetch(
-            `/api/community/${currentPost.id}/like?username=${encodeURIComponent(username)}`,
-            {
-                method: "POST"
-            }
-        );
+
+        const response =
+            await fetch(
+                `/api/community/${currentPost.id}/like?username=${encodeURIComponent(username)}`,
+                {
+                    method: "POST"
+                }
+            );
+
 
         if (!response.ok) {
-            throw new Error("좋아요 처리 실패");
+
+            throw new Error(
+                "좋아요 처리 실패"
+            );
         }
 
-        const updatedPost = await response.json();
 
-        currentPost = updatedPost;
+        const updatedPost =
+            await response.json();
 
-        const index = allPosts.findIndex(
-            p => String(p.id) === String(updatedPost.id)
-        );
+
+        currentPost =
+            updatedPost;
+
+
+        const index =
+            allPosts.findIndex(
+                p =>
+                    String(p.id) ===
+                    String(updatedPost.id)
+            );
+
 
         if (index !== -1) {
-            allPosts[index] = updatedPost;
+
+            allPosts[index] =
+                updatedPost;
         }
 
-        document.getElementById("detail-like-count").textContent =
-            updatedPost.likeCount;
+
+        document
+            .getElementById(
+                "detail-like-count"
+            )
+            .textContent =
+                updatedPost.likeCount;
+
 
         renderPosts();
+
         renderPopular();
 
     } catch (error) {
-        console.error("좋아요 오류:", error);
-        alert("좋아요 처리에 실패했습니다.");
+
+        console.error(
+            "좋아요 오류:",
+            error
+        );
+
+        alert(
+            "좋아요 처리에 실패했습니다."
+        );
     }
 }
+
 
 /* =========================================================
    댓글
 ========================================================= */
 
 async function renderReplies() {
+
     if (!currentPost) {
         return;
     }
 
-    const list = document.getElementById("reply-list");
 
-    try {
-        const response = await fetch(
-            `/api/community/${currentPost.id}/replies`
+    const list =
+        document.getElementById(
+            "reply-list"
         );
 
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/community/${currentPost.id}/replies`
+            );
+
+
         if (!response.ok) {
-            throw new Error("답글 조회 실패");
+
+            throw new Error(
+                "답글 조회 실패"
+            );
         }
 
-        const replies = await response.json();
+
+        const replies =
+            await response.json();
+
 
         if (!replies.length) {
+
             list.innerHTML = `
+
                 <p style="
                     font-size:11px;
                     color:#9aabb4;
                     margin:12px 0;
                 ">
+
                     첫 번째 댓글을 남겨보세요.
+
                 </p>
+
             `;
+
             return;
         }
 
-        list.innerHTML = replies.map(reply => `
-            <div class="reply-item">
-                <div class="reply-user">
-                    <div class="reply-user-icon">
-                        <i class="fa-solid fa-user"></i>
-                    </div>
 
-                    <b>
-                        ${escapeHtml(reply.author)}
-                    </b>
+        list.innerHTML =
+            replies
+                .map(
+                    reply => `
 
-                    <span class="reply-date">
-                        ${reply.createdAt
-                            ? formatDate(reply.createdAt)
-                            : "방금 전"}
-                    </span>
-                </div>
+                        <div class="reply-item">
 
-                <div class="reply-text">
-                    ${escapeHtml(reply.content)}
-                </div>
+                            <div class="reply-user">
 
-                <div class="reply-buttons">
-                    <button>
-                        좋아요
-                    </button>
+                                <div class="reply-user-icon">
 
-                    <button
-                        onclick="replyTo('${escapeHtml(reply.author)}')"
-                    >
-                        답글
-                    </button>
-                </div>
-            </div>
-        `).join("");
+                                    <i class="fa-solid fa-user"></i>
+
+                                </div>
+
+                                <b>
+
+                                    ${escapeHtml(reply.author)}
+
+                                </b>
+
+                                <span class="reply-date">
+
+                                    ${
+                                        reply.createdAt
+                                        ? formatDate(reply.createdAt)
+                                        : "방금 전"
+                                    }
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="reply-text">
+
+                                ${escapeHtml(reply.content)}
+
+                            </div>
+
+
+                            <div class="reply-buttons">
+
+                                <button>
+                                    좋아요
+                                </button>
+
+                                <button
+                                    onclick="replyTo('${escapeHtml(reply.author)}')"
+                                >
+                                    답글
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    `
+                )
+                .join("");
 
     } catch (error) {
-        console.error("답글 조회 오류:", error);
+
+        console.error(
+            "답글 조회 오류:",
+            error
+        );
+
 
         list.innerHTML = `
+
             <p style="
                 font-size:11px;
                 color:#9aabb4;
                 margin:12px 0;
             ">
+
                 답글을 불러오지 못했습니다.
+
             </p>
+
         `;
     }
 }
@@ -2804,46 +2643,73 @@ async function addReply() {
         return;
     }
 
-    const input = document.getElementById("reply-input");
-    const content = input.value.trim();
+
+    const input =
+        document.getElementById(
+            "reply-input"
+        );
+
+
+    const content =
+        input.value.trim();
+
 
     if (!content) {
         return;
     }
 
-    const author = getUsername();
+
+    const author =
+        getUsername();
+
 
     try {
 
-        const response = await fetch(
-            `/api/community/${currentPost.id}/replies`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    author: author,
-                    content: content
-                })
-            }
-        );
+        const response =
+            await fetch(
+                `/api/community/${currentPost.id}/replies`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            author: author,
+                            content: content
+                        })
+                }
+            );
+
 
         if (!response.ok) {
-            throw new Error("답글 등록 실패");
+
+            throw new Error(
+                "답글 등록 실패"
+            );
         }
 
-        // 서버에서 저장된 댓글 받기
-        const savedReply = await response.json();
 
-        // 댓글 개수 표시용 데이터에도 추가
+        const savedReply =
+            await response.json();
+
+
         if (!localReplies[currentPost.id]) {
-            localReplies[currentPost.id] = [];
+
+            localReplies[currentPost.id] =
+                [];
         }
 
-        localReplies[currentPost.id].push(savedReply);
+
+        localReplies[currentPost.id]
+            .push(savedReply);
+
 
         input.value = "";
+
 
         await renderReplies();
 
@@ -2851,11 +2717,17 @@ async function addReply() {
 
     } catch (error) {
 
-        console.error("답글 등록 오류:", error);
-        alert("답글 등록에 실패했습니다.");
+        console.error(
+            "답글 등록 오류:",
+            error
+        );
 
+        alert(
+            "답글 등록에 실패했습니다."
+        );
     }
 }
+
 
 function replyTo(username) {
 
@@ -2872,9 +2744,7 @@ function replyTo(username) {
 
 
     input.focus();
-
 }
-
 
 
 function handleReplyKey(event) {
@@ -2882,11 +2752,8 @@ function handleReplyKey(event) {
     if (event.key === "Enter") {
 
         addReply();
-
     }
-
 }
-
 
 
 /* =========================================================
@@ -2921,13 +2788,11 @@ function copyCurrentPost() {
                     "링크 복사에 실패했습니다."
                 )
         );
-
 }
 
 
-
 /* =========================================================
-   실시간 채팅
+   채팅창 열기 / 닫기
 ========================================================= */
 
 function toggleChat() {
@@ -2952,27 +2817,93 @@ function toggleChat() {
                 "chat-input"
             )
             .focus();
-
     }
-
 }
 
 
+/* =========================================================
+   이전 채팅 불러오기
+========================================================= */
 
-/*
-    진짜 실시간 채팅
+async function loadChatHistory() {
 
-    서버에서 WebSocket을 열어줘야 함.
+    try {
 
-    기본 주소:
+        const response =
+            await fetch(
+                "/api/community/chat/history"
+            );
 
-        ws://현재주소/ws/chat
 
-    HTTPS 사이트:
+        if (!response.ok) {
 
-        wss://현재주소/ws/chat
-*/
+            throw new Error(
+                "채팅 기록 조회 실패"
+            );
+        }
 
+
+        const messages =
+            await response.json();
+
+
+        const box =
+            document.getElementById(
+                "chat-messages"
+            );
+
+
+        // 기존 채팅 비우기
+
+        box.innerHTML = "";
+
+
+        // 이전 채팅 표시
+
+        messages.forEach(
+            data => {
+
+                addChatMessage(
+                    data.nickname ||
+                    data.username ||
+                    "여행자",
+
+                    data.message,
+
+                    data.createdAt
+                    ? formatTime(data.createdAt)
+                    : "",
+
+                    data.username ===
+                    getUsername()
+                );
+            }
+        );
+
+
+        updateChatStatus(
+            "실시간 채팅 연결 중..."
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "이전 채팅 불러오기 실패:",
+            error
+        );
+
+
+        updateChatStatus(
+            "채팅 서버 연결 중..."
+        );
+    }
+}
+
+
+/* =========================================================
+   실시간 채팅 WebSocket
+========================================================= */
 
 function connectChat() {
 
@@ -2985,7 +2916,6 @@ function connectChat() {
         );
 
         return;
-
     }
 
 
@@ -3018,9 +2948,7 @@ function connectChat() {
                 );
 
 
-                /*
-                    서버에 로그인 사용자 전달
-                */
+                // 서버에 로그인 사용자 전달
 
                 socket.send(
                     JSON.stringify({
@@ -3033,7 +2961,6 @@ function connectChat() {
 
                     })
                 );
-
             };
 
 
@@ -3048,45 +2975,33 @@ function connectChat() {
                         );
 
 
-                    /*
-                        서버에서
-
-                        {
-                            type:"message",
-                            username:"홍길동",
-                            message:"안녕하세요",
-                            time:"12:30"
-                        }
-
-                        형태로 보내면 됨.
-                    */
-
-
                     if (
                         data.type ===
                         "message"
                     ) {
 
-						addChatMessage(
-						    data.nickname || data.username,
-						    data.message,
-						    data.time,
-						    data.username === getUsername()
-						);
+                        addChatMessage(
 
+                            data.nickname ||
+                            data.username ||
+                            "여행자",
+
+                            data.message,
+
+                            data.time,
+
+                            data.username ===
+                            getUsername()
+                        );
                     }
 
-                }
-
-                catch (error) {
+                } catch (error) {
 
                     console.log(
                         "채팅 데이터 오류",
                         error
                     );
-
                 }
-
             };
 
 
@@ -3108,7 +3023,6 @@ function connectChat() {
                         connectChat,
                         3000
                     );
-
             };
 
 
@@ -3118,22 +3032,20 @@ function connectChat() {
                 updateChatStatus(
                     "채팅 서버 연결 실패"
                 );
-
             };
 
-    }
-
-    catch (error) {
+    } catch (error) {
 
         updateChatStatus(
             "채팅 서버 연결 실패"
         );
-
     }
-
 }
 
 
+/* =========================================================
+   채팅 상태 표시
+========================================================= */
 
 function updateChatStatus(text) {
 
@@ -3143,9 +3055,7 @@ function updateChatStatus(text) {
         )
         .textContent =
             text;
-
 }
-
 
 
 /* =========================================================
@@ -3195,6 +3105,7 @@ function addChatMessage(
 
         </div>
 
+
         <span class="bubble">
 
             ${escapeHtml(message)}
@@ -3209,9 +3120,7 @@ function addChatMessage(
 
     box.scrollTop =
         box.scrollHeight;
-
 }
-
 
 
 /* =========================================================
@@ -3237,7 +3146,10 @@ function sendChat() {
 
     /*
         WebSocket 연결 상태면
-        서버로 실제 전송
+        서버로 전송
+
+        서버에서 DB 저장 후
+        모든 접속자에게 다시 전송됨
     */
 
     if (
@@ -3247,6 +3159,7 @@ function sendChat() {
     ) {
 
         socket.send(
+
             JSON.stringify({
 
                 type:
@@ -3266,30 +3179,28 @@ function sendChat() {
             })
         );
 
-    }
+    } else {
 
-
-    /*
-        WebSocket 서버가 아직 없을 때
-        내 화면에서는 바로 표시
-    */
-
-    else {
+        /*
+            서버 연결이 안 된 경우
+            화면에만 표시
+        */
 
         addChatMessage(
+
             getUsername(),
+
             message,
+
             "방금 전",
+
             true
         );
-
     }
 
 
     input.value = "";
-
 }
-
 
 
 function handleChatKey(event) {
@@ -3299,11 +3210,8 @@ function handleChatKey(event) {
     ) {
 
         sendChat();
-
     }
-
 }
-
 
 
 /* =========================================================
@@ -3313,9 +3221,7 @@ function handleChatKey(event) {
 function goBack() {
 
     history.back();
-
 }
-
 
 
 /* =========================================================
@@ -3335,12 +3241,9 @@ window.addEventListener(
             event.target.classList.remove(
                 "show"
             );
-
         }
-
     }
 );
-
 
 
 /* =========================================================
@@ -3349,9 +3252,19 @@ window.addEventListener(
 
 document.addEventListener(
     "DOMContentLoaded",
-    function() {
+    async function() {
+
+        // 게시글 불러오기
 
         loadPosts();
+
+
+        // 이전 채팅 먼저 불러오기
+
+        await loadChatHistory();
+
+
+        // 이후 실시간 채팅 연결
 
         connectChat();
 
@@ -3361,4 +3274,5 @@ document.addEventListener(
 </script>
 
 </body>
+
 </html>
