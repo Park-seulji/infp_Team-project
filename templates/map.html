@@ -992,7 +992,7 @@
 						<div class="twin-icon"><i class="fa-solid fa-utensils"></i></div>
 						<h4>맛집 추천</h4>
 						<p>주변 맛집을<br>추천해드려요</p>
-						<button class="twin-btn" onclick="searchTag('맛집')">추천 맛집 더보기</button>
+						<button class="twin-btn" onclick="findNearbyRestaurants()">추천 맛집 더보기</button>
 					</div>
 
 					<!-- 3. 추천 코스 -->
@@ -1421,6 +1421,58 @@
 		function searchTag(tag) {
 			document.getElementById('search-input').value = tag;
 			searchByInput();
+		}
+
+		// 현재 위치 기준 주변 맛집 찾기
+		function findNearbyRestaurants() {
+			if (!navigator.geolocation) {
+				alert("이 브라우저에서는 현재 위치를 확인할 수 없습니다.");
+				return;
+			}
+
+			const emptyState = document.getElementById('empty-state');
+			const listEl = document.getElementById('restaurant-list');
+			emptyState.style.display = "none";
+			listEl.style.display = "flex";
+			listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>현재 위치 주변 맛집을 찾는 중입니다...</p>";
+
+			navigator.geolocation.getCurrentPosition(
+				function(position) {
+					const lat = position.coords.latitude;
+					const lng = position.coords.longitude;
+
+					const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=FD6&x=${lng}&y=${lat}&radius=3000&sort=distance&size=15`;
+
+					fetch(url, {
+						headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`}
+					})
+						.then(res => {
+							if (!res.ok) throw new Error(`HTTP 상태코드: ${res.status}`);
+							return res.json();
+						})
+						.then(data => {
+							currentPlaces = data.documents || [];
+							document.getElementById('search-input').value = "내 주변 맛집";
+
+							if (currentPlaces.length === 0) {
+								listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>반경 3km 이내에 맛집이 없습니다.</p>";
+								return;
+							}
+
+							renderList(currentPlaces);
+						})
+						.catch(err => {
+							console.error("주변 맛집 조회 오류:", err);
+							listEl.innerHTML = "<p style='text-align:center; color:red; padding:30px;'>주변 맛집을 불러오지 못했습니다.</p>";
+						});
+				},
+				function(error) {
+					console.error("현재 위치 조회 오류:", error);
+					listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>현재 위치를 확인할 수 없습니다.</p>";
+					alert("주변 맛집을 찾으려면 위치 정보 사용을 허용해주세요.");
+				},
+				{enableHighAccuracy: true, timeout: 10000, maximumAge: 60000}
+			);
 		}
 
 		function loadPopularKeywords() {
