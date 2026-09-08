@@ -938,8 +938,8 @@
 				</div>
 				<!-- 커뮤니티 -->
 				<div class="menu-item" onclick="location.href='/community'">
-				    <i class="fa-regular fa-comments"></i>
-				    <span>커뮤니티</span>
+					<i class="fa-regular fa-comments"></i>
+					<span>커뮤니티</span>
 				</div>
 				<!-- 마이페이지 버튼 (로그인 성공 시 표시됨) -->
 				<div class="menu-item" id="my-page-btn" style="display: none;" onclick="location.href='/mypage'">
@@ -1452,6 +1452,39 @@
 				.catch(error => console.error('인기 검색어 로드 실패:', error));
 		}
 
+		// 주소에서 정확한 시/군/구(또는 광역시) 이름 추출
+		function extractAccurateRegion(address) {
+			if (!address) return "현재";
+			const parts = address.split(" ");
+			if (parts.length < 1) return "현재";
+
+			const first = parts[0]; // 서울, 경기, 광주, 충남 등
+
+			// 1. 특별시 / 광역시 / 특별자치시인 경우
+			if (first.includes("서울")) return "서울";
+			if (first.includes("세종")) return "세종";
+			if (first.includes("인천")) return "인천";
+			if (first.includes("대전")) return "대전";
+			if (first.includes("대구")) return "대구";
+			if (first.includes("울산")) return "울산";
+			if (first.includes("부산")) return "부산";
+			if (first.includes("광주") && !address.includes("경기")) return "광주광역시";
+			if (first.includes("제주")) {
+				return parts[1] ? parts[1] : "제주"; // 제주시 or 서귀포시
+			}
+
+			// 2. 도 단위(경기, 강원, 충북, 충남, 전북, 전남, 경북, 경남)인 경우 -> 두 번째 단어가 시/군
+			if (parts.length >= 2) {
+				const second = parts[1]; // 수원시, 광주시, 태안군 등
+				if (first.includes("경기") && second.includes("광주")) {
+					return "경기 광주"; // 경기도 광주시 구분
+				}
+				return second; // "수원시", "천안시" 등 반환
+			}
+
+			return first;
+		}
+
 		// 2. 맛집 검색 (FD6 음식점)
 		async function fetchRestaurants(query) {
 			const emptyState = document.getElementById('empty-state');
@@ -1473,7 +1506,7 @@
 
 				if (currentPlaces.length > 0) {
 					const addr = currentPlaces[0].address_name || currentPlaces[0].road_address_name || "";
-					currentSearchRegion = addr.split(" ")[0] || "현재";
+					currentSearchRegion = extractAccurateRegion(addr); // 수정
 					fetchWeatherForHero(currentPlaces[0].y, currentPlaces[0].x, currentSearchRegion);
 				}
 			} catch (err) {
@@ -1594,7 +1627,7 @@
 
 			const addr = place.address_name || place.road_address_name || "";
 			if (addr) {
-				currentSearchRegion = addr.split(" ")[0];
+				currentSearchRegion = extractAccurateRegion(addr); // 수정
 				fetchWeatherForHero(place.y, place.x, currentSearchRegion);
 			}
 
@@ -2201,7 +2234,7 @@
 		}
 
 		// =========================
-		// 날씨 정보 및 추천 음식 기능
+		// 날씨 및 다양한 상황별 추천 음식 로직
 		// =========================
 		async function fetchWeatherForHero(lat, lng, regionName) {
 			const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&appid=${OPENWEATHER_API_KEY}&units=metric&lang=kr`;
@@ -2218,23 +2251,40 @@
 				document.getElementById("weather-title").innerText = `지금 ${regionName} (${temp}°C)`;
 				document.getElementById("weather-icon-area").innerHTML = `<img src="https://openweathermap.org/img/wn/${iconCode}.png" style="width: 44px; height: 44px;">`;
 
-				if (weatherMain === "Rain" || weatherMain === "Drizzle") {
-					document.getElementById("weather-recommend-text").innerHTML = "비 오는 날엔<br><strong>전과 막걸리! 🍶</strong>";
-					currentWeatherRecommendFood = "전집";
+				// 1. 날씨 및 기온 조건별 추천 메뉴 후보군 구성
+				let descText = "";
+				let foodCandidates = [];
+
+				if (weatherMain === "Rain" || weatherMain === "Drizzle" || weatherMain === "Thunderstorm") {
+					descText = "비 내리는 날엔<br><strong>따끈 바삭한 메뉴! ☔</strong>";
+					foodCandidates = ["전집", "칼국수", "수제비", "짬뽕", "막걸리", "파전"];
+				} else if (weatherMain === "Snow") {
+					descText = "눈 오는 날엔<br><strong>몸을 녹여줄 국물! ❄️</strong>";
+					foodCandidates = ["만두전골", "설렁탕", "우동", "부대찌개", "샤브샤브"];
 				} else if (temp >= 28) {
-					document.getElementById("weather-recommend-text").innerHTML = "무더운 날씨엔<br><strong>시원한 냉면! 🧊</strong>";
-					currentWeatherRecommendFood = "냉면";
-				} else if (weatherMain === "Clear") {
-					document.getElementById("weather-recommend-text").innerHTML = "화창한 날엔<br><strong>야외 카페/디저트 ☕</strong>";
-					currentWeatherRecommendFood = "카페";
+					descText = "무더운 날씨엔<br><strong>가슴속까지 시원하게! 🧊</strong>";
+					foodCandidates = ["냉면", "콩국수", "물회", "막국수", "빙수", "소바"];
+				} else if (temp >= 20 && weatherMain === "Clear") {
+					descText = "화창하고 따뜻한 날<br><strong>기분 좋은 외식! ☀️</strong>";
+					foodCandidates = ["야외 브런치", "화덕피자", "수제버거", "파스타", "루프탑 카페"];
+				} else if (temp <= 5) {
+					descText = "쌀쌀한 추위엔<br><strong>진하고 뜨끈한 국물! 🍲</strong>";
+					foodCandidates = ["순대국밥", "감자탕", "갈비탕", "해장국", "어묵탕", "라멘"];
+				} else if (weatherMain === "Clouds") {
+					descText = "흐린 날씨엔<br><strong>얼큰하고 든든한 한 끼! ☁️</strong>";
+					foodCandidates = ["김치찌개", "닭볶음탕", "곱창전골", "떡볶이", "마라탕"];
 				} else {
-					document.getElementById("weather-recommend-text").innerHTML = "오늘 같은 날엔<br><strong>따끈한 국밥! 🍲</strong>";
-					currentWeatherRecommendFood = "국밥";
+					descText = "오늘 같은 날엔<br><strong>실패 없는 인기 메뉴! 🍴</strong>";
+					foodCandidates = ["삼겹살", "돈까스", "초밥", "돼지갈비", "보쌈", "베트남쌀국수"];
 				}
 
+				// 2. 후보 목록 중 1개 무작위 선택
+				currentWeatherRecommendFood = foodCandidates[Math.floor(Math.random() * foodCandidates.length)];
+				document.getElementById("weather-recommend-text").innerHTML = descText;
 				document.getElementById("weather-recommend-btn").innerText = `추천 ${currentWeatherRecommendFood} 보기`;
+
 			} catch (err) {
-				console.error(err);
+				console.error("날씨 정보 조회 실패:", err);
 			}
 		}
 
