@@ -1,0 +1,3349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>커뮤니티 - 맛따라, 여행따라</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+>
+
+<style>
+
+/* =========================================================
+   기본
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --blue: #35a9e8;
+    --blue-dark: #168bd0;
+    --blue-light: #eaf8ff;
+
+    --navy: #17394d;
+    --text: #263746;
+    --sub-text: #71838e;
+    --light-text: #9aaab3;
+
+    --background: #f4fbff;
+    --white: #ffffff;
+    --border: #e3edf2;
+
+    --shadow: 0 8px 25px rgba(30, 100, 130, 0.08);
+}
+
+body {
+    margin: 0;
+    font-family: "Noto Sans KR", sans-serif;
+    color: var(--text);
+
+    background:
+        radial-gradient(
+            circle at 10% 0%,
+            #dff6ff 0,
+            transparent 27%
+        ),
+        linear-gradient(
+            180deg,
+            #eefaff 0,
+            #f8fcff 330px,
+            #f4f8fa 100%
+        );
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* =========================================================
+   전체
+========================================================= */
+
+.community-container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 20px 100px;
+}
+
+/* =========================================================
+   헤더
+========================================================= */
+
+.community-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 18px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.logo-mark {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 14px;
+
+    color: white;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--blue),
+            #6dd8ff
+        );
+
+    box-shadow:
+        0 7px 18px rgba(54, 169, 232, 0.25);
+}
+
+.header-title h1 {
+    margin: 0;
+
+    font-size: 25px;
+    font-weight: 800;
+
+    letter-spacing: -0.7px;
+}
+
+.header-sub {
+    margin-top: 2px;
+
+    color: #8aa0ad;
+    font-size: 12px;
+}
+
+.home-btn {
+    width: 44px;
+    height: 44px;
+
+    border: 1px solid #e2eef4;
+    border-radius: 50%;
+
+    background: white;
+    color: var(--navy);
+
+    font-size: 17px;
+
+    box-shadow:
+        0 5px 18px rgba(20, 70, 90, 0.08);
+}
+
+/* =========================================================
+   여행 배너
+========================================================= */
+
+.community-intro {
+    position: relative;
+
+    overflow: hidden;
+
+    padding: 29px 29px 27px;
+
+    border-radius: 24px;
+
+    color: white;
+
+    background:
+        linear-gradient(
+            120deg,
+            #0e9bd7,
+            #58c7ee
+        );
+
+    box-shadow:
+        0 16px 35px rgba(35, 156, 207, 0.20);
+
+    margin-bottom: 18px;
+}
+
+.community-intro::before {
+    content: "";
+
+    position: absolute;
+
+    width: 220px;
+    height: 220px;
+
+    right: -60px;
+    top: -100px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.13);
+}
+
+.community-intro::after {
+    content: "";
+
+    position: absolute;
+
+    width: 130px;
+    height: 130px;
+
+    right: 120px;
+    bottom: -80px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.13);
+}
+
+.hero-copy {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-kicker {
+    margin-bottom: 7px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    opacity: 0.9;
+}
+
+.community-intro h2 {
+    margin: 0 0 8px;
+
+    font-size: 26px;
+    font-weight: 800;
+
+    letter-spacing: -1px;
+}
+
+.community-intro p {
+    margin: 0;
+
+    font-size: 14px;
+    line-height: 1.7;
+
+    opacity: 0.96;
+}
+
+.hero-icons {
+    position: absolute;
+
+    right: 28px;
+    bottom: 18px;
+
+    display: flex;
+    gap: 11px;
+
+    font-size: 23px;
+
+    opacity: 0.95;
+
+    z-index: 2;
+}
+
+/* =========================================================
+   검색
+========================================================= */
+
+.toolbar {
+    display: flex;
+    gap: 9px;
+
+    margin-bottom: 14px;
+}
+
+.search-box {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 0 14px;
+
+    background: white;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    box-shadow:
+        0 5px 16px rgba(30,90,110,0.04);
+}
+
+.search-box i {
+    color: #9ab1be;
+}
+
+.search-box input {
+    width: 100%;
+
+    padding: 12px 0;
+
+    border: 0;
+    outline: 0;
+
+    font-size: 13px;
+}
+
+.sort-select {
+    padding: 0 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    background: white;
+
+    color: #617684;
+
+    outline: none;
+}
+
+/* =========================================================
+   카테고리
+========================================================= */
+
+.category-area {
+    display: flex;
+    gap: 8px;
+
+    overflow-x: auto;
+
+    padding: 2px 0 7px;
+
+    margin-bottom: 15px;
+}
+
+.category-area::-webkit-scrollbar {
+    display: none;
+}
+
+.category-btn {
+    flex-shrink: 0;
+
+    padding: 9px 15px;
+
+    border: 1px solid #dbe8ee;
+    border-radius: 22px;
+
+    background: white;
+
+    color: #617684;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: 0.2s;
+}
+
+.category-btn:hover {
+    border-color: #a9d9ef;
+}
+
+.category-btn.active {
+    border-color: var(--blue);
+
+    background: var(--blue);
+    color: white;
+
+    box-shadow:
+        0 5px 14px rgba(54,169,232,0.22);
+}
+
+/* =========================================================
+   인기 게시글
+========================================================= */
+
+.section-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin: 4px 2px 9px;
+}
+
+.section-label strong {
+    font-size: 15px;
+}
+
+.section-label span {
+    color: #9aabb4;
+    font-size: 11px;
+}
+
+.popular-row {
+    display: flex;
+    gap: 10px;
+
+    overflow-x: auto;
+
+    padding-bottom: 3px;
+
+    margin-bottom: 19px;
+}
+
+.popular-row::-webkit-scrollbar {
+    display: none;
+}
+
+.popular-card {
+    min-width: 210px;
+
+    padding: 14px;
+
+    background: white;
+
+    border: 1px solid #e6f0f4;
+    border-radius: 16px;
+
+    box-shadow:
+        0 5px 15px rgba(20,80,100,0.05);
+
+    cursor: pointer;
+
+    transition: 0.18s;
+}
+
+.popular-card:hover {
+    transform: translateY(-2px);
+}
+
+.popular-rank {
+    color: var(--blue);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.popular-card b {
+    display: block;
+
+    margin: 5px 0;
+
+    font-size: 13px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.popular-card small {
+    color: #9aaab3;
+}
+
+/* =========================================================
+   글쓰기
+========================================================= */
+
+.write-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 12px;
+}
+
+.list-title {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.write-btn {
+    padding: 11px 16px;
+
+    border: 0;
+    border-radius: 13px;
+
+    background: var(--navy);
+    color: white;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    box-shadow:
+        0 8px 18px rgba(18,52,74,0.16);
+}
+
+.write-btn:hover {
+    background: #0d2d40;
+}
+
+/* =========================================================
+   게시글
+========================================================= */
+
+.post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.post-card {
+    position: relative;
+
+    padding: 18px;
+
+    background: white;
+
+    border: 1px solid #e5eef2;
+    border-radius: 18px;
+
+    box-shadow:
+        0 5px 16px rgba(30,90,110,0.045);
+
+    cursor: pointer;
+
+    transition: 0.18s;
+}
+
+.post-card:hover {
+    transform: translateY(-2px);
+
+    border-color: #d3eaf4;
+
+    box-shadow:
+        0 10px 30px rgba(33,126,170,0.10);
+}
+
+.post-top {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 11px;
+}
+
+.user-icon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 50%;
+
+    background: var(--blue-light);
+    color: var(--blue);
+
+    font-size: 14px;
+}
+
+.post-user-name {
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.post-category {
+    padding: 4px 7px;
+
+    border-radius: 8px;
+
+    background: #f1f8fb;
+    color: #5d8aa0;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.post-date {
+    margin-left: auto;
+
+    color: #a7b4bc;
+
+    font-size: 10px;
+}
+
+.post-title {
+    margin: 0 0 6px;
+
+    font-size: 17px;
+    font-weight: 800;
+
+    letter-spacing: -0.35px;
+}
+
+.post-content {
+    margin: 0 0 14px;
+
+    color: #687984;
+
+    font-size: 13px;
+    line-height: 1.65;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+.post-footer {
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    color: #8a9ca6;
+
+    font-size: 11px;
+}
+
+.post-footer span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.post-footer .comment {
+    color: var(--blue);
+}
+
+/* =========================================================
+   빈 화면
+========================================================= */
+
+.empty {
+    padding: 58px 20px;
+
+    background: white;
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    text-align: center;
+
+    color: #9aabb4;
+}
+
+.empty i {
+    margin-bottom: 13px;
+
+    color: #9ed8f4;
+
+    font-size: 34px;
+}
+
+.empty p {
+    margin: 0;
+
+    font-size: 13px;
+}
+
+/* =========================================================
+   채팅 버튼
+========================================================= */
+
+.chat-fab {
+    position: fixed;
+
+    right: 25px;
+    bottom: 25px;
+
+    width: 59px;
+    height: 59px;
+
+    border: 0;
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--blue),
+            #188bcf
+        );
+
+    color: white;
+
+    font-size: 21px;
+
+    box-shadow:
+        0 10px 25px rgba(25,142,205,0.30);
+
+    z-index: 900;
+}
+
+.chat-fab:hover {
+    transform: scale(1.05);
+}
+
+.chat-badge {
+    position: absolute;
+
+    top: -1px;
+    right: -1px;
+
+    width: 18px;
+    height: 18px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border: 2px solid white;
+    border-radius: 50%;
+
+    background: #ff6f61;
+
+    font-size: 9px;
+}
+
+/* =========================================================
+   채팅창
+========================================================= */
+
+.chat-panel {
+    display: none;
+
+    position: fixed;
+
+    right: 25px;
+    bottom: 95px;
+
+    width: 350px;
+    height: 500px;
+
+    overflow: hidden;
+
+    flex-direction: column;
+
+    background: white;
+
+    border: 1px solid #dfeaf0;
+    border-radius: 22px;
+
+    box-shadow:
+        0 18px 50px rgba(15,65,90,0.18);
+
+    z-index: 899;
+}
+
+.chat-panel.show {
+    display: flex;
+}
+
+.chat-head {
+    padding: 16px 17px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background:
+        linear-gradient(
+            120deg,
+            #0e9bd7,
+            #58c7ee
+        );
+
+    color: white;
+}
+
+.chat-head b {
+    font-size: 14px;
+}
+
+.chat-head small {
+    display: block;
+
+    margin-top: 2px;
+
+    font-size: 10px;
+
+    opacity: 0.85;
+}
+
+.chat-status {
+    display: inline-block;
+
+    width: 7px;
+    height: 7px;
+
+    margin-right: 4px;
+
+    border-radius: 50%;
+
+    background: #63e68a;
+}
+
+.chat-close {
+    border: 0;
+
+    background: transparent;
+
+    color: white;
+
+    font-size: 20px;
+}
+
+.chat-messages {
+    flex: 1;
+
+    overflow-y: auto;
+
+    padding: 15px;
+
+    background: #f6fbfd;
+}
+
+.message {
+    max-width: 78%;
+
+    margin-bottom: 12px;
+}
+
+.message.me {
+    margin-left: auto;
+
+    text-align: right;
+}
+
+.message-name {
+    margin-bottom: 3px;
+
+    color: #8ba0ab;
+
+    font-size: 9px;
+}
+
+.message-time {
+    margin-left: 4px;
+
+    color: #b2bec4;
+
+    font-size: 8px;
+}
+
+.bubble {
+    display: inline-block;
+
+    padding: 9px 11px;
+
+    border: 1px solid #e3edf1;
+    border-radius: 13px;
+
+    background: white;
+
+    font-size: 12px;
+    line-height: 1.45;
+
+    text-align: left;
+
+    word-break: break-word;
+}
+
+.message.me .bubble {
+    background: #dff4ff;
+
+    border-color: #c6eaff;
+}
+
+.chat-input {
+    display: flex;
+    gap: 7px;
+
+    padding: 10px;
+
+    border-top: 1px solid var(--border);
+
+    background: white;
+}
+
+.chat-input input {
+    flex: 1;
+
+    padding: 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    outline: none;
+
+    font-size: 12px;
+}
+
+.chat-input input:focus {
+    border-color: #8ed2ee;
+}
+
+.chat-input button {
+    width: 40px;
+
+    border: 0;
+    border-radius: 11px;
+
+    background: var(--blue);
+
+    color: white;
+}
+
+/* =========================================================
+   모달
+========================================================= */
+
+.modal {
+    display: none;
+
+    position: fixed;
+
+    inset: 0;
+
+    justify-content: center;
+    align-items: center;
+
+    padding: 18px;
+
+    background: rgba(9,42,57,0.45);
+
+    z-index: 1000;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 560px;
+
+    padding: 24px;
+
+    background: white;
+
+    border-radius: 22px;
+
+    box-shadow:
+        0 25px 70px rgba(0,0,0,0.20);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 18px;
+}
+
+.modal-header h2 {
+    margin: 0;
+
+    font-size: 19px;
+}
+
+.close-btn {
+    width: 34px;
+    height: 34px;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: #f2f6f8;
+
+    color: #607682;
+
+    font-size: 18px;
+}
+
+.input-group {
+    margin-bottom: 14px;
+}
+
+.input-group label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.input-group input,
+.input-group textarea,
+.input-group select {
+    width: 100%;
+
+    padding: 11px;
+
+    border: 1px solid #dce8ee;
+    border-radius: 11px;
+
+    outline: none;
+
+    font-size: 13px;
+}
+
+.input-group textarea {
+    height: 170px;
+
+    resize: none;
+}
+
+.input-group input:focus,
+.input-group textarea:focus,
+.input-group select:focus {
+    border-color: #8ed2ee;
+
+    box-shadow:
+        0 0 0 3px #edf9ff;
+}
+
+.submit-btn {
+    width: 100%;
+
+    padding: 13px;
+
+    border: 0;
+    border-radius: 12px;
+
+    background: var(--blue);
+
+    color: white;
+
+    font-size: 14px;
+    font-weight: 800;
+}
+
+/* =========================================================
+   게시글 상세
+========================================================= */
+
+.detail-box {
+    max-width: 650px;
+    max-height: 85vh;
+
+    overflow-y: auto;
+}
+
+.detail-meta {
+    margin-bottom: 15px;
+
+    color: #8ea1ab;
+
+    font-size: 11px;
+}
+
+.detail-content {
+    color: #5f727d;
+
+    font-size: 13px;
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+
+    padding-bottom: 18px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-actions {
+    display: flex;
+    gap: 8px;
+
+    margin-top: 13px;
+}
+
+.detail-actions button {
+    padding: 8px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: white;
+
+    color: #738691;
+
+    font-size: 11px;
+}
+
+.detail-actions button.active {
+    border-color: #bde7fa;
+
+    background: #effaff;
+
+    color: var(--blue);
+}
+
+/* =========================================================
+   댓글
+========================================================= */
+
+.reply-list {
+    margin-top: 18px;
+}
+
+.reply-title {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.reply-item {
+    padding: 12px 0;
+
+    border-bottom: 1px solid #edf2f4;
+}
+
+.reply-user {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+}
+
+.reply-user-icon {
+    width: 27px;
+    height: 27px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 50%;
+
+    background: var(--blue-light);
+
+    color: var(--blue);
+
+    font-size: 10px;
+}
+
+.reply-user b {
+    font-size: 11px;
+}
+
+.reply-date {
+    color: #aab6bc;
+
+    font-size: 9px;
+}
+
+.reply-text {
+    margin: 6px 0 5px 34px;
+
+    color: #687b86;
+
+    font-size: 12px;
+
+    line-height: 1.55;
+}
+
+.reply-buttons {
+    margin-left: 34px;
+
+    display: flex;
+    gap: 9px;
+}
+
+.reply-buttons button {
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    color: #9baab1;
+
+    font-size: 10px;
+}
+
+.reply-buttons button:hover {
+    color: var(--blue);
+}
+
+.child-reply {
+    margin: 8px 0 0 34px;
+
+    padding-left: 12px;
+
+    border-left: 2px solid #e4f4fa;
+}
+
+.reply-form {
+    display: flex;
+
+    gap: 7px;
+
+    margin-top: 13px;
+}
+
+.reply-form input {
+    flex: 1;
+
+    padding: 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    outline: none;
+
+    font-size: 12px;
+}
+
+.reply-form button {
+    padding: 0 14px;
+
+    border: 0;
+    border-radius: 10px;
+
+    background: var(--navy);
+
+    color: white;
+
+    font-size: 11px;
+}
+
+/* =========================================================
+   반응형
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .community-container {
+        padding: 20px 14px 90px;
+    }
+
+    .header-title h1 {
+        font-size: 21px;
+    }
+
+    .community-intro {
+        padding: 23px 20px;
+    }
+
+    .community-intro h2 {
+        font-size: 21px;
+    }
+
+    .hero-icons {
+        right: 18px;
+        font-size: 19px;
+    }
+
+    .toolbar {
+        flex-wrap: wrap;
+    }
+
+    .search-box {
+        flex-basis: 100%;
+    }
+
+    .sort-select {
+        flex: 1;
+        height: 42px;
+    }
+
+    .chat-panel {
+        right: 12px;
+        bottom: 88px;
+
+        width: calc(100vw - 24px);
+        height: 68vh;
+    }
+
+    .chat-fab {
+        right: 17px;
+        bottom: 17px;
+    }
+
+    .modal-box {
+        padding: 19px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+
+<!-- =====================================================
+     메인
+===================================================== -->
+
+<div class="community-container">
+
+
+    <!-- 헤더 -->
+
+    <div class="community-header">
+
+        <div class="header-title">
+
+            <div class="logo-mark">
+                <i class="fa-solid fa-plane-departure"></i>
+            </div>
+
+            <div>
+                <h1>커뮤니티</h1>
+
+                <div class="header-sub">
+                    여행자들의 맛있는 이야기
+                </div>
+            </div>
+
+        </div>
+
+
+        <button
+            type="button"
+            class="home-btn"
+            onclick="goBack()"
+        >
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+
+    </div>
+
+
+
+    <!-- 여행 배너 -->
+
+    <div class="community-intro">
+
+        <div class="hero-copy">
+
+            <div class="hero-kicker">
+                ✈️ 맛집과 여행을 한곳에서
+            </div>
+
+            <h2>
+                맛따라, 여행따라
+            </h2>
+
+            <p>
+                내가 찾은 맛집부터 여행 코스까지.<br>
+                여행자들과 자유롭게 이야기를 나눠보세요.
+            </p>
+
+        </div>
+
+
+        <div class="hero-icons">
+
+            <i class="fa-solid fa-sun"></i>
+
+            <i class="fa-solid fa-map-location-dot"></i>
+
+            <i class="fa-solid fa-umbrella-beach"></i>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- 검색 -->
+
+    <div class="toolbar">
+
+        <div class="search-box">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                id="search-input"
+                type="text"
+                placeholder="맛집, 여행지, 질문을 검색해보세요"
+                oninput="renderPosts()"
+            >
+
+        </div>
+
+
+        <select
+            id="sort-select"
+            class="sort-select"
+            onchange="renderPosts()"
+        >
+
+            <option value="latest">
+                최신순
+            </option>
+
+            <option value="popular">
+                인기순
+            </option>
+
+            <option value="views">
+                조회순
+            </option>
+
+        </select>
+
+    </div>
+
+
+
+    <!-- 카테고리 -->
+
+    <div class="category-area">
+
+        <button
+            class="category-btn active"
+            onclick="selectCategory(this,'all')"
+        >
+            전체
+        </button>
+
+        <button
+            class="category-btn"
+            onclick="selectCategory(this,'food')"
+        >
+            🍽️ 맛집
+        </button>
+
+        <button
+            class="category-btn"
+            onclick="selectCategory(this,'travel')"
+        >
+            ✈️ 여행
+        </button>
+
+        <button
+            class="category-btn"
+            onclick="selectCategory(this,'question')"
+        >
+            ❓ 질문
+        </button>
+
+        <button
+            class="category-btn"
+            onclick="selectCategory(this,'recommend')"
+        >
+            📍 추천
+        </button>
+
+    </div>
+
+
+
+    <!-- 인기 게시글 -->
+
+    <div class="section-label">
+
+        <strong>
+            🔥 인기 게시글
+        </strong>
+
+        <span>
+            이번 주 인기
+        </span>
+
+    </div>
+
+
+    <div
+        id="popular-row"
+        class="popular-row"
+    ></div>
+
+
+
+    <!-- 게시글 -->
+
+    <div class="write-area">
+
+        <span class="list-title">
+            여행 이야기
+        </span>
+
+        <button
+            type="button"
+            class="write-btn"
+            onclick="openWriteModal()"
+        >
+
+            <i class="fa-solid fa-pen"></i>
+
+            글쓰기
+
+        </button>
+
+    </div>
+
+
+    <div
+        id="post-list"
+        class="post-list"
+    >
+
+        <div class="empty">
+
+            <i class="fa-solid fa-compass"></i>
+
+            <p>
+                게시글을 불러오는 중...
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     실시간 채팅 버튼
+===================================================== -->
+
+<button
+    class="chat-fab"
+    onclick="toggleChat()"
+    aria-label="실시간 채팅"
+>
+
+    <i class="fa-solid fa-comments"></i>
+
+    <span
+        id="chat-badge"
+        class="chat-badge"
+    >
+        1
+    </span>
+
+</button>
+
+
+
+<!-- =====================================================
+     실시간 채팅
+===================================================== -->
+
+<div
+    id="chat-panel"
+    class="chat-panel"
+>
+
+    <div class="chat-head">
+
+        <div>
+
+            <b>
+                <span class="chat-status"></span>
+                여행자 라운지
+            </b>
+
+            <small id="chat-status-text">
+                실시간 채팅 연결 중...
+            </small>
+
+        </div>
+
+
+        <button
+            class="chat-close"
+            onclick="toggleChat()"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+
+    <div
+        id="chat-messages"
+        class="chat-messages"
+    >
+
+        <div class="message">
+
+            <div class="message-name">
+                여행자A
+                <span class="message-time">
+                    방금 전
+                </span>
+            </div>
+
+            <span class="bubble">
+                제주도 맛집 추천해주실 분? ✈️
+            </span>
+
+        </div>
+
+
+        <div class="message me">
+
+            <div class="message-name">
+                나
+            </div>
+
+            <span class="bubble">
+                성산 쪽 흑돼지 맛집 좋아요!
+            </span>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="chat-input">
+
+        <input
+            id="chat-input"
+            type="text"
+            placeholder="메시지를 입력하세요"
+            onkeydown="handleChatKey(event)"
+        >
+
+        <button
+            onclick="sendChat()"
+        >
+
+            <i class="fa-solid fa-paper-plane"></i>
+
+        </button>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     글쓰기 모달
+===================================================== -->
+
+<div
+    id="write-modal"
+    class="modal"
+>
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2>
+                ✈️ 여행 이야기 작성
+            </h2>
+
+            <button
+                class="close-btn"
+                onclick="closeWriteModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+
+        <div class="input-group">
+
+            <label>
+                카테고리
+            </label>
+
+            <select id="post-category">
+
+                <option value="food">
+                    🍽️ 맛집
+                </option>
+
+                <option value="travel">
+                    ✈️ 여행
+                </option>
+
+                <option value="question">
+                    ❓ 질문
+                </option>
+
+                <option value="recommend">
+                    📍 추천
+                </option>
+
+            </select>
+
+        </div>
+
+
+
+        <div class="input-group">
+
+            <label>
+                제목
+            </label>
+
+            <input
+                id="post-title"
+                type="text"
+                placeholder="여행 이야기를 제목으로 적어주세요"
+            >
+
+        </div>
+
+
+
+        <div class="input-group">
+
+            <label>
+                내용
+            </label>
+
+            <textarea
+                id="post-content"
+                placeholder="맛집, 여행 코스, 추천 장소 등을 자유롭게 작성해주세요."
+            ></textarea>
+
+        </div>
+
+
+
+        <button
+            class="submit-btn"
+            onclick="createPost()"
+        >
+            게시글 등록
+        </button>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     게시글 상세 / 댓글
+===================================================== -->
+
+<div
+    id="detail-modal"
+    class="modal"
+>
+
+    <div class="modal-box detail-box">
+
+        <div class="modal-header">
+
+            <h2 id="detail-title">
+                게시글
+            </h2>
+
+            <button
+                class="close-btn"
+                onclick="closeDetailModal()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+
+        <div
+            id="detail-meta"
+            class="detail-meta"
+        ></div>
+
+
+        <div
+            id="detail-content"
+            class="detail-content"
+        ></div>
+
+
+
+        <div class="detail-actions">
+
+            <button
+                id="detail-like-btn"
+                onclick="likeCurrentPost()"
+            >
+                <i class="fa-regular fa-thumbs-up"></i>
+                좋아요
+                <span id="detail-like-count">0</span>
+            </button>
+
+            <button onclick="copyCurrentPost()">
+                <i class="fa-solid fa-link"></i>
+                링크 복사
+            </button>
+
+        </div>
+
+
+
+        <div class="reply-list">
+
+            <div class="reply-title">
+                💬 댓글 / 답글
+            </div>
+
+
+            <div id="reply-list"></div>
+
+
+
+            <div class="reply-form">
+
+                <input
+                    id="reply-input"
+                    type="text"
+                    placeholder="댓글을 남겨보세요"
+                    onkeydown="handleReplyKey(event)"
+                >
+
+                <button
+                    onclick="addReply()"
+                >
+                    등록
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+/* =========================================================
+   전역 변수
+========================================================= */
+
+let currentCategory = "all";
+
+let allPosts = [];
+
+let currentPost = null;
+
+let localReplies = {};
+
+let socket = null;
+
+let reconnectTimer = null;
+
+let currentUser = getCurrentUser();
+
+
+
+/* =========================================================
+   테스트용 데이터
+========================================================= */
+
+const demoPosts = [
+
+    {
+        id: "demo1",
+
+        author: "여행자A",
+
+        title: "부산에서 꼭 가봐야 할 맛집 3곳",
+
+        content:
+            "해운대와 광안리 주변에서 찾은 맛집들을 공유해요. 바다 보면서 먹기 좋은 곳 위주입니다.",
+
+        category: "food",
+
+        likeCount: 18,
+
+        dislikeCount: 0,
+
+        viewCount: 142,
+
+        createdAt: "2026-09-07T10:00:00"
+    },
+
+    {
+        id: "demo2",
+
+        author: "파도타기",
+
+        title: "제주도 2박 3일 코스 추천해주세요!",
+
+        content:
+            "렌터카로 움직일 예정인데 맛집까지 포함해서 추천받고 싶어요.",
+
+        category: "question",
+
+        likeCount: 12,
+
+        dislikeCount: 0,
+
+        viewCount: 97,
+
+        createdAt: "2026-09-06T13:00:00"
+    },
+
+    {
+        id: "demo3",
+
+        author: "여행좋아",
+
+        title: "강릉 바다 보면서 먹은 카페",
+
+        content:
+            "안목해변 근처에서 발견한 분위기 좋은 카페입니다. 일몰 시간대가 특히 예뻐요.",
+
+        category: "recommend",
+
+        likeCount: 24,
+
+        dislikeCount: 1,
+
+        viewCount: 201,
+
+        createdAt: "2026-09-05T17:30:00"
+    },
+
+    {
+        id: "demo4",
+
+        author: "맛집탐험가",
+
+        title: "서울 데이트 맛집 추천",
+
+        content:
+            "데이트하기 좋은 분위기의 서울 맛집을 찾고 있습니다. 가격대는 1인 3만원 정도 생각하고 있어요.",
+
+        category: "food",
+
+        likeCount: 8,
+
+        dislikeCount: 0,
+
+        viewCount: 75,
+
+        createdAt: "2026-09-04T12:00:00"
+    }
+
+];
+
+
+
+/* =========================================================
+   유틸
+========================================================= */
+
+function escapeHtml(value) {
+
+    if (value == null) {
+        return "";
+    }
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+
+function formatDate(value) {
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+        return "";
+    }
+
+    return date.toLocaleDateString("ko-KR");
+}
+
+
+
+function formatTime(value) {
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+        return "";
+    }
+
+    return date.toLocaleTimeString(
+        "ko-KR",
+        {
+            hour: "2-digit",
+            minute: "2-digit"
+        }
+    );
+}
+
+
+
+function categoryName(category) {
+
+    const categories = {
+
+        food: "🍽️ 맛집",
+
+        travel: "✈️ 여행",
+
+        question: "❓ 질문",
+
+        recommend: "📍 추천"
+
+    };
+
+    return categories[category] || "여행";
+
+}
+
+
+
+function getCurrentUser() {
+
+    try {
+
+        const user =
+            JSON.parse(
+                localStorage.getItem(
+                    "currentLoggedInUser"
+                ) || "null"
+            );
+
+        return user;
+
+    } catch (e) {
+
+        return null;
+
+    }
+
+}
+
+
+
+function getUsername() {
+
+    const user = getCurrentUser();
+
+    return (
+        user?.username ||
+        user?.name ||
+        user?.id ||
+        "여행자"
+    );
+
+}
+
+
+
+/* =========================================================
+   게시글 불러오기
+========================================================= */
+
+async function loadPosts() {
+
+    try {
+
+        const response =
+            await fetch("/api/community");
+
+        if (!response.ok) {
+            throw new Error("게시글 조회 실패");
+        }
+
+        const posts =
+            await response.json();
+
+        if (Array.isArray(posts) && posts.length) {
+
+            allPosts = posts;
+
+        } else {
+
+            allPosts = demoPosts;
+
+        }
+
+        // 게시글별 댓글 불러오기
+        for (const post of allPosts) {
+
+            try {
+
+                const replyResponse =
+                    await fetch(
+                        `/api/community/${post.id}/replies`
+                    );
+
+                if (replyResponse.ok) {
+
+                    localReplies[post.id] =
+                        await replyResponse.json();
+
+                } else {
+
+                    localReplies[post.id] = [];
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    `게시글 ${post.id} 댓글 조회 실패:`,
+                    error
+                );
+
+                localReplies[post.id] = [];
+
+            }
+        }
+
+    } catch (error) {
+
+        console.log(
+            "백엔드 연결 실패. 테스트 데이터를 표시합니다."
+        );
+
+        allPosts = demoPosts;
+
+    }
+
+    renderPosts();
+
+    renderPopular();
+
+}
+
+
+
+/* =========================================================
+   게시글 표시
+========================================================= */
+
+function renderPosts() {
+
+    const list =
+        document.getElementById(
+            "post-list"
+        );
+
+    const search =
+        document
+            .getElementById("search-input")
+            .value
+            .trim()
+            .toLowerCase();
+
+    const sort =
+        document
+            .getElementById("sort-select")
+            .value;
+
+
+    let posts =
+        allPosts.filter(post => {
+
+            const categoryMatch =
+                currentCategory === "all" ||
+                post.category === currentCategory;
+
+
+            const searchMatch =
+                !search ||
+                String(post.title || "")
+                    .toLowerCase()
+                    .includes(search) ||
+
+                String(post.content || "")
+                    .toLowerCase()
+                    .includes(search) ||
+
+                String(post.author || "")
+                    .toLowerCase()
+                    .includes(search);
+
+
+            return (
+                categoryMatch &&
+                searchMatch
+            );
+
+        });
+
+
+    if (sort === "popular") {
+
+        posts.sort(
+            (a,b) =>
+                (b.likeCount || 0) -
+                (a.likeCount || 0)
+        );
+
+    }
+
+
+    else if (sort === "views") {
+
+        posts.sort(
+            (a,b) =>
+                (b.viewCount || 0) -
+                (a.viewCount || 0)
+        );
+
+    }
+
+
+    else {
+
+        posts.sort(
+            (a,b) =>
+                new Date(b.createdAt || 0) -
+                new Date(a.createdAt || 0)
+        );
+
+    }
+
+
+
+    if (!posts.length) {
+
+        list.innerHTML = `
+
+            <div class="empty">
+
+                <i class="fa-solid fa-map-location-dot"></i>
+
+                <p>
+                    조건에 맞는 게시글이 없습니다.
+                </p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    list.innerHTML =
+        posts
+            .map(createPostHtml)
+            .join("");
+
+}
+
+
+
+function createPostHtml(post) {
+
+    const replyCount =
+        (localReplies[post.id] || []).length;
+
+
+    return `
+
+        <div
+            class="post-card"
+            onclick="openPost('${escapeHtml(post.id)}')"
+        >
+
+            <div class="post-top">
+
+                <div class="user-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <span class="post-user-name">
+                    ${escapeHtml(post.author)}
+                </span>
+
+                <span class="post-category">
+                    ${categoryName(post.category)}
+                </span>
+
+                <span class="post-date">
+                    ${formatDate(post.createdAt)}
+                </span>
+
+            </div>
+
+
+            <h3 class="post-title">
+                ${escapeHtml(post.title)}
+            </h3>
+
+
+            <p class="post-content">
+                ${escapeHtml(post.content)}
+            </p>
+
+
+            <div class="post-footer">
+
+                <span>
+                    <i class="fa-regular fa-thumbs-up"></i>
+                    ${post.likeCount || 0}
+                </span>
+
+                <span>
+                    <i class="fa-regular fa-eye"></i>
+                    ${post.viewCount || 0}
+                </span>
+
+                <span class="comment">
+                    <i class="fa-regular fa-comment"></i>
+                    ${replyCount} 댓글
+                </span>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+
+/* =========================================================
+   인기 게시글
+========================================================= */
+
+function renderPopular() {
+
+    const row =
+        document.getElementById(
+            "popular-row"
+        );
+
+
+    const popular =
+        [...allPosts]
+            .sort(
+                (a,b) =>
+                    (b.likeCount || 0) -
+                    (a.likeCount || 0)
+            )
+            .slice(0,4);
+
+
+    row.innerHTML =
+        popular
+            .map(
+                (post,index) => `
+
+                    <div
+                        class="popular-card"
+                        onclick="openPost('${escapeHtml(post.id)}')"
+                    >
+
+                        <span class="popular-rank">
+                            TOP ${index + 1}
+                        </span>
+
+                        <b>
+                            ${escapeHtml(post.title)}
+                        </b>
+
+                        <small>
+                            👍 ${post.likeCount || 0}
+                            ·
+                            👁 ${post.viewCount || 0}
+                        </small>
+
+                    </div>
+
+                `
+            )
+            .join("");
+
+}
+
+
+
+/* =========================================================
+   카테고리
+========================================================= */
+
+function selectCategory(button, category) {
+
+    currentCategory = category;
+
+
+    document
+        .querySelectorAll(".category-btn")
+        .forEach(
+            btn =>
+                btn.classList.remove("active")
+        );
+
+
+    button.classList.add("active");
+
+
+    renderPosts();
+
+}
+
+
+
+/* =========================================================
+   글쓰기
+========================================================= */
+
+function openWriteModal() {
+
+    document
+        .getElementById("write-modal")
+        .classList.add("show");
+
+}
+
+
+
+function closeWriteModal() {
+
+    document
+        .getElementById("write-modal")
+        .classList.remove("show");
+
+}
+
+
+
+async function createPost() {
+
+    const title =
+        document
+            .getElementById("post-title")
+            .value
+            .trim();
+
+
+    const content =
+        document
+            .getElementById("post-content")
+            .value
+            .trim();
+
+
+    const category =
+        document
+            .getElementById("post-category")
+            .value;
+
+
+    if (!title) {
+
+        alert("제목을 입력해주세요.");
+
+        return;
+
+    }
+
+
+    if (!content) {
+
+        alert("내용을 입력해주세요.");
+
+        return;
+
+    }
+
+
+
+    const username =
+        getUsername();
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/community",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            author: username,
+
+                            title: title,
+
+                            content: content,
+
+                            category: category
+
+                        })
+
+                }
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "게시글 등록 실패"
+            );
+
+        }
+
+
+        alert(
+            "게시글이 등록되었습니다."
+        );
+
+
+        closeWriteModal();
+
+        loadPosts();
+
+    }
+
+
+    catch (error) {
+
+        const localPost = {
+
+            id:
+                "local-" +
+                Date.now(),
+
+            author:
+                username,
+
+            title:
+                title,
+
+            content:
+                content,
+
+            category:
+                category,
+
+            likeCount:
+                0,
+
+            viewCount:
+                0,
+
+            createdAt:
+                new Date().toISOString()
+
+        };
+
+
+        allPosts.unshift(
+            localPost
+        );
+
+
+        closeWriteModal();
+
+        renderPosts();
+
+        renderPopular();
+
+
+        alert(
+            "현재 서버와 연결되지 않아 임시로 표시했습니다."
+        );
+
+    }
+
+
+
+    document
+        .getElementById("post-title")
+        .value = "";
+
+
+    document
+        .getElementById("post-content")
+        .value = "";
+
+}
+
+
+
+/* =========================================================
+   게시글 상세
+========================================================= */
+
+function openPost(id) {
+
+    const post =
+        allPosts.find(
+            p =>
+                String(p.id) ===
+                String(id)
+        );
+
+
+    if (!post) {
+        return;
+    }
+
+
+    currentPost = post;
+
+
+    document
+        .getElementById("detail-title")
+        .textContent =
+            post.title;
+
+
+    document
+        .getElementById("detail-meta")
+        .textContent =
+            `${post.author} · ${formatDate(post.createdAt)} · ${categoryName(post.category)}`;
+
+
+    document
+        .getElementById("detail-content")
+        .textContent =
+            post.content;
+
+
+    document
+        .getElementById("detail-like-count")
+        .textContent =
+            post.likeCount || 0;
+
+
+    renderReplies();
+
+
+    document
+        .getElementById("detail-modal")
+        .classList.add("show");
+
+}
+
+
+
+function closeDetailModal() {
+
+    document
+        .getElementById("detail-modal")
+        .classList.remove("show");
+
+    currentPost = null;
+
+}
+
+
+
+/* =========================================================
+   좋아요
+========================================================= */
+
+async function likeCurrentPost() {
+
+    if (!currentPost) {
+        return;
+    }
+
+
+    currentPost.likeCount =
+        (currentPost.likeCount || 0) + 1;
+
+
+    document
+        .getElementById("detail-like-count")
+        .textContent =
+            currentPost.likeCount;
+
+
+    renderPosts();
+
+    renderPopular();
+
+
+    /*
+        실제 서버 연결 시:
+
+        POST
+        /api/community/{id}/like
+
+        형태로 연결하면 됨.
+    */
+
+}
+
+
+
+/* =========================================================
+   댓글
+========================================================= */
+
+async function renderReplies() {
+    if (!currentPost) {
+        return;
+    }
+
+    const list = document.getElementById("reply-list");
+
+    try {
+        const response = await fetch(
+            `/api/community/${currentPost.id}/replies`
+        );
+
+        if (!response.ok) {
+            throw new Error("답글 조회 실패");
+        }
+
+        const replies = await response.json();
+
+        if (!replies.length) {
+            list.innerHTML = `
+                <p style="
+                    font-size:11px;
+                    color:#9aabb4;
+                    margin:12px 0;
+                ">
+                    첫 번째 댓글을 남겨보세요.
+                </p>
+            `;
+            return;
+        }
+
+        list.innerHTML = replies.map(reply => `
+            <div class="reply-item">
+                <div class="reply-user">
+                    <div class="reply-user-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <b>
+                        ${escapeHtml(reply.author)}
+                    </b>
+
+                    <span class="reply-date">
+                        ${reply.createdAt
+                            ? formatDate(reply.createdAt)
+                            : "방금 전"}
+                    </span>
+                </div>
+
+                <div class="reply-text">
+                    ${escapeHtml(reply.content)}
+                </div>
+
+                <div class="reply-buttons">
+                    <button>
+                        좋아요
+                    </button>
+
+                    <button
+                        onclick="replyTo('${escapeHtml(reply.author)}')"
+                    >
+                        답글
+                    </button>
+                </div>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error("답글 조회 오류:", error);
+
+        list.innerHTML = `
+            <p style="
+                font-size:11px;
+                color:#9aabb4;
+                margin:12px 0;
+            ">
+                답글을 불러오지 못했습니다.
+            </p>
+        `;
+    }
+}
+
+
+async function addReply() {
+
+    if (!currentPost) {
+        return;
+    }
+
+    const input = document.getElementById("reply-input");
+    const content = input.value.trim();
+
+    if (!content) {
+        return;
+    }
+
+    const author = getUsername();
+
+    try {
+
+        const response = await fetch(
+            `/api/community/${currentPost.id}/replies`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    author: author,
+                    content: content
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("답글 등록 실패");
+        }
+
+        // 서버에서 저장된 댓글 받기
+        const savedReply = await response.json();
+
+        // 댓글 개수 표시용 데이터에도 추가
+        if (!localReplies[currentPost.id]) {
+            localReplies[currentPost.id] = [];
+        }
+
+        localReplies[currentPost.id].push(savedReply);
+
+        input.value = "";
+
+        await renderReplies();
+
+        renderPosts();
+
+    } catch (error) {
+
+        console.error("답글 등록 오류:", error);
+        alert("답글 등록에 실패했습니다.");
+
+    }
+}
+
+function replyTo(username) {
+
+    const input =
+        document.getElementById(
+            "reply-input"
+        );
+
+
+    input.value =
+        "@" +
+        username +
+        " ";
+
+
+    input.focus();
+
+}
+
+
+
+function handleReplyKey(event) {
+
+    if (event.key === "Enter") {
+
+        addReply();
+
+    }
+
+}
+
+
+
+/* =========================================================
+   링크 복사
+========================================================= */
+
+function copyCurrentPost() {
+
+    if (!currentPost) {
+        return;
+    }
+
+
+    const url =
+        location.origin +
+        location.pathname +
+        "?post=" +
+        currentPost.id;
+
+
+    navigator.clipboard
+        .writeText(url)
+        .then(
+            () =>
+                alert(
+                    "게시글 링크를 복사했습니다."
+                )
+        )
+        .catch(
+            () =>
+                alert(
+                    "링크 복사에 실패했습니다."
+                )
+        );
+
+}
+
+
+
+/* =========================================================
+   실시간 채팅
+========================================================= */
+
+function toggleChat() {
+
+    const panel =
+        document.getElementById(
+            "chat-panel"
+        );
+
+
+    panel.classList.toggle(
+        "show"
+    );
+
+
+    if (
+        panel.classList.contains("show")
+    ) {
+
+        document
+            .getElementById(
+                "chat-input"
+            )
+            .focus();
+
+    }
+
+}
+
+
+
+/*
+    진짜 실시간 채팅
+
+    서버에서 WebSocket을 열어줘야 함.
+
+    기본 주소:
+
+        ws://현재주소/ws/chat
+
+    HTTPS 사이트:
+
+        wss://현재주소/ws/chat
+*/
+
+
+function connectChat() {
+
+    if (
+        location.protocol === "file:"
+    ) {
+
+        updateChatStatus(
+            "브라우저 테스트 모드"
+        );
+
+        return;
+
+    }
+
+
+    const protocol =
+        location.protocol === "https:"
+            ? "wss:"
+            : "ws:";
+
+
+    const wsUrl =
+        protocol +
+        "//" +
+        location.host +
+        "/ws/chat";
+
+
+    try {
+
+        socket =
+            new WebSocket(
+                wsUrl
+            );
+
+
+        socket.onopen =
+            function() {
+
+                updateChatStatus(
+                    "실시간 채팅 연결됨"
+                );
+
+
+                /*
+                    서버에 로그인 사용자 전달
+                */
+
+                socket.send(
+                    JSON.stringify({
+
+                        type:
+                            "join",
+
+                        username:
+                            getUsername()
+
+                    })
+                );
+
+            };
+
+
+        socket.onmessage =
+            function(event) {
+
+                try {
+
+                    const data =
+                        JSON.parse(
+                            event.data
+                        );
+
+
+                    /*
+                        서버에서
+
+                        {
+                            type:"message",
+                            username:"홍길동",
+                            message:"안녕하세요",
+                            time:"12:30"
+                        }
+
+                        형태로 보내면 됨.
+                    */
+
+
+                    if (
+                        data.type ===
+                        "message"
+                    ) {
+
+                        addChatMessage(
+                            data.username,
+                            data.message,
+                            data.time,
+                            data.username ===
+                                getUsername()
+                        );
+
+                    }
+
+                }
+
+                catch (error) {
+
+                    console.log(
+                        "채팅 데이터 오류",
+                        error
+                    );
+
+                }
+
+            };
+
+
+        socket.onclose =
+            function() {
+
+                updateChatStatus(
+                    "채팅 서버 재연결 중..."
+                );
+
+
+                clearTimeout(
+                    reconnectTimer
+                );
+
+
+                reconnectTimer =
+                    setTimeout(
+                        connectChat,
+                        3000
+                    );
+
+            };
+
+
+        socket.onerror =
+            function() {
+
+                updateChatStatus(
+                    "채팅 서버 연결 실패"
+                );
+
+            };
+
+    }
+
+    catch (error) {
+
+        updateChatStatus(
+            "채팅 서버 연결 실패"
+        );
+
+    }
+
+}
+
+
+
+function updateChatStatus(text) {
+
+    document
+        .getElementById(
+            "chat-status-text"
+        )
+        .textContent =
+            text;
+
+}
+
+
+
+/* =========================================================
+   채팅 메시지 추가
+========================================================= */
+
+function addChatMessage(
+    username,
+    message,
+    time,
+    isMe
+) {
+
+    const box =
+        document.getElementById(
+            "chat-messages"
+        );
+
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+
+    div.className =
+        "message" +
+        (isMe ? " me" : "");
+
+
+    div.innerHTML = `
+
+        <div class="message-name">
+
+            ${escapeHtml(username)}
+
+            <span class="message-time">
+
+                ${escapeHtml(
+                    time ||
+                    formatTime(
+                        new Date()
+                    )
+                )}
+
+            </span>
+
+        </div>
+
+        <span class="bubble">
+
+            ${escapeHtml(message)}
+
+        </span>
+
+    `;
+
+
+    box.appendChild(div);
+
+
+    box.scrollTop =
+        box.scrollHeight;
+
+}
+
+
+
+/* =========================================================
+   채팅 전송
+========================================================= */
+
+function sendChat() {
+
+    const input =
+        document.getElementById(
+            "chat-input"
+        );
+
+
+    const message =
+        input.value.trim();
+
+
+    if (!message) {
+        return;
+    }
+
+
+    /*
+        WebSocket 연결 상태면
+        서버로 실제 전송
+    */
+
+    if (
+        socket &&
+        socket.readyState ===
+            WebSocket.OPEN
+    ) {
+
+        socket.send(
+            JSON.stringify({
+
+                type:
+                    "message",
+
+                username:
+                    getUsername(),
+
+                message:
+                    message,
+
+                time:
+                    formatTime(
+                        new Date()
+                    )
+
+            })
+        );
+
+    }
+
+
+    /*
+        WebSocket 서버가 아직 없을 때
+        내 화면에서는 바로 표시
+    */
+
+    else {
+
+        addChatMessage(
+            getUsername(),
+            message,
+            "방금 전",
+            true
+        );
+
+    }
+
+
+    input.value = "";
+
+}
+
+
+
+function handleChatKey(event) {
+
+    if (
+        event.key === "Enter"
+    ) {
+
+        sendChat();
+
+    }
+
+}
+
+
+
+/* =========================================================
+   뒤로가기
+========================================================= */
+
+function goBack() {
+
+    history.back();
+
+}
+
+
+
+/* =========================================================
+   모달 바깥 클릭
+========================================================= */
+
+window.addEventListener(
+    "click",
+    function(event) {
+
+        if (
+            event.target.classList.contains(
+                "modal"
+            )
+        ) {
+
+            event.target.classList.remove(
+                "show"
+            );
+
+        }
+
+    }
+);
+
+
+
+/* =========================================================
+   시작
+========================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        loadPosts();
+
+        connectChat();
+
+    }
+);
+
+</script>
+
+</body>
+</html>
