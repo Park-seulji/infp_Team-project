@@ -1,6 +1,8 @@
 package com.yse.dev.community.Controller;
 
 import com.yse.dev.community.Entity.Community;
+import com.yse.dev.community.Entity.CommunityReply;
+import com.yse.dev.community.Entity.CommunityReplyRepository;
 import com.yse.dev.community.Service.CommunityService;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,9 +14,14 @@ import java.util.List;
 public class CommunityController {
 
     private final CommunityService communityService;
+    private final CommunityReplyRepository replyRepository;
 
-    public CommunityController(CommunityService communityService) {
+    public CommunityController(
+            CommunityService communityService,
+            CommunityReplyRepository replyRepository) {
+
         this.communityService = communityService;
+        this.replyRepository = replyRepository;
     }
 
     @GetMapping
@@ -28,7 +35,30 @@ public class CommunityController {
     }
 
     @DeleteMapping("/{id}")
-    public void deletePost(@PathVariable Long id) {
+    public void deletePost(@PathVariable("id") Long id) {
         communityService.deletePost(id);
+    }
+
+    // 답글 조회
+    @GetMapping("/{postId}/replies")
+    public List<CommunityReply> getReplies(@PathVariable("postId") Long postId) {
+        return replyRepository.findByPostIdOrderByCreatedAtAsc(postId);
+    }
+
+    // 답글 작성
+    @PostMapping("/{postId}/replies")
+    public CommunityReply createReply(
+            @PathVariable("postId") Long postId,
+            @RequestBody CommunityReply reply) {
+
+        reply.setPostId(postId);
+
+        return replyRepository.save(reply);
+    }
+
+    // 답글 삭제
+    @DeleteMapping("/replies/{replyId}")
+    public void deleteReply(@PathVariable("replyId") Long replyId) {
+        replyRepository.deleteById(replyId);
     }
 }
