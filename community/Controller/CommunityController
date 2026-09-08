@@ -8,6 +8,8 @@ import com.yse.dev.community.Entity.CommunityReplyRepository;
 import com.yse.dev.community.Service.CommunityService;
 import com.yse.dev.member.Entity.Member;
 import com.yse.dev.member.Entity.MemberRepository;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,18 +36,25 @@ public class CommunityController {
         this.memberRepository = memberRepository;
     }
 
+    // 게시글 조회
     @GetMapping
     public List<Community> getPosts() {
         return communityService.getAllPosts();
     }
 
+    // 게시글 작성
     @PostMapping
-    public Community createPost(@RequestBody Community community) {
+    public Community createPost(
+            @RequestBody Community community) {
+
         return communityService.createPost(community);
     }
 
+    // 게시글 삭제
     @DeleteMapping("/{id}")
-    public void deletePost(@PathVariable("id") Long id) {
+    public void deletePost(
+            @PathVariable("id") Long id) {
+
         communityService.deletePost(id);
     }
 
@@ -58,11 +67,17 @@ public class CommunityController {
         Community post = communityService.getPost(id);
 
         boolean alreadyLiked =
-                likeRepository.existsByPostIdAndUsername(id, username);
+                likeRepository.existsByPostIdAndUsername(
+                        id,
+                        username
+                );
 
         if (alreadyLiked) {
 
-            likeRepository.deleteByPostIdAndUsername(id, username);
+            likeRepository.deleteByPostIdAndUsername(
+                    id,
+                    username
+            );
 
             post.setLikeCount(
                     Math.max(0, post.getLikeCount() - 1)
@@ -84,7 +99,8 @@ public class CommunityController {
 
     // 조회수
     @PostMapping("/{id}/view")
-    public Community viewPost(@PathVariable("id") Long id) {
+    public Community viewPost(
+            @PathVariable("id") Long id) {
 
         Community post = communityService.getPost(id);
 
@@ -113,7 +129,9 @@ public class CommunityController {
         Member member = memberRepository
                 .findByUsername(reply.getAuthor())
                 .orElseThrow(() ->
-                        new RuntimeException("존재하지 않는 회원입니다.")
+                        new RuntimeException(
+                                "존재하지 않는 회원입니다."
+                        )
                 );
 
         reply.setPostId(postId);
@@ -130,5 +148,47 @@ public class CommunityController {
             @PathVariable("replyId") Long replyId) {
 
         replyRepository.deleteById(replyId);
+    }
+
+    // ==========================================
+    // 프로필 이미지 조회
+    // ==========================================
+    @GetMapping("/profile-image/{username}")
+    public ResponseEntity<byte[]> getProfileImage(
+            @PathVariable("username") String username) {
+
+        Member member = memberRepository
+                .findByUsername(username)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "회원이 없습니다."
+                        )
+                );
+
+        // 프로필 사진이 없는 경우
+        if (member.getProfileImage() == null ||
+                member.getProfileImage().length == 0) {
+
+            return ResponseEntity.notFound().build();
+        }
+
+        // 이미지 타입이 없는 경우
+        if (member.getProfileImageType() == null ||
+                member.getProfileImageType().isBlank()) {
+
+            return ResponseEntity
+                    .ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(member.getProfileImage());
+        }
+
+        return ResponseEntity
+                .ok()
+                .contentType(
+                        MediaType.parseMediaType(
+                                member.getProfileImageType()
+                        )
+                )
+                .body(member.getProfileImage());
     }
 }
