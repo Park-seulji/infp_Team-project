@@ -1565,43 +1565,23 @@ button {
 
 
 
-    <div
-        id="chat-messages"
-        class="chat-messages"
-    >
+	<div id="chat-messages" class="chat-messages">
+	    <div class="message">
+	        <div class="message-name">
+	            관리자
+	            <span class="message-time">방금 전</span>
+	        </div>
+	        <span class="bubble">
+	            실시간 여행자들과 함께 채팅해보세요 ✈️
+	        </span>
+	    </div>
 
-        <div class="message">
-
-            <div class="message-name">
-                여행자A
-                <span class="message-time">
-                    방금 전
-                </span>
-            </div>
-
-            <span class="bubble">
-                제주도 맛집 추천해주실 분? ✈️
-            </span>
-
-        </div>
-
-
-        <div class="message me">
-
-            <div class="message-name">
-                나
-            </div>
-
-            <span class="bubble">
-                성산 쪽 흑돼지 맛집 좋아요!
-            </span>
-
-        </div>
-
-    </div>
-
-
-
+		<div class="message me">
+		        <div class="message-name">나</div>
+		        <span class="bubble">여행 같이 가자!</span>
+		    </div>
+		</div>
+		
     <div class="chat-input">
 
         <input
@@ -2607,7 +2587,31 @@ function openPost(id) {
 
 
     currentPost = post;
+	
+	const likeButton =
+	    document.getElementById("detail-like-btn");
 
+	likeButton.dataset.liked = "false";
+
+	fetch(`/api/community/${post.id}/view`, {
+	    method: "POST"
+	})
+	.then(response => response.json())
+	.then(updatedPost => {
+	    const index = allPosts.findIndex(
+	        p => String(p.id) === String(updatedPost.id)
+	    );
+
+	    if (index !== -1) {
+	        allPosts[index] = updatedPost;
+	        currentPost = updatedPost;
+	        renderPosts();
+	        renderPopular();
+	    }
+	})
+	.catch(error => {
+	    console.error("조회수 증가 오류:", error);
+	});
 
     document
         .getElementById("detail-title")
@@ -2659,41 +2663,46 @@ function closeDetailModal() {
 /* =========================================================
    좋아요
 ========================================================= */
-
 async function likeCurrentPost() {
+    if (!currentPost) return;
 
-    if (!currentPost) {
-        return;
+    const username = getUsername();
+
+    try {
+        const response = await fetch(
+            `/api/community/${currentPost.id}/like?username=${encodeURIComponent(username)}`,
+            {
+                method: "POST"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("좋아요 처리 실패");
+        }
+
+        const updatedPost = await response.json();
+
+        currentPost = updatedPost;
+
+        const index = allPosts.findIndex(
+            p => String(p.id) === String(updatedPost.id)
+        );
+
+        if (index !== -1) {
+            allPosts[index] = updatedPost;
+        }
+
+        document.getElementById("detail-like-count").textContent =
+            updatedPost.likeCount;
+
+        renderPosts();
+        renderPopular();
+
+    } catch (error) {
+        console.error("좋아요 오류:", error);
+        alert("좋아요 처리에 실패했습니다.");
     }
-
-
-    currentPost.likeCount =
-        (currentPost.likeCount || 0) + 1;
-
-
-    document
-        .getElementById("detail-like-count")
-        .textContent =
-            currentPost.likeCount;
-
-
-    renderPosts();
-
-    renderPopular();
-
-
-    /*
-        실제 서버 연결 시:
-
-        POST
-        /api/community/{id}/like
-
-        형태로 연결하면 됨.
-    */
-
 }
-
-
 
 /* =========================================================
    댓글
@@ -3051,13 +3060,12 @@ function connectChat() {
                         "message"
                     ) {
 
-                        addChatMessage(
-                            data.username,
-                            data.message,
-                            data.time,
-                            data.username ===
-                                getUsername()
-                        );
+						addChatMessage(
+						    data.nickname || data.username,
+						    data.message,
+						    data.time,
+						    data.username === getUsername()
+						);
 
                     }
 
