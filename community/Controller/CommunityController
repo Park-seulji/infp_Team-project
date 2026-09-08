@@ -1,9 +1,13 @@
 package com.yse.dev.community.Controller;
 
 import com.yse.dev.community.Entity.Community;
+import com.yse.dev.community.Entity.CommunityLike;
+import com.yse.dev.community.Entity.CommunityLikeRepository;
 import com.yse.dev.community.Entity.CommunityReply;
 import com.yse.dev.community.Entity.CommunityReplyRepository;
 import com.yse.dev.community.Service.CommunityService;
+import com.yse.dev.member.Entity.Member;
+import com.yse.dev.member.Entity.MemberRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,13 +19,19 @@ public class CommunityController {
 
     private final CommunityService communityService;
     private final CommunityReplyRepository replyRepository;
+    private final CommunityLikeRepository likeRepository;
+    private final MemberRepository memberRepository;
 
     public CommunityController(
             CommunityService communityService,
-            CommunityReplyRepository replyRepository) {
+            CommunityReplyRepository replyRepository,
+            CommunityLikeRepository likeRepository,
+            MemberRepository memberRepository) {
 
         this.communityService = communityService;
         this.replyRepository = replyRepository;
+        this.likeRepository = likeRepository;
+        this.memberRepository = memberRepository;
     }
 
     @GetMapping
@@ -39,10 +49,59 @@ public class CommunityController {
         communityService.deletePost(id);
     }
 
+    // 좋아요 / 좋아요 취소
+    @PostMapping("/{id}/like")
+    public Community likePost(
+            @PathVariable("id") Long id,
+            @RequestParam("username") String username) {
+
+        Community post = communityService.getPost(id);
+
+        boolean alreadyLiked =
+                likeRepository.existsByPostIdAndUsername(id, username);
+
+        if (alreadyLiked) {
+
+            likeRepository.deleteByPostIdAndUsername(id, username);
+
+            post.setLikeCount(
+                    Math.max(0, post.getLikeCount() - 1)
+            );
+
+        } else {
+
+            likeRepository.save(
+                    new CommunityLike(id, username)
+            );
+
+            post.setLikeCount(
+                    post.getLikeCount() + 1
+            );
+        }
+
+        return communityService.savePost(post);
+    }
+
+    // 조회수
+    @PostMapping("/{id}/view")
+    public Community viewPost(@PathVariable("id") Long id) {
+
+        Community post = communityService.getPost(id);
+
+        post.setViewCount(
+                post.getViewCount() + 1
+        );
+
+        return communityService.savePost(post);
+    }
+
     // 답글 조회
     @GetMapping("/{postId}/replies")
-    public List<CommunityReply> getReplies(@PathVariable("postId") Long postId) {
-        return replyRepository.findByPostIdOrderByCreatedAtAsc(postId);
+    public List<CommunityReply> getReplies(
+            @PathVariable("postId") Long postId) {
+
+        return replyRepository
+                .findByPostIdOrderByCreatedAtAsc(postId);
     }
 
     // 답글 작성
@@ -51,14 +110,25 @@ public class CommunityController {
             @PathVariable("postId") Long postId,
             @RequestBody CommunityReply reply) {
 
+        Member member = memberRepository
+                .findByUsername(reply.getAuthor())
+                .orElseThrow(() ->
+                        new RuntimeException("존재하지 않는 회원입니다.")
+                );
+
         reply.setPostId(postId);
+
+        // 답글 작성자는 닉네임으로 표시
+        reply.setAuthor(member.getNickname());
 
         return replyRepository.save(reply);
     }
 
     // 답글 삭제
     @DeleteMapping("/replies/{replyId}")
-    public void deleteReply(@PathVariable("replyId") Long replyId) {
+    public void deleteReply(
+            @PathVariable("replyId") Long replyId) {
+
         replyRepository.deleteById(replyId);
     }
 }
