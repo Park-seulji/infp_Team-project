@@ -3,6 +3,8 @@ package com.yse.dev.community.Handler;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.yse.dev.community.Entity.ChatMessage;
+import com.yse.dev.community.Entity.ChatMessageRepository;
 import com.yse.dev.member.Entity.Member;
 import com.yse.dev.member.Entity.MemberRepository;
 import org.springframework.stereotype.Component;
@@ -11,6 +13,8 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
@@ -25,9 +29,17 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     private final MemberRepository memberRepository;
 
+    private final ChatMessageRepository chatMessageRepository;
+
+    private static final DateTimeFormatter TIME_FORMAT =
+            DateTimeFormatter.ofPattern("HH:mm");
+
     public ChatWebSocketHandler(
-            MemberRepository memberRepository) {
+            MemberRepository memberRepository,
+            ChatMessageRepository chatMessageRepository) {
+
         this.memberRepository = memberRepository;
+        this.chatMessageRepository = chatMessageRepository;
     }
 
     @Override
@@ -52,6 +64,46 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         String type =
                 data.path("type").asText();
 
+        // ==========================================
+        // 입장
+        // ==========================================
+
+        if ("join".equals(type)) {
+
+            String username =
+                    data.path("username")
+                            .asText("");
+
+            if (!username.isBlank()) {
+
+                Member member =
+                        memberRepository
+                                .findByUsername(username)
+                                .orElse(null);
+
+                if (member != null) {
+
+                    session.getAttributes()
+                            .put(
+                                    "username",
+                                    member.getUsername()
+                            );
+
+                    session.getAttributes()
+                            .put(
+                                    "nickname",
+                                    member.getNickname()
+                            );
+                }
+            }
+
+            return;
+        }
+
+        // ==========================================
+        // 채팅 메시지
+        // ==========================================
+
         if (!"message".equals(type)) {
             return;
         }
@@ -65,9 +117,11 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         String nickname = "여행자";
 
         if (!username.isBlank()) {
-            Member member = memberRepository
-                    .findByUsername(username)
-                    .orElse(null);
+
+            Member member =
+                    memberRepository
+                            .findByUsername(username)
+                            .orElse(null);
 
             if (member != null) {
                 nickname = member.getNickname();
@@ -78,20 +132,50 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                 data.path("message")
                         .asText("");
 
+        if (chatMessage.isBlank()) {
+            return;
+        }
+
+        // ==========================================
+        // DB에 채팅 저장
+        // ==========================================
+
+        ChatMessage savedMessage =
+                new ChatMessage();
+
+        savedMessage.setUsername(username);
+        savedMessage.setNickname(nickname);
+        savedMessage.setMessage(chatMessage);
+        savedMessage.setCreatedAt(
+                LocalDateTime.now()
+        );
+
+        chatMessageRepository.save(savedMessage);
+
+        // ==========================================
+        // 현재 시간
+        // ==========================================
+
         String time =
-                data.path("time")
-                        .asText("");
+                TIME_FORMAT.format(
+                        savedMessage.getCreatedAt()
+                );
+
+        // ==========================================
+        // 모든 접속자에게 전송
+        // ==========================================
 
         ObjectNode response =
                 objectMapper.createObjectNode();
 
         response.put("type", "message");
 
-        // 채팅 화면에는 닉네임 표시
         response.put("username", username);
+
         response.put("nickname", nickname);
 
         response.put("message", chatMessage);
+
         response.put("time", time);
 
         String responseJson =
@@ -102,10 +186,13 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             if (target.isOpen()) {
 
                 try {
+
                     target.sendMessage(
                             new TextMessage(responseJson)
                     );
+
                 } catch (Exception e) {
+
                     System.out.println(
                             "메시지 전송 실패: "
                                     + e.getMessage()
