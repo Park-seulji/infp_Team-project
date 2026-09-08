@@ -1,0 +1,102 @@
+package com.yse.dev.community.Handler;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.stereotype.Component;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
+
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
+
+@Component
+public class ChatWebSocketHandler extends TextWebSocketHandler {
+
+    private final Set<WebSocketSession> sessions =
+            new CopyOnWriteArraySet<>();
+
+    private final ObjectMapper objectMapper =
+            new ObjectMapper();
+
+    @Override
+    public void afterConnectionEstablished(
+            WebSocketSession session) {
+
+        sessions.add(session);
+
+        System.out.println(
+                "채팅 연결됨: " + session.getId()
+        );
+    }
+
+    @Override
+    protected void handleTextMessage(
+            WebSocketSession session,
+            TextMessage message) throws Exception {
+
+        JsonNode data =
+                objectMapper.readTree(message.getPayload());
+
+        String type =
+                data.path("type").asText();
+
+        if (!"message".equals(type)) {
+            return;
+        }
+
+        String username =
+                data.path("username")
+                        .asText("여행자");
+
+        String chatMessage =
+                data.path("message")
+                        .asText("");
+
+        String time =
+                data.path("time")
+                        .asText("");
+
+        ObjectNode response =
+                objectMapper.createObjectNode();
+
+        response.put("type", "message");
+        response.put("username", username);
+        response.put("message", chatMessage);
+        response.put("time", time);
+
+        String responseJson =
+                objectMapper.writeValueAsString(response);
+
+        for (WebSocketSession target : sessions) {
+
+            if (target.isOpen()) {
+
+                try {
+                    target.sendMessage(
+                            new TextMessage(responseJson)
+                    );
+                } catch (Exception e) {
+                    System.out.println(
+                            "메시지 전송 실패: "
+                                    + e.getMessage()
+                    );
+                }
+            }
+        }
+    }
+
+    @Override
+    public void afterConnectionClosed(
+            WebSocketSession session,
+            CloseStatus status) {
+
+        sessions.remove(session);
+
+        System.out.println(
+                "채팅 연결 종료: " + session.getId()
+        );
+    }
+}
