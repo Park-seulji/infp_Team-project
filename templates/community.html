@@ -540,17 +540,20 @@ button {
 .user-icon {
     width: 34px;
     height: 34px;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     border-radius: 50%;
-
+    overflow: hidden;
     background: var(--blue-light);
     color: var(--blue);
-
     font-size: 14px;
+}
+
+.user-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .post-user-name {
@@ -2244,9 +2247,13 @@ function createPostHtml(post) {
 
             <div class="post-top">
 
-                <div class="user-icon">
-                    <i class="fa-solid fa-user"></i>
-                </div>
+				<div class="user-icon">
+				    <img
+				        src="/api/community/profile-image/${encodeURIComponent(post.username)}"
+				        onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+				    >
+				    <i class="fa-solid fa-user" style="display:none;"></i>
+				</div>
 
                 <span class="post-user-name">
                     ${escapeHtml(post.author)}
