@@ -22,38 +22,90 @@
 			line-height: 1.15;
 		}
 
+		/* 1. 상단 네비게이션 헤더 (map.html과 100% 동일 규격) */
 		header {
 			height: 70px;
-			background: white;
-			border-bottom: 1px solid #e5edf3;
+			background: #ffffff;
+			border-bottom: 1px solid #eef2f6;
 			display: flex;
 			align-items: center;
 		}
 
 		.header-inner {
 			width: 100%;
-			max-width: 1000px;
-			margin: auto;
-			padding: 0 20px;
+			max-width: 1240px;
+			margin: 0 auto;
+			padding: 0 24px;
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
 		}
 
-		.logo {
-			color: #2ba6cf;
-			font-size: 1.25rem;
-			font-weight: 800;
+		.brand-logo {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			text-decoration: none;
 			cursor: pointer;
 		}
 
-		.back-btn {
-			border: none;
-			background: #2ba6cf;
+		.brand-icon {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #4ecdc4, #2ba6cf);
+			display: flex;
+			align-items: center;
+			justify-content: center;
 			color: white;
-			padding: 9px 18px;
+			font-size: 1.2rem;
+			box-shadow: 0 2px 6px rgba(43, 166, 207, 0.3);
+			/* 파란 원만 위로 살짝 올림 */
+			transform: translateY(-1px);
+
+			/* 계란 이모티콘만 원래 위치로 보정 (올라간 2px만큼 아래로 패딩 추가) */
+			padding-top: 1px;
+			box-sizing: border-box;
+		}
+
+		.brand-text h1 {
+			font-size: 1.2rem;
+			font-weight: 800;
+			color: #2ba6cf;
+			line-height: 1.1;
+			margin: 0 0 2px 0;
+			transform: translateY(-4px);
+			/* 글자만 위로 2px 살짝 올림 */
+		}
+
+		.brand-text span {
+			font-size: 0.72rem;
+			color: #8ea0b0;
+			font-weight: 500;
+			line-height: 1;
+			display: block;
+			margin-top: 5px;
+			/* 요 수치로 위아래 간격을 자연스럽게 벌려줍니다 */
+		}
+
+		/* map.html의 login-btn 스타일을 그대로 적용한 메인으로 버튼 */
+		.back-btn {
+			background-color: #2ba6cf;
+			color: #fff;
+			border: none;
+			padding: 7px 18px;
 			border-radius: 20px;
+			font-size: 13px;
+			font-weight: 600;
 			cursor: pointer;
+			transition: background-color 0.2s;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.back-btn:hover {
+			background-color: #1f8ab0;
 		}
 
 		main {
@@ -404,9 +456,12 @@
 
 	<header>
 		<div class="header-inner">
-			<div class="logo" onclick="location.href='/map'">
-				<i class="fa-solid fa-utensils"></i>
-				맛따라 여행따라
+			<div class="brand-logo" onclick="location.href='/map'">
+				<div class="brand-icon">🍳</div>
+				<div class="brand-text">
+					<h1>맛따라 여행따라</h1>
+					<span>food & travel</span>
+				</div>
 			</div>
 			<button class="back-btn" onclick="location.href='/map'">
 				<i class="fa-solid fa-arrow-left"></i>
