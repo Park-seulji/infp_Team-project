@@ -1272,16 +1272,13 @@ button {
     onclick="toggleChat()"
     aria-label="실시간 채팅"
 >
-
     <i class="fa-solid fa-comments"></i>
 
     <span
         id="chat-badge"
         class="chat-badge"
-    >
-        1
-    </span>
-
+		style="display: none;"
+    ></span>
 </button>
 
 
@@ -1515,8 +1512,25 @@ button {
 
             </button>
 
-        </div>
+			<button
+			    id="detail-edit-btn"
+			    onclick="editCurrentPost()"
+			    style="display: none;"
+			>
+			    <i class="fa-solid fa-pen"></i>
+			    수정
+			</button>
 
+			<button
+			    id="detail-delete-btn"
+			    onclick="deleteCurrentPost()"
+			    style="display: none;"
+			>
+			    <i class="fa-solid fa-trash"></i>
+			    삭제
+			</button>
+			
+        </div>
 
         <div class="reply-list">
 
@@ -1572,8 +1586,17 @@ let reconnectTimer = null;
 
 let currentUser = getCurrentUser();
 
-let unreadChatCount = 0;
+let unreadChatCount =
+    Number(localStorage.getItem("unreadChatCount")) || 0;
 
+window.addEventListener("DOMContentLoaded", function () {
+	 const badge = document.getElementById("chat-badge");
+
+	 if (unreadChatCount > 0) {
+	        badge.textContent = unreadChatCount;
+	        badge.style.display = "inline-flex";
+	    }
+	});	
 /* =========================================================
    테스트용 데이터
 ========================================================= */
@@ -2312,7 +2335,7 @@ function openPost(id) {
 
 
     currentPost = post;
-
+	checkPostOwner();
 
     const likeButton =
         document.getElementById(
@@ -2797,37 +2820,54 @@ function copyCurrentPost() {
 ========================================================= */
 
 function toggleChat() {
+
     const panel =
-        document.getElementById(
-            "chat-panel"
-        );
+        document.getElementById("chat-panel");
 
-    panel.classList.toggle(
-        "show"
-    );
+    panel.classList.toggle("show");
 
-    if (
-        panel.classList.contains("show")
-    ) {
+    if (panel.classList.contains("show")) {
+
         // 채팅창을 열면 읽지 않은 메시지 초기화
         unreadChatCount = 0;
 
+        localStorage.setItem(
+            "unreadChatCount",
+            "0"
+        );
+
         const badge =
-            document.getElementById(
-                "chat-badge"
-            );
+            document.getElementById("chat-badge");
 
         badge.textContent = "";
         badge.style.display = "none";
 
+        // 최신 메시지가 보이도록 맨 아래로 이동
+        const box =
+            document.getElementById("chat-messages");
+
+        setTimeout(() => {
+            box.scrollTop = box.scrollHeight;
+        }, 0);
+
         document
-            .getElementById(
-                "chat-input"
-            )
+            .getElementById("chat-input")
             .focus();
     }
 }
+function showUnreadChatBadge() {
+    unreadChatCount++;
 
+	localStorage.setItem(
+	    "unreadChatCount",
+	    unreadChatCount
+	);
+	
+    const badge = document.getElementById("chat-badge");
+
+    badge.textContent = unreadChatCount;
+    badge.style.display = "block";
+}
 
 /* =========================================================
    이전 채팅 불러오기
@@ -2887,8 +2927,11 @@ async function loadChatHistory() {
                 );
             }
         );
-
-
+		
+		setTimeout(() => {
+		    box.scrollTop = box.scrollHeight;
+		}, 100);
+		
         updateChatStatus(
             "실시간 채팅 연결 중..."
         );
@@ -3013,18 +3056,7 @@ function connectChat() {
 			                        )
 			                ) {
 
-			                    unreadChatCount++;
-
-			                    const badge =
-			                        document.getElementById(
-			                            "chat-badge"
-			                        );
-
-			                    badge.textContent =
-			                        unreadChatCount;
-
-			                    badge.style.display =
-			                        "inline-flex";
+							showUnreadChatBadge();
 			                }
 			            }
 
@@ -3150,11 +3182,11 @@ function addChatMessage(
     `;
 
 
-    box.appendChild(div);
+	box.appendChild(div);
 
-
-    box.scrollTop =
-        box.scrollHeight;
+	setTimeout(() => {
+	    box.scrollTop = box.scrollHeight;
+	}, 0);
 }
 
 
@@ -3305,6 +3337,124 @@ document.addEventListener(
 
     }
 );
+
+function checkPostOwner() {
+    const user = getCurrentUser();
+
+    const editBtn = document.getElementById("detail-edit-btn");
+    const deleteBtn = document.getElementById("detail-delete-btn");
+
+    if (!currentPost || !user) {
+        editBtn.style.display = "none";
+        deleteBtn.style.display = "none";
+        return;
+    }
+
+    const username = getUsername();
+
+    // 게시글 작성자의 username과 현재 로그인한 username 비교
+    if (currentPost.username === username) {
+        editBtn.style.display = "inline-block";
+        deleteBtn.style.display = "inline-block";
+    } else {
+        editBtn.style.display = "none";
+        deleteBtn.style.display = "none";
+    }
+}
+
+async function deleteCurrentPost() {
+    if (!currentPost) {
+        return;
+    }
+
+    const ok = confirm("이 게시글을 삭제하시겠습니까?\n답글도 모두 삭제됩니다.");
+
+    if (!ok) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `/api/community/${currentPost.id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("게시글 삭제 실패");
+        }
+
+        alert("게시글이 삭제되었습니다.");
+
+        // 상세 화면 닫기
+        closePostDetail();
+
+        // 게시글 목록 다시 불러오기
+        loadPosts();
+
+    } catch (error) {
+        console.error(error);
+        alert("게시글 삭제 중 오류가 발생했습니다.");
+    }
+}
+
+async function editCurrentPost() {
+    if (!currentPost) {
+        return;
+    }
+
+    const title = prompt("게시글 제목을 입력하세요.", currentPost.title);
+
+    if (title === null) {
+        return;
+    }
+
+    const content = prompt("게시글 내용을 입력하세요.", currentPost.content);
+
+    if (content === null) {
+        return;
+    }
+
+    if (title.trim() === "" || content.trim() === "") {
+        alert("제목과 내용을 입력해주세요.");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `/api/community/${currentPost.id}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    title: title,
+                    content: content,
+                    category: currentPost.category
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("게시글 수정 실패");
+        }
+
+        const updatedPost = await response.json();
+
+        currentPost = updatedPost;
+
+        alert("게시글이 수정되었습니다.");
+
+        // 목록 새로고침
+        loadPosts();
+
+    } catch (error) {
+        console.error(error);
+        alert("게시글 수정 중 오류가 발생했습니다.");
+    }
+}
 
 </script>
 
