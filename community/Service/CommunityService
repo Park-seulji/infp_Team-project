@@ -2,6 +2,7 @@ package com.yse.dev.community.Service;
 
 import com.yse.dev.community.Entity.Community;
 import com.yse.dev.community.Entity.CommunityRepository;
+import com.yse.dev.community.Entity.CommunityReplyRepository;
 import com.yse.dev.member.Entity.Member;
 import com.yse.dev.member.Entity.MemberRepository;
 import org.springframework.stereotype.Service;
@@ -13,13 +14,16 @@ public class CommunityService {
 
     private final CommunityRepository communityRepository;
     private final MemberRepository memberRepository;
+    private final CommunityReplyRepository replyRepository;
 
     public CommunityService(
             CommunityRepository communityRepository,
-            MemberRepository memberRepository) {
+            MemberRepository memberRepository,
+            CommunityReplyRepository replyRepository) {
 
         this.communityRepository = communityRepository;
         this.memberRepository = memberRepository;
+        this.replyRepository = replyRepository;
     }
 
 
@@ -68,14 +72,25 @@ public class CommunityService {
 
     // 게시글 삭제
     public void deletePost(Long id) {
+
+        // 해당 게시글의 답글을 먼저 삭제
+        replyRepository.deleteByPostId(id);
+
+        // 게시글 삭제
         communityRepository.deleteById(id);
     }
+
+
     public Community getPost(Long id) {
+
         return communityRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("게시글이 없습니다."));
+                .orElseThrow(() ->
+                        new RuntimeException("게시글이 없습니다."));
     }
 
+
     public Community savePost(Community post) {
+
         return communityRepository.save(post);
     }
 }
