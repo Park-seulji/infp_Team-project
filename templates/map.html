@@ -1073,21 +1073,20 @@
 					</a>
 
 					<!-- 유튜브 -->
-					<a href="https://www.youtube.com/@맛따라여행따라-m2z" target="_blank"
-						style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
-						<img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg"
-							alt="YouTube"
-							style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
-						<span style="opacity: 0.9;">YouTube ↗</span>
-					</a>
-
-					<!-- 블로그 -->
-					<a href="https://blog.naver.com/foodntravel-" target="_blank"
-						style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
-						<img src="https://blog.naver.com/favicon.ico" alt="Blog"
-							style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); background: #000000; padding: 7px; box-sizing: border-box;">
-						<span style="opacity: 0.9;">블로그 ↗</span>
-					</a>
+				<a href="https://www.youtube.com/@맛따라여행따라-m2z" target="_blank"
+                  style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg"
+                     alt="YouTube"
+                     style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                  <span style="opacity: 0.9;">YouTube ↗</span>
+               </a>
+					 <!-- 블로그 -->
+                  <a href="https://blog.naver.com/foodntravel-" target="_blank"
+                     style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: white; font-size: 11px;">
+                     <img src="https://blog.naver.com/favicon.ico" alt="Blog"
+                       style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); background: #000000; padding: 7px; box-sizing: border-box;">
+                     <span style="opacity: 0.9;">블로그 ↗</span>
+                 </a>
 				</div>
 			</div>
 		</div>
@@ -1967,7 +1966,13 @@
                     <h5>${tour.place_name}</h5>
                     <p>📏 맛집과의 거리: 약 <strong>${tour.distance}m</strong></p>
                     <p>📍 ${tour.road_address_name || tour.address_name}</p>
-                `;
+								<button onclick="event.stopPropagation(); openReviewModal('${tour.id}', '${tour.place_name}')" 
+					     style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #f59f00, #e67e22); color: white; border: none; padding: 7px 0; border-radius: 6px; font-weight: bold; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+					     📝 리뷰 남기기/보기
+					</button>
+				`;
+				;
+
 				card.onclick = () => {
 					modalMap.panTo(tourPos);
 					modalInfoWindow.setContent(`
@@ -2351,429 +2356,419 @@
 		}
 
 		// ===================================
-		// 백엔드 연동: 맛집별 리뷰 조회 및 등록
-		// ===================================
-		function loadReviews() {
-			const container = document.getElementById("review-list-container");
-			if (!container) return;
-
-			container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">리뷰를 불러오는 중입니다...</p>`;
-
-			if (!currentSelectedPlace) {
-				container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">맛집을 먼저 선택해주세요.</p>`;
-				return;
-			}
-
-			const placeId = currentSelectedPlace.id;
-
-			fetch("/api/reviews/place/" + encodeURIComponent(placeId))
-				.then(res => {
-					if (!res.ok) throw new Error("리뷰를 불러오지 못했습니다.");
-					return res.json();
-				})
-				.then(data => {
-					container.innerHTML = "";
-					if (!data || data.length === 0) {
-						container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
+				// 공통 리뷰 모달 열기 및 닫기
+				// ===================================
+				function openReviewModal() {
+					if (!currentSelectedPlace) {
+						alert("장소를 먼저 선택해주세요.");
 						return;
 					}
 
-					// 최신순 정렬 및 탈퇴 회원 스타일 적용
-					data.slice().reverse().forEach(rev => {
-						const isDeletedUser = rev.username === "탈퇴한 회원";
-						// 탈퇴한 회원이면 "(탈퇴한 회원)" 글씨 + 연한 회색(#94a3b8) 적용
-						const userDisplayName = isDeletedUser ? "(탈퇴한 회원)" : rev.username;
-						const userColor = isDeletedUser ? "#94a3b8" : "#1e293b";
+					const modal = document.getElementById("review-modal");
+					if (!modal) return;
 
-						const div = document.createElement("div");
-						div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4; margin-bottom: 6px;";
-						div.innerHTML = `
-									<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-										<strong style="color: ${userColor}; font-weight: ${isDeletedUser ? 'normal' : 'bold'};">💬 ${userDisplayName}</strong>
+					const titleEl = document.getElementById("review-modal-title");
+					if (titleEl) {
+						titleEl.innerHTML = `<i class="fa-solid fa-comments"></i> [${currentSelectedPlace.place_name}] 리뷰`;
+					}
+
+					// 로그인 상태 체크 UI 갱신
+					const writeSec = document.getElementById("review-write-section");
+					const alertSec = document.getElementById("review-login-alert");
+
+					if (currentLoggedInUser) {
+						if (writeSec) writeSec.style.display = "block";
+						if (alertSec) alertSec.style.display = "none";
+					} else {
+						if (writeSec) writeSec.style.display = "none";
+						if (alertSec) alertSec.style.display = "block";
+					}
+
+					modal.style.display = "flex";
+
+					// ★ 핵심: 맛집인지 관광지인지 판별하여 알맞은 리뷰 로드 함수 호출
+					// (관광지 데이터 객체에 특정 필드가 있거나 isTour 플래그가 있는 경우를 가정, 상황에 맞게 조건 수정 가능)
+					if (isCurrentPlaceTour()) {
+						loadTourReviews();
+					} else {
+						loadRestaurantReviews();
+					}
+				}
+
+				function closeReviewModal(event) {
+					if (event && event.target !== event.currentTarget && !event.target.closest('.modal-close-btn')) {
+						return;
+					}
+					document.getElementById("review-modal").style.display = "none";
+				}
+
+				// 현재 선택된 곳이 관광지인지 판별하는 보조 함수 (필요에 따라 조건 수정)
+				function isCurrentPlaceTour() {
+					// 예: 관광지 데이터 구조에 category_name이 '관광지'이거나 별도 판별식이 있는 경우
+					return currentSelectedPlace && (currentSelectedPlace.isTour === true || currentSelectedPlace.category_group_code === 'AT4');
+				}
+
+				// ===================================
+						// 공통 리뷰 모달 열기 및 닫기
+						// ===================================
+						function openReviewModal() {
+							if (!currentSelectedPlace) {
+								alert("장소를 먼저 선택해주세요.");
+								return;
+							}
+
+							const modal = document.getElementById("review-modal");
+							if (!modal) return;
+
+							const titleEl = document.getElementById("review-modal-title");
+							if (titleEl) {
+								titleEl.innerHTML = `<i class="fa-solid fa-comments"></i> [${currentSelectedPlace.place_name}] 리뷰`;
+							}
+
+							// 로그인 상태 체크 UI 갱신
+							const writeSec = document.getElementById("review-write-section");
+							const alertSec = document.getElementById("review-login-alert");
+
+							if (currentLoggedInUser) {
+								if (writeSec) writeSec.style.display = "block";
+								if (alertSec) alertSec.style.display = "none";
+							} else {
+								if (writeSec) writeSec.style.display = "none";
+								if (alertSec) alertSec.style.display = "block";
+							}
+
+							modal.style.display = "flex";
+
+							// 맛집인지 관광지인지 판별하여 알맞은 리뷰 로드
+							if (isCurrentPlaceTour()) {
+								loadTourReviews();
+							} else {
+								loadRestaurantReviews();
+							}
+						}
+
+						function closeReviewModal(event) {
+							if (event && event.target !== event.currentTarget && !event.target.closest('.modal-close-btn')) {
+								return;
+							}
+							document.getElementById("review-modal").style.display = "none";
+						}
+
+						function isCurrentPlaceTour() {
+							return currentSelectedPlace && (currentSelectedPlace.isTour === true || currentSelectedPlace.category_group_code === 'AT4');
+						}
+
+
+						// ===================================
+						// 1. 맛집별 리뷰 조회 및 등록
+						// ===================================
+						function loadRestaurantReviews() {
+							const container = document.getElementById("review-list-container") || document.getElementById("reviewList");
+							if (!container) return;
+
+							container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">리뷰를 불러오는 중입니다...</p>`;
+							const placeId = currentSelectedPlace.id;
+
+							fetch("/api/reviews/place/" + encodeURIComponent(placeId))
+								.then(res => {
+									if (!res.ok) throw new Error("리뷰를 불러오지 못했습니다.");
+									return res.json();
+								})
+								.then(data => {
+									container.innerHTML = "";
+									if (!data || data.length === 0) {
+										container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
+										return;
+									}
+
+									data.slice().reverse().forEach(rev => {
+										const isDeletedUser = rev.username === "탈퇴한 회원";
+										const userDisplayName = isDeletedUser ? "(탈퇴한 회원)" : rev.username;
+										const userColor = isDeletedUser ? "#94a3b8" : "#1e293b";
+
+										const div = document.createElement("div");
+										div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4; margin-bottom: 6px;";
+										div.innerHTML = `
+											<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+												<strong style="color: ${userColor}; font-weight: ${isDeletedUser ? 'normal' : 'bold'};">💬 ${userDisplayName}</strong>
+											</div>
+											<p style="margin: 0; color: #475569;">${rev.content}</p>
+										`;
+										container.appendChild(div);
+									});
+								})
+								.catch(err => {
+									console.error("맛집 리뷰 조회 오류:", err);
+									container.innerHTML = `<p style="text-align: center; color: red; font-size: 0.85rem;">리뷰를 불러오지 못했습니다.</p>`;
+								});
+						}
+
+						function submitRestaurantReview() {
+							const input = document.getElementById("review-content-input") || document.getElementById("reviewContent");
+							if (!input) return;
+
+							const content = input.value.trim();
+							if (!content) return alert("리뷰 내용을 입력해주세요.");
+							if (!currentLoggedInUser) return alert("로그인 후 리뷰를 작성해주세요.");
+							if (!currentSelectedPlace) return alert("장소를 먼저 선택해주세요.");
+
+							fetch("/api/reviews", {
+								method: "POST",
+								headers: {"Content-Type": "application/json"},
+								body: JSON.stringify({
+									content: content,
+									username: currentLoggedInUser.username,
+									placeId: currentSelectedPlace.id,
+									restaurantName: currentSelectedPlace.place_name,
+									restaurantAddress: currentSelectedPlace.road_address_name || currentSelectedPlace.address_name,
+									restaurantUrl: currentSelectedPlace.place_url
+								})
+							})
+								.then(async res => {
+									if (!res.ok) throw new Error(await res.text());
+									return res.text();
+								})
+								.then(() => {
+									alert("리뷰가 정상적으로 등록되었습니다!");
+									input.value = "";
+									loadRestaurantReviews();
+								})
+								.catch(err => {
+									alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
+								});
+						}
+
+
+						// ===================================
+						// 2. 관광지별 리뷰 조회 및 등록 (AI 비속어 검증 포함)
+						// ===================================
+						async function loadTourReviews() {
+							if (!currentSelectedPlace) return;
+							const spotId = currentSelectedPlace.id || currentSelectedPlace.place_name;
+							const reviewListEl = document.getElementById("review-list-container") || document.getElementById('reviewList');
+							
+							if (!reviewListEl) return;
+							reviewListEl.innerHTML = "<p style='text-align:center; color:#888; padding:20px;'>리뷰를 불러오는 중입니다...</p>";
+
+							try {
+								const response = await fetch(`/api/tour-reviews?spotId=${encodeURIComponent(spotId)}`);
+								if (!response.ok) throw new Error("리뷰 로드 실패");
+
+								const reviews = await response.json();
+								renderTourReviewList(reviews);
+							} catch (error) {
+								console.error("관광지 리뷰 로드 오류:", error);
+								reviewListEl.innerHTML = "<p style='text-align:center; color:#e74c3c; padding:20px;'>리뷰를 불러오지 못했습니다.</p>";
+							}
+						}
+
+						function renderTourReviewList(reviews) {
+							const reviewListEl = document.getElementById("review-list-container") || document.getElementById('reviewList');
+							if (!reviewListEl) return;
+							
+							reviewListEl.innerHTML = "";
+
+							if (!reviews || reviews.length === 0) {
+								reviewListEl.innerHTML = "<p style='text-align:center; color:#888; padding:20px;'>아직 작성된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>";
+								return;
+							}
+
+							reviews.forEach(review => {
+								const item = document.createElement('div');
+								item.className = 'review-item';
+								item.style.cssText = "padding: 12px; border-bottom: 1px solid #eee; display: flex; flex-direction: column; gap: 6px;";
+
+								item.innerHTML = `
+									<div style="display: flex; justify-content: space-between; align-items: center;">
+										<span style="font-weight: bold; font-size: 0.9rem; color: #333;">${review.writer || '익명'}</span>
+										<span style="font-size: 0.75rem; color: #999;">${review.createdAt || ''}</span>
 									</div>
-									<p style="margin: 0; color: #475569;">${rev.content}</p>
+									<p style="font-size: 0.88rem; color: #444; margin: 4px 0; line-height: 1.4; word-break: break-all;">
+										${review.content}
+									</p>
 								`;
-						container.appendChild(div);
-					});
-				})
-				.catch(err => {
-					console.error("리뷰 조회 오류:", err);
-					container.innerHTML = `<p style="text-align: center; color: red; font-size: 0.85rem;">리뷰를 불러오지 못했습니다.</p>`;
-				});
-		}
-
-		function submitReview() {
-			const input = document.getElementById("review-content-input");
-			if (!input) return;
-
-			const content = input.value.trim();
-			if (!content) return alert("리뷰 내용을 입력해주세요.");
-			if (!currentLoggedInUser) return alert("로그인 후 리뷰를 작성해주세요.");
-			if (!currentSelectedPlace) return alert("맛집을 먼저 선택해주세요.");
-
-			const placeId = currentSelectedPlace.id;
-
-			// 스프링 백엔드 DTO(content, username, placeId) 규격에 맞게 전송
-			fetch("/api/reviews", {
-				method: "POST",
-				headers: {"Content-Type": "application/json"},
-				body: JSON.stringify({
-					content: content,
-					username: currentLoggedInUser.username,
-					placeId: placeId,
-					restaurantName: currentSelectedPlace.place_name,
-					restaurantAddress: currentSelectedPlace.road_address_name || currentSelectedPlace.address_name,
-					restaurantUrl: currentSelectedPlace.place_url
-				})
-			})
-				.then(async res => {
-					if (!res.ok) {
-						const errMsg = await res.text();
-						throw new Error(errMsg);
-					}
-					return res.text();
-				})
-				.then(() => {
-					alert("리뷰가 정상적으로 등록되었습니다!");
-					input.value = "";
-					loadReviews();
-				})
-				.catch(err => {
-					alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
-				});
-		}
-
-		function openReviewModal() {
-			if (!currentSelectedPlace) {
-				alert("맛집을 먼저 선택해주세요.");
-				return;
-			}
-
-			const modal = document.getElementById("review-modal");
-			if (!modal) return;
-
-			const titleEl = document.getElementById("review-modal-title");
-			if (titleEl) {
-				titleEl.innerHTML = `<i class="fa-solid fa-comments"></i> [${currentSelectedPlace.place_name}] 리뷰`;
-			}
-
-			const writeSec = document.getElementById("review-write-section");
-			const alertSec = document.getElementById("review-login-alert");
-
-			if (currentLoggedInUser) {
-				if (writeSec) writeSec.style.display = "block";
-				if (alertSec) alertSec.style.display = "none";
-			} else {
-				if (writeSec) writeSec.style.display = "none";
-				if (alertSec) alertSec.style.display = "block";
-			}
-
-			modal.style.display = "flex";
-			loadReviews();
-		}
-
-		function closeReviewModal(event) {
-			if (event && event.target !== event.currentTarget && !event.target.closest('.modal-close-btn')) {
-				return;
-			}
-			document.getElementById("review-modal").style.display = "none";
-		}
-		// ===================================
-		// 좋아요 / 싫어요 기능
-		// ===================================
-
-		function loadReactions(placeId) {
-
-			const username = currentLoggedInUser
-				? currentLoggedInUser.username
-				: "";
-
-			let url = "/api/reactions/" + encodeURIComponent(placeId);
-
-			if (username) {
-				url += "?username=" + encodeURIComponent(username);
-			}
-
-			fetch(url)
-				.then(res => {
-					if (!res.ok) {
-						throw new Error("반응 정보를 불러오지 못했습니다.");
-					}
-
-					return res.json();
-				})
-				.then(data => {
-
-					const likeCount =
-						document.getElementById(`like-count-${placeId}`);
-
-					const dislikeCount =
-						document.getElementById(`dislike-count-${placeId}`);
-
-					const likeBtn =
-						document.getElementById(`like-btn-${placeId}`);
-
-					const dislikeBtn =
-						document.getElementById(`dislike-btn-${placeId}`);
-
-					if (likeCount) {
-						likeCount.innerText = data.likeCount || 0;
-					}
-
-					if (dislikeCount) {
-						dislikeCount.innerText = data.dislikeCount || 0;
-					}
-
-					if (likeBtn) {
-						likeBtn.classList.remove("active");
-					}
-
-					if (dislikeBtn) {
-						dislikeBtn.classList.remove("active");
-					}
-
-					if (data.userReaction === "LIKE" && likeBtn) {
-						likeBtn.classList.add("active");
-					}
-
-					if (data.userReaction === "DISLIKE" && dislikeBtn) {
-						dislikeBtn.classList.add("active");
-					}
-				})
-				.catch(err => {
-					console.error("좋아요/싫어요 조회 오류:", err);
-				});
-		}
-
-
-		function toggleReaction(event, placeId, reactionType) {
-
-			event.stopPropagation();
-
-			// 로그인 확인
-			if (!currentLoggedInUser) {
-				alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
-				return;
-			}
-
-			// 현재 검색 결과에서 식당 정보 찾기
-			const place = currentPlaces.find(
-				p => String(p.id) === String(placeId)
-			);
-
-			if (!place) {
-				alert("식당 정보를 찾을 수 없습니다.");
-				return;
-			}
-
-			fetch("/api/reactions", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json"
-				},
-				body: JSON.stringify({
-
-					// 기본 정보
-					placeId: place.id,
-					username: currentLoggedInUser.username,
-					reactionType: reactionType,
-
-					// 식당 정보
-					restaurantName:
-						place.place_name || "",
-
-					restaurantAddress:
-						place.road_address_name ||
-						place.address_name ||
-						"",
-
-					restaurantUrl:
-						place.place_url ||
-						""
-				})
-			})
-				.then(async res => {
-
-					if (!res.ok) {
-						const message = await res.text();
-						throw new Error(message);
-					}
-
-					return res.json();
-				})
-				.then(data => {
-
-					const likeCount =
-						document.getElementById(`like-count-${placeId}`);
-
-					const dislikeCount =
-						document.getElementById(`dislike-count-${placeId}`);
-
-					const likeBtn =
-						document.getElementById(`like-btn-${placeId}`);
-
-					const dislikeBtn =
-						document.getElementById(`dislike-btn-${placeId}`);
-
-					// 숫자 갱신
-					if (likeCount) {
-						likeCount.innerText =
-							data.likeCount || 0;
-					}
-
-					if (dislikeCount) {
-						dislikeCount.innerText =
-							data.dislikeCount || 0;
-					}
-
-					// 기존 active 제거
-					if (likeBtn) {
-						likeBtn.classList.remove("active");
-					}
-
-					if (dislikeBtn) {
-						dislikeBtn.classList.remove("active");
-					}
-
-					// 현재 선택된 반응 표시
-					if (
-						data.userReaction === "LIKE" &&
-						likeBtn
-					) {
-						likeBtn.classList.add("active");
-					}
-
-					if (
-						data.userReaction === "DISLIKE" &&
-						dislikeBtn
-					) {
-						dislikeBtn.classList.add("active");
-					}
-				})
-				.catch(err => {
-
-					console.error(
-						"좋아요/싫어요 오류:",
-						err
-					);
-
-					alert(
-						err.message ||
-						"좋아요/싫어요 처리 중 오류가 발생했습니다."
-					);
-				});
-		}
-		function loadReviewReactions() {
-			if (!currentSelectedPlace) return;
-
-			const placeId = currentSelectedPlace.id;
-
-			const username = currentLoggedInUser
-				? currentLoggedInUser.username
-				: "";
-
-			let url = "/api/reactions/" + encodeURIComponent(placeId);
-
-			if (username) {
-				url += "?username=" + encodeURIComponent(username);
-			}
-
-			fetch(url)
-				.then(res => res.json())
-				.then(data => {
-
-					document.getElementById("review-like-count").innerText =
-						data.likeCount || 0;
-
-					document.getElementById("review-dislike-count").innerText =
-						data.dislikeCount || 0;
-
-					const likeBtn =
-						document.getElementById("review-like-btn");
-
-					const dislikeBtn =
-						document.getElementById("review-dislike-btn");
-
-					likeBtn.classList.remove("active");
-					dislikeBtn.classList.remove("active");
-
-					if (data.userReaction === "LIKE") {
-						likeBtn.classList.add("active");
-					}
-
-					if (data.userReaction === "DISLIKE") {
-						dislikeBtn.classList.add("active");
-					}
-				})
-				.catch(err => {
-					console.error("리뷰 반응 조회 오류:", err);
-				});
-		}
-
-
-		function toggleReviewReaction(reactionType) {
-
-			if (!currentLoggedInUser) {
-				alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
-				return;
-			}
-
-			if (!currentSelectedPlace) {
-				alert("식당을 먼저 선택해주세요.");
-				return;
-			}
-
-			fetch("/api/reactions", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json"
-				},
-				body: JSON.stringify({
-					placeId: currentSelectedPlace.id,
-					username: currentLoggedInUser.username,
-					reactionType: reactionType
-				})
-			})
-				.then(async res => {
-
-					if (!res.ok) {
-						const message = await res.text();
-						throw new Error(message);
-					}
-
-					return res.json();
-				})
-				.then(data => {
-
-					document.getElementById("review-like-count").innerText =
-						data.likeCount || 0;
-
-					document.getElementById("review-dislike-count").innerText =
-						data.dislikeCount || 0;
-
-					const likeBtn =
-						document.getElementById("review-like-btn");
-
-					const dislikeBtn =
-						document.getElementById("review-dislike-btn");
-
-					likeBtn.classList.remove("active");
-					dislikeBtn.classList.remove("active");
-
-					if (data.userReaction === "LIKE") {
-						likeBtn.classList.add("active");
-					}
-
-					if (data.userReaction === "DISLIKE") {
-						dislikeBtn.classList.add("active");
-					}
-				})
-				.catch(err => {
-					console.error("리뷰 반응 오류:", err);
+								reviewListEl.appendChild(item);
+							});
+						}
+
+						async function handleTourReviewSubmit(event) {
+							if (event) event.preventDefault();
+
+							const contentInput = document.getElementById('reviewContent') || document.getElementById("review-content-input");
+							const warningEl = document.getElementById('reviewWarning');
+							const submitBtn = document.getElementById('btnSubmitReview');
+								
+							const content = contentInput ? contentInput.value.trim() : "";
+							if (!content || !currentSelectedPlace) return;
+
+							const spotId = currentSelectedPlace.id || currentSelectedPlace.place_name;
+								
+							if (warningEl) warningEl.style.display = 'none';
+							if (submitBtn) submitBtn.disabled = true;
+
+							try {
+								const response = await fetch('/api/tour-reviews', {
+									method: 'POST',
+									headers: { 'Content-Type': 'application/json' },
+									body: JSON.stringify({
+										spotId: spotId,
+										spotName: currentSelectedPlace.place_name,
+										content: content
+									})
+								});
+
+								if (response.status === 400) {
+									if (warningEl) {
+										warningEl.innerText = "⚠️ 비속어나 부적절한 표현이 포함되어 등록할 수 없습니다.";
+										warningEl.style.display = 'block';
+									}
+								} else if (response.ok) {
+									if (contentInput) contentInput.value = '';
+									loadTourReviews();
+								} else {
+									alert("리뷰 등록에 실패했습니다. 다시 시도해 주세요.");
+								}
+							} catch (error) {
+								console.error("관광지 리뷰 제출 오류:", error);
+								alert("서버 통신 중 오류가 발생했습니다.");
+							} finally {
+								if (submitBtn) submitBtn.disabled = false;
+							}
+						}
+
+						// 리뷰 등록 통합 분기 함수
+						function submitReview(event) {
+							if (isCurrentPlaceTour()) {
+								handleTourReviewSubmit(event);
+							} else {
+								submitRestaurantReview();
+							}
+						}
+
+
+						// ===================================
+						// 3. 좋아요 / 통합 반응 조회 기능 (맛집 + 관광지 공용)
+						// ===================================
+						function loadReactions(placeId) {
+							const username = currentLoggedInUser ? currentLoggedInUser.username : "";
+							let url = "/api/reactions/" + encodeURIComponent(placeId);
+
+							if (username) {
+								url += "?username=" + encodeURIComponent(username);
+							}
+
+							fetch(url)
+								.then(res => {
+									if (!res.ok) throw new Error("반응 정보를 불러오지 못했습니다.");
+									return res.json();
+								})
+								.then(data => {
+									const likeCount = document.getElementById(`like-count-${placeId}`);
+									const dislikeCount = document.getElementById(`dislike-count-${placeId}`);
+									const likeBtn = document.getElementById(`like-btn-${placeId}`);
+									const dislikeBtn = document.getElementById(`dislike-btn-${placeId}`);
+
+									if (likeCount) likeCount.innerText = data.likeCount || 0;
+									if (dislikeCount) dislikeCount.innerText = data.dislikeCount || 0;
+
+									if (likeBtn) likeBtn.classList.remove("active");
+									if (dislikeBtn) dislikeBtn.classList.remove("active");
+
+									if (data.userReaction === "LIKE" && likeBtn) {
+										likeBtn.classList.add("active");
+									}
+									if (data.userReaction === "DISLIKE" && dislikeBtn) {
+										dislikeBtn.classList.add("active");
+									}
+								})
+								.catch(err => {
+									console.error("좋아요/싫어요 조회 오류:", err);
+								});
+						}
+
+
+						// ===================================
+						// 4. 좋아요 / 통합 반응 토글 기능 (맛집 & 관광지 분기 처리)
+						// ===================================
+						function toggleReaction(event, placeId, reactionType) {
+							if (event) event.stopPropagation();
+
+							// 로그인 확인
+							if (!currentLoggedInUser) {
+								alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
+								return;
+							}
+
+							let place = null;
+							let isTour = false;
+
+							if (typeof currentPlaces !== 'undefined' && currentPlaces) {
+								place = currentPlaces.find(p => String(p.id) === String(placeId));
+							}
+							
+							if (!place && typeof currentTourSpots !== 'undefined' && currentTourSpots) {
+								place = currentTourSpots.find(p => String(p.id) === String(placeId) || String(p.place_name) === String(placeId));
+								isTour = true;
+							}
+							
+							if (!place && currentSelectedPlace && String(currentSelectedPlace.id) === String(placeId)) {
+								place = currentSelectedPlace;
+								isTour = isCurrentPlaceTour ? isCurrentPlaceTour() : false;
+							}
+
+							if (!place) {
+								alert("장소 정보를 찾을 수 없습니다.");
+								return;
+							}
+
+							const payload = {
+								placeId: place.id || placeId,
+								username: currentLoggedInUser.username,
+								reactionType: reactionType,
+								restaurantName: place.place_name || place.spotName || "",
+								restaurantAddress: place.road_address_name || place.address_name || "",
+								restaurantUrl: place.place_url || ""
+							};
+
+							fetch("/api/reactions", {
+								method: "POST",
+								headers: {
+									"Content-Type": "application/json"
+								},
+								body: JSON.stringify(payload)
+							})
+							.then(async res => {
+						if (!res.ok) {
+							const message = await res.text();
+							throw new Error(message);
+						}
+							return res.json();
+					})
+					.then(data => {
+					const likeCount = document.getElementById(`like-count-${placeId}`);
+					const dislikeCount = document.getElementById(`dislike-count-${placeId}`);
+					const likeBtn = document.getElementById(`like-btn-${placeId}`);
+					const dislikeBtn = document.getElementById(`dislike-btn-${placeId}`);
+
+						if (likeCount) likeCount.innerText = data.likeCount || 0;
+						if (dislikeCount) dislikeCount.innerText = data.dislikeCount || 0;
+
+						if (likeBtn) likeBtn.classList.remove("active");
+						if (dislikeBtn) dislikeBtn.classList.remove("active");
+
+						if (data.userReaction === "LIKE" && likeBtn) {
+							likeBtn.classList.add("active");
+						}
+						if (data.userReaction === "DISLIKE" && dislikeBtn) {
+							dislikeBtn.classList.add("active");
+						}
+					})
+					.catch(err => {
+					console.error("좋아요/싫어요 오류:", err);
 					alert(err.message || "좋아요/싫어요 처리 중 오류가 발생했습니다.");
-				});
+			});
 		}
-
+	
 		// ===============================
 		// AI 챗봇 모달 및 통신 스크립트
 		// ===============================
