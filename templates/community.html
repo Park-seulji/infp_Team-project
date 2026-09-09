@@ -1572,6 +1572,7 @@ let reconnectTimer = null;
 
 let currentUser = getCurrentUser();
 
+let unreadChatCount = 0;
 
 /* =========================================================
    테스트용 데이터
@@ -2796,21 +2797,28 @@ function copyCurrentPost() {
 ========================================================= */
 
 function toggleChat() {
-
     const panel =
         document.getElementById(
             "chat-panel"
         );
 
-
     panel.classList.toggle(
         "show"
     );
 
-
     if (
         panel.classList.contains("show")
     ) {
+        // 채팅창을 열면 읽지 않은 메시지 초기화
+        unreadChatCount = 0;
+
+        const badge =
+            document.getElementById(
+                "chat-badge"
+            );
+
+        badge.textContent = "";
+        badge.style.display = "none";
 
         document
             .getElementById(
@@ -2964,45 +2972,72 @@ function connectChat() {
             };
 
 
-        socket.onmessage =
-            function(event) {
+			socket.onmessage =
 
-                try {
+			    function(event) {
 
-                    const data =
-                        JSON.parse(
-                            event.data
-                        );
+			        try {
 
+			            const data =
 
-                    if (
-                        data.type ===
-                        "message"
-                    ) {
+			                JSON.parse(
+			                    event.data
+			                );
 
-                        addChatMessage(
+			            if (
+			                data.type ===
+			                "message"
+			            ) {
 
-                            data.nickname ||
-                            data.username ||
-                            "여행자",
+			                addChatMessage(
+			                    data.nickname ||
+			                    data.username ||
+			                    "여행자",
 
-                            data.message,
+			                    data.message,
 
-                            data.time,
+			                    data.time,
 
-                            data.username ===
-                            getUsername()
-                        );
-                    }
+			                    data.username ===
+			                    getUsername()
+			                );
 
-                } catch (error) {
+			                // 채팅창이 닫혀 있을 때 읽지 않은 메시지 증가
+			                if (
+			                    !document
+			                        .getElementById(
+			                            "chat-panel"
+			                        )
+			                        .classList.contains(
+			                            "show"
+			                        )
+			                ) {
 
-                    console.log(
-                        "채팅 데이터 오류",
-                        error
-                    );
-                }
-            };
+			                    unreadChatCount++;
+
+			                    const badge =
+			                        document.getElementById(
+			                            "chat-badge"
+			                        );
+
+			                    badge.textContent =
+			                        unreadChatCount;
+
+			                    badge.style.display =
+			                        "inline-flex";
+			                }
+			            }
+
+			        } catch (error) {
+
+			            console.log(
+			                "채팅 데이터 오류",
+			                error
+			            );
+
+			        }
+
+			    };
 
 
         socket.onclose =
