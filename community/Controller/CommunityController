@@ -64,7 +64,22 @@ public class CommunityController {
 
         communityService.deletePost(id);
     }
+    
+ // 게시글 수정
+    @PutMapping("/{id}")
+    public Community updatePost(
+            @PathVariable("id") Long id,
+            @RequestBody Community community) {
 
+        Community post = communityService.getPost(id);
+
+        post.setTitle(community.getTitle());
+        post.setContent(community.getContent());
+        post.setCategory(community.getCategory());
+
+        return communityService.savePost(post);
+    }
+    
     // 좋아요 / 좋아요 취소
     @PostMapping("/{id}/like")
     public Community likePost(
