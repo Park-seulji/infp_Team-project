@@ -1156,6 +1156,48 @@ async function loadTourReviews() {
     }
 }
 
+// 관광지 리뷰 화면 렌더링 (날짜 파싱 및 안전한 텍스트 출력)
+function renderTourReviewList(reviews) {
+    const reviewListEl = document.getElementById("review-list-container");
+    if (!reviewListEl) return;
+
+    reviewListEl.innerHTML = "";
+
+    if (!reviews || reviews.length === 0) {
+        reviewListEl.innerHTML = "<p style='text-align:center; color:#888; padding:20px;'>아직 작성된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>";
+        return;
+    }
+
+    reviews.forEach(review => {
+        let dateDisplay = "";
+        if (review.createdAt) {
+            if (Array.isArray(review.createdAt)) {
+                dateDisplay = `${review.createdAt[0]}.${String(review.createdAt[1]).padStart(2, '0')}.${String(review.createdAt[2]).padStart(2, '0')} ${String(review.createdAt[3] || 0).padStart(2, '0')}:${String(review.createdAt[4] || 0).padStart(2, '0')}`;
+            } else {
+                dateDisplay = String(review.createdAt).replace('T', ' ').substring(0, 16);
+            }
+        }
+
+        const item = document.createElement('div');
+        item.className = 'review-item';
+        item.style.cssText = "background: #f8fafc; border-radius: 8px; padding: 12px; margin-bottom: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 4px;";
+
+        const writerName = review.writer || '익명';
+        const reviewContent = review.content || '';
+
+        item.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="color: #1e293b; font-size: 0.88rem;">💬 ${writerName}</strong>
+                <span style="font-size: 0.75rem; color: #94a3b8;">${dateDisplay}</span>
+            </div>
+            <p style="margin: 4px 0 0 0; font-size: 0.88rem; color: #475569; line-height: 1.4; word-break: break-all;"></p>
+        `;
+
+        item.querySelector('p').textContent = reviewContent;
+        reviewListEl.appendChild(item);
+    });
+}
+
 // 관광지 리뷰 제출
 async function handleTourReviewSubmit(event) {
     if (event) event.preventDefault();
@@ -1808,10 +1850,9 @@ async function loadTravelPlaylistTracks(
 
                     <img
                         class="playlist-track-thumb"
-                        src="${
-                            snippet.thumbnails?.default?.url ||
-                            ""
-                        }"
+                        src="${snippet.thumbnails?.default?.url ||
+                    ""
+                    }"
                         alt=""
                     >
 
@@ -1832,7 +1873,7 @@ async function loadTravelPlaylistTracks(
 
                     track.addEventListener(
                         "click",
-                        function () {
+                        function() {
 
                             playTravelPlaylistVideo(
                                 videoId
@@ -1936,7 +1977,7 @@ function escapePlaylistText(text) {
 
 document.addEventListener(
     "DOMContentLoaded",
-    function () {
+    function() {
 
         const iframe =
             document.getElementById(
