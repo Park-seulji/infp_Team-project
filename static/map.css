@@ -903,68 +903,69 @@ footer {
 .auth-submit-btn:hover {
 	opacity: 0.92;
 }
+
 /* =========================================================
    🎵 여행 플레이리스트
    ========================================================= */
 
 #travel-playlist-widget {
-    position: fixed;
-    right: 25px;
-    bottom: 25px;
-    z-index: 9998;
-    font-family: 'Noto Sans KR', sans-serif;
+	position: fixed;
+	right: 25px;
+	bottom: 25px;
+	z-index: 9998;
+	font-family: 'Noto Sans KR', sans-serif;
 }
 
 /* 플레이리스트 원형 버튼 */
 #playlist-toggle-btn {
-    position: relative;
-    width: 62px;
-    height: 62px;
-    border: none;
-    border-radius: 50%;
-    cursor: pointer;
+	position: relative;
+	width: 62px;
+	height: 62px;
+	border: none;
+	border-radius: 50%;
+	cursor: pointer;
 
-    background: linear-gradient(135deg, #69d5f2, #3aaee0);
-    color: white;
+	background: linear-gradient(135deg, #69d5f2, #3aaee0);
+	color: white;
 
-    font-size: 23px;
+	font-size: 23px;
 
-    box-shadow:
-        0 8px 25px rgba(48, 169, 218, 0.35),
-        0 3px 8px rgba(0, 0, 0, 0.12);
+	box-shadow:
+		0 8px 25px rgba(48, 169, 218, 0.35),
+		0 3px 8px rgba(0, 0, 0, 0.12);
 
-    transition: all 0.25s ease;
+	transition: all 0.25s ease;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 #playlist-toggle-btn:hover {
-    transform: translateY(-4px) scale(1.05);
+	transform: translateY(-4px) scale(1.05);
 
-    box-shadow:
-        0 12px 30px rgba(48, 169, 218, 0.45),
-        0 5px 10px rgba(0, 0, 0, 0.12);
+	box-shadow:
+		0 12px 30px rgba(48, 169, 218, 0.45),
+		0 5px 10px rgba(0, 0, 0, 0.12);
 }
 
 #playlist-toggle-btn:active {
-    transform: scale(0.95);
+	transform: scale(0.95);
 }
 
 /* 버튼 안 음악 표시 */
 .playlist-music-dot {
-    position: absolute;
-    right: 10px;
-    top: 9px;
+	position: absolute;
+	right: 10px;
+	top: 9px;
 
-    width: 8px;
-    height: 8px;
+	width: 8px;
+	height: 8px;
 
-    background: #ffffff;
-    border-radius: 50%;
+	background: #ffffff;
+	border-radius: 50%;
 
-    box-shadow: 0 0 0 3px rgba(255,255,255,0.2);
+	box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
 }
 
 /* =========================================================
@@ -972,45 +973,45 @@ footer {
    ========================================================= */
 
 #travel-playlist-panel {
-    position: absolute;
+	position: absolute;
 
-    right: 0;
-    bottom: 75px;
+	right: 0;
+	bottom: 75px;
 
-    width: 370px;
-    max-height: 680px;
+	width: 370px;
+	max-height: 680px;
 
-    background: rgba(255, 255, 255, 0.97);
+	background: rgba(255, 255, 255, 0.97);
 
-    border: 1px solid #dceff7;
-    border-radius: 24px;
+	border: 1px solid #dceff7;
+	border-radius: 24px;
 
-    box-shadow:
-        0 18px 55px rgba(33, 130, 170, 0.22),
-        0 5px 15px rgba(0, 0, 0, 0.08);
+	box-shadow:
+		0 18px 55px rgba(33, 130, 170, 0.22),
+		0 5px 15px rgba(0, 0, 0, 0.08);
 
-    overflow: hidden;
+	overflow: hidden;
 
-    opacity: 0;
-    visibility: hidden;
+	opacity: 0;
+	visibility: hidden;
 
-    transform: translateY(15px) scale(0.96);
-    transform-origin: bottom right;
+	transform: translateY(15px) scale(0.96);
+	transform-origin: bottom right;
 
-    transition:
-        opacity 0.25s ease,
-        transform 0.25s ease,
-        visibility 0.25s ease;
+	transition:
+		opacity 0.25s ease,
+		transform 0.25s ease,
+		visibility 0.25s ease;
 
-    display: flex;
-    flex-direction: column;
+	display: flex;
+	flex-direction: column;
 }
 
 #travel-playlist-panel.active {
-    opacity: 1;
-    visibility: visible;
+	opacity: 1;
+	visibility: visible;
 
-    transform: translateY(0) scale(1);
+	transform: translateY(0) scale(1);
 }
 
 /* =========================================================
@@ -1018,87 +1019,85 @@ footer {
    ========================================================= */
 
 .playlist-header {
-    padding: 17px 18px;
+	padding: 17px 18px;
 
-    background:
-        linear-gradient(
-            135deg,
-            #dff8ff,
-            #effcff
-        );
+	background:
+		linear-gradient(135deg,
+			#dff8ff,
+			#effcff);
 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 
-    border-bottom: 1px solid #e2f1f6;
+	border-bottom: 1px solid #e2f1f6;
 }
 
 .playlist-title-area {
-    display: flex;
-    align-items: center;
-    gap: 11px;
+	display: flex;
+	align-items: center;
+	gap: 11px;
 }
 
 .playlist-title-icon {
-    width: 42px;
-    height: 42px;
+	width: 42px;
+	height: 42px;
 
-    border-radius: 14px;
+	border-radius: 14px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 
-    background: linear-gradient(135deg, #55c9ee, #39a9dc);
+	background: linear-gradient(135deg, #55c9ee, #39a9dc);
 
-    color: white;
-    font-size: 18px;
+	color: white;
+	font-size: 18px;
 
-    box-shadow: 0 5px 12px rgba(48, 169, 218, 0.2);
+	box-shadow: 0 5px 12px rgba(48, 169, 218, 0.2);
 }
 
 .playlist-title-area h3 {
-    margin: 0;
+	margin: 0;
 
-    color: #203746;
+	color: #203746;
 
-    font-size: 15px;
-    font-weight: 800;
+	font-size: 15px;
+	font-weight: 800;
 }
 
 .playlist-title-area p {
-    margin: 3px 0 0;
+	margin: 3px 0 0;
 
-    color: #71909e;
+	color: #71909e;
 
-    font-size: 11px;
+	font-size: 11px;
 }
 
 .playlist-close-btn {
-    width: 32px;
-    height: 32px;
+	width: 32px;
+	height: 32px;
 
-    border: none;
-    border-radius: 50%;
+	border: none;
+	border-radius: 50%;
 
-    background: rgba(255,255,255,0.8);
+	background: rgba(255, 255, 255, 0.8);
 
-    color: #71909e;
+	color: #71909e;
 
-    cursor: pointer;
+	cursor: pointer;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 
-    transition: 0.2s;
+	transition: 0.2s;
 }
 
 .playlist-close-btn:hover {
-    background: white;
-    color: #2ba6cf;
-    transform: rotate(90deg);
+	background: white;
+	color: #2ba6cf;
+	transform: rotate(90deg);
 }
 
 /* =========================================================
@@ -1106,50 +1105,50 @@ footer {
    ========================================================= */
 
 .playlist-player-wrap {
-    width: 100%;
-    aspect-ratio: 16 / 9;
+	width: 100%;
+	aspect-ratio: 16 / 9;
 
-    background: #eaf8fc;
+	background: #eaf8fc;
 
-    position: relative;
+	position: relative;
 
-    overflow: hidden;
+	overflow: hidden;
 }
 
 #youtube-playlist-player {
-    width: 100%;
-    height: 100%;
+	width: 100%;
+	height: 100%;
 
-    border: 0;
+	border: 0;
 
-    display: block;
+	display: block;
 }
 
 #playlist-loading {
-    position: absolute;
+	position: absolute;
 
-    inset: 0;
+	inset: 0;
 
-    z-index: 2;
+	z-index: 2;
 
-    display: flex;
-    flex-direction: column;
+	display: flex;
+	flex-direction: column;
 
-    align-items: center;
-    justify-content: center;
+	align-items: center;
+	justify-content: center;
 
-    gap: 10px;
+	gap: 10px;
 
-    background: linear-gradient(135deg, #e7faff, #f7fdff);
+	background: linear-gradient(135deg, #e7faff, #f7fdff);
 
-    color: #5491a7;
+	color: #5491a7;
 
-    font-size: 12px;
+	font-size: 12px;
 }
 
 #playlist-loading i {
-    font-size: 22px;
-    color: #3db5df;
+	font-size: 22px;
+	color: #3db5df;
 }
 
 /* =========================================================
@@ -1157,100 +1156,100 @@ footer {
    ========================================================= */
 
 .playlist-info {
-    padding: 12px 14px;
+	padding: 12px 14px;
 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 
-    border-bottom: 1px solid #edf4f7;
+	border-bottom: 1px solid #edf4f7;
 }
 
 .playlist-info-main {
-    display: flex;
-    align-items: center;
-    gap: 9px;
+	display: flex;
+	align-items: center;
+	gap: 9px;
 
-    min-width: 0;
+	min-width: 0;
 }
 
 .playlist-small-icon {
-    width: 31px;
-    height: 31px;
+	width: 31px;
+	height: 31px;
 
-    flex-shrink: 0;
+	flex-shrink: 0;
 
-    border-radius: 10px;
+	border-radius: 10px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 
-    background: #e6f8fd;
-    color: #36a8d4;
+	background: #e6f8fd;
+	color: #36a8d4;
 
-    font-size: 13px;
+	font-size: 13px;
 }
 
 .playlist-info-main div {
-    min-width: 0;
+	min-width: 0;
 }
 
 .playlist-info-main strong {
-    display: block;
+	display: block;
 
-    color: #293f4c;
+	color: #293f4c;
 
-    font-size: 12px;
+	font-size: 12px;
 
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 
-    max-width: 270px;
+	max-width: 270px;
 }
 
 .playlist-info-main span {
-    display: block;
+	display: block;
 
-    margin-top: 2px;
+	margin-top: 2px;
 
-    color: #8aa0aa;
+	color: #8aa0aa;
 
-    font-size: 10px;
+	font-size: 10px;
 
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 
-    max-width: 270px;
+	max-width: 270px;
 }
 
 .playlist-youtube-btn {
-    width: 32px;
-    height: 32px;
+	width: 32px;
+	height: 32px;
 
-    flex-shrink: 0;
+	flex-shrink: 0;
 
-    border: none;
-    border-radius: 50%;
+	border: none;
+	border-radius: 50%;
 
-    background: #fff0f0;
+	background: #fff0f0;
 
-    color: #ff4d4d;
+	color: #ff4d4d;
 
-    cursor: pointer;
+	cursor: pointer;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 
-    transition: 0.2s;
+	transition: 0.2s;
 }
 
 .playlist-youtube-btn:hover {
-    background: #ffdddd;
-    transform: scale(1.08);
+	background: #ffdddd;
+	transform: scale(1.08);
 }
 
 /* =========================================================
@@ -1258,104 +1257,104 @@ footer {
    ========================================================= */
 
 .playlist-track-area {
-    padding: 12px 14px 14px;
+	padding: 12px 14px 14px;
 
-    max-height: 190px;
+	max-height: 190px;
 
-    overflow-y: auto;
+	overflow-y: auto;
 }
 
 .playlist-track-area::-webkit-scrollbar {
-    width: 5px;
+	width: 5px;
 }
 
 .playlist-track-area::-webkit-scrollbar-thumb {
-    background: #ccebf4;
-    border-radius: 10px;
+	background: #ccebf4;
+	border-radius: 10px;
 }
 
 .playlist-track-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
 
-    margin-bottom: 8px;
+	margin-bottom: 8px;
 
-    color: #45606d;
+	color: #45606d;
 
-    font-size: 11px;
-    font-weight: 800;
+	font-size: 11px;
+	font-weight: 800;
 }
 
 .playlist-track-title span:last-child {
-    color: #9ab1bb;
-    font-weight: 500;
+	color: #9ab1bb;
+	font-weight: 500;
 }
 
 /* 곡 하나 */
 .playlist-track-item {
-    display: flex;
-    align-items: center;
+	display: flex;
+	align-items: center;
 
-    gap: 9px;
+	gap: 9px;
 
-    padding: 8px 7px;
+	padding: 8px 7px;
 
-    border-radius: 10px;
+	border-radius: 10px;
 
-    cursor: pointer;
+	cursor: pointer;
 
-    transition: background 0.2s ease;
+	transition: background 0.2s ease;
 }
 
 .playlist-track-item:hover {
-    background: #f0fbfe;
+	background: #f0fbfe;
 }
 
 .playlist-track-number {
-    width: 22px;
+	width: 22px;
 
-    color: #9bb4be;
+	color: #9bb4be;
 
-    font-size: 10px;
+	font-size: 10px;
 
-    text-align: center;
+	text-align: center;
 
-    flex-shrink: 0;
+	flex-shrink: 0;
 }
 
 .playlist-track-thumb {
-    width: 40px;
-    height: 27px;
+	width: 40px;
+	height: 27px;
 
-    object-fit: cover;
+	object-fit: cover;
 
-    border-radius: 6px;
+	border-radius: 6px;
 
-    flex-shrink: 0;
+	flex-shrink: 0;
 }
 
 .playlist-track-name {
-    min-width: 0;
+	min-width: 0;
 
-    color: #435965;
+	color: #435965;
 
-    font-size: 11px;
-    font-weight: 600;
+	font-size: 11px;
+	font-weight: 600;
 
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .playlist-empty {
-    padding: 20px 10px;
+	padding: 20px 10px;
 
-    text-align: center;
+	text-align: center;
 
-    color: #9aadb5;
+	color: #9aadb5;
 
-    font-size: 11px;
+	font-size: 11px;
 }
 
 /* =========================================================
@@ -1364,26 +1363,26 @@ footer {
 
 @media (max-width: 600px) {
 
-    #travel-playlist-widget {
-        right: 15px;
-        bottom: 15px;
-    }
+	#travel-playlist-widget {
+		right: 15px;
+		bottom: 15px;
+	}
 
-    #travel-playlist-panel {
-        width: calc(100vw - 30px);
+	#travel-playlist-panel {
+		width: calc(100vw - 30px);
 
-        right: 0;
-        bottom: 72px;
+		right: 0;
+		bottom: 72px;
 
-        max-height: 75vh;
-    }
+		max-height: 75vh;
+	}
 
-    #playlist-toggle-btn {
-        width: 56px;
-        height: 56px;
-    }
+	#playlist-toggle-btn {
+		width: 56px;
+		height: 56px;
+	}
 
-    .playlist-track-area {
-        max-height: 150px;
-    }
+	.playlist-track-area {
+		max-height: 150px;
+	}
 }
