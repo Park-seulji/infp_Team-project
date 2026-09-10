@@ -730,57 +730,93 @@
 				});
 		}
 
-		// 내가 작성한 리뷰 조회
-		function loadMyReviews() {
+		// 내가 작성한 리뷰 조회 (맛집 리뷰 + 관광지 리뷰 통합)
+		async function loadMyReviews() {
 			const username = currentUser.username || currentUser.id;
+			const nickname = currentUser.nickname || username;
+			const reviewList = document.getElementById("my-review-list");
 
-			fetch(`/api/reviews/my/${encodeURIComponent(username)}`)
-				.then(res => {
-					if (!res.ok) throw new Error();
-					return res.json();
-				})
-				.then(reviews => {
-					const reviewList = document.getElementById("my-review-list");
+			reviewList.innerHTML = `<p style="color:#888;">작성한 리뷰를 불러오는 중입니다...</p>`;
 
-					if (reviews.length === 0) {
-						reviewList.innerHTML = `<p style="color:#888;">작성한 리뷰가 없습니다.</p>`;
-						return;
-					}
+			try {
+				// 1. 맛집 리뷰와 관광지 리뷰를 동시에 병렬 호출
+				const [restRes, tourRes] = await Promise.all([
+					fetch(`/api/reviews/my/${encodeURIComponent(username)}`),
+					fetch(`/api/tour-reviews/my/${encodeURIComponent(nickname)}`)
+				]);
 
-					reviewList.innerHTML = "";
+				const restReviews = restRes.ok ? await restRes.json() : [];
+				const tourReviews = tourRes.ok ? await tourRes.json() : [];
 
-					reviews.forEach(review => {
-						const reviewItem = document.createElement("div");
-						reviewItem.className = "review-item";
+				// 2. 맛집 리뷰 데이터 가공
+				const normalizedRest = restReviews.map(r => ({
+					id: r.id,
+					type: 'RESTAURANT',
+					placeName: r.restaurantName || "맛집 정보 없음",
+					address: r.restaurantAddress || "주소 정보 없음",
+					url: r.restaurantUrl || "",
+					content: r.content,
+					createdAt: r.id
+				}));
 
-						reviewItem.innerHTML = `
-                        <div class="review-header">
-                            <div class="review-place">
-                                📍 ${escapeHtml(review.restaurantName || "식당 정보 없음")}
-                            </div>
-                            <div style="display: flex; gap: 6px;">
-                                <button class="edit-btn" onclick='editReview(${JSON.stringify(review)})'>수정</button>
-                                <button class="edit-btn" style="color: #ef6262; border-color: #f1caca;" onclick="deleteReview(${review.id})">삭제</button>
-                            </div>
-                        </div>
-                        <div class="review-address">
-                            주소: ${escapeHtml(review.restaurantAddress || "주소 정보 없음")}
-                        </div>
-                        ${review.restaurantUrl ? `
-                            <div class="kakao-link" onclick='openRestaurant(${JSON.stringify(review.restaurantUrl)})'>
-                                🔗 카카오맵에서 식당 보기
-                            </div>
-                        ` : ""}
-                        <p class="review-content">${escapeHtml(review.content)}</p>
-                    `;
-						reviewList.appendChild(reviewItem);
-					});
-				})
-				.catch(() => {
-					document.getElementById("my-review-list").innerHTML = `
-                    <p style="color:#888;">리뷰를 불러오지 못했습니다.</p>
-                `;
+				// 3. 관광지 리뷰 데이터 가공
+				const normalizedTour = tourReviews.map(r => ({
+					id: r.id,
+					type: 'TOUR',
+					placeName: r.spotName || "관광지 정보 없음",
+					address: "관광명소",
+					url: `https://map.kakao.com/link/search/${encodeURIComponent(r.spotName || '')}`,
+					content: r.content,
+					createdAt: r.id
+				}));
+
+				// 4. 합쳐서 최신순 정렬
+				const allReviews = [...normalizedRest, ...normalizedTour].sort((a, b) => b.createdAt - a.createdAt);
+
+				if (allReviews.length === 0) {
+					reviewList.innerHTML = `<p style="color:#888;">작성한 리뷰가 없습니다.</p>`;
+					return;
+				}
+
+				reviewList.innerHTML = "";
+
+				allReviews.forEach(review => {
+					const reviewItem = document.createElement("div");
+					reviewItem.className = "review-item";
+
+					const isTour = review.type === 'TOUR';
+					const badgeColor = isTour ? "#f59f00" : "#2ba6cf";
+					const badgeBg = isTour ? "#fff9db" : "#e1f4fc";
+					const badgeText = isTour ? "🏞️ 관광지" : "🍴 맛집";
+
+					reviewItem.innerHTML = `
+								<div class="review-header">
+									<div class="review-place" style="display:flex; align-items:center; gap:8px;">
+										<span style="background:${badgeBg}; color:${badgeColor}; font-size:11px; padding:3px 8px; border-radius:6px; font-weight:bold;">${badgeText}</span>
+										<span>📍 ${escapeHtml(review.placeName)}</span>
+									</div>
+									<div style="display: flex; gap: 6px;">
+									    <button class="edit-btn" onclick='editReview(${JSON.stringify(review)})'>수정</button>
+									    <button class="edit-btn" style="color: #ef6262; border-color: #f1caca;" onclick='deleteReview(${review.id}, "${review.type}")'>삭제</button>
+									</div>
+								</div>
+								<div class="review-address">
+									주소: ${escapeHtml(review.address)}
+								</div>
+								${review.url ? `
+									<div class="kakao-link" onclick='openRestaurant(${JSON.stringify(review.url)})'>
+										🔗 카카오맵에서 보기
+									</div>
+								` : ""}
+								<p class="review-content">${escapeHtml(review.content)}</p>
+							`;
+					reviewList.appendChild(reviewItem);
 				});
+
+			} catch (e) {
+				console.error("리뷰 조회 에러:", e);
+				reviewList.innerHTML = `<p style="color:#ef6262;">리뷰 목록을 불러오지 못했습니다.</p>`;
+			}
 		}
 
 		// 좋아요 / 싫어요한 맛집 조회
@@ -849,65 +885,88 @@
 			});
 		}
 
-		// 리뷰 수정
+		// 리뷰 수정 (맛집 / 관광지 분기)
 		function editReview(review) {
 			const content = prompt("리뷰 내용을 수정해주세요.", review.content || "");
 			if (content === null) return;
-
-			if (!content.trim()) {
-				alert("리뷰 내용을 입력해주세요.");
-				return;
-			}
+			if (!content.trim()) return alert("리뷰 내용을 입력해주세요.");
 
 			const username = currentUser.username || currentUser.id;
+			const nickname = currentUser.nickname || username;
 
-			fetch(`/api/reviews/${review.id}`, {
-				method: "PUT",
-				headers: {
-					"Content-Type": "application/json"
-				},
-				body: JSON.stringify({
-					username: username,
-					content: content.trim()
+			if (review.type === 'TOUR') {
+				// 관광지 리뷰 수정 API 호출
+				fetch(`/api/tour-reviews/${review.id}`, {
+					method: "PUT",
+					headers: {"Content-Type": "application/json"},
+					body: JSON.stringify({
+						writer: nickname,
+						content: content.trim()
+					})
 				})
-			})
-				.then(async res => {
-					const message = await res.text();
-					if (!res.ok) throw new Error(message);
-					return message;
+					.then(async res => {
+						if (!res.ok) {
+							const err = await res.json().catch(() => ({}));
+							throw new Error(err.error || "수정에 실패했습니다.");
+						}
+						alert("관광지 리뷰가 수정되었습니다.");
+						loadMyReviews();
+					})
+					.catch(err => alert(err.message));
+			} else {
+				// 기존 맛집 리뷰 수정
+				fetch(`/api/reviews/${review.id}`, {
+					method: "PUT",
+					headers: {"Content-Type": "application/json"},
+					body: JSON.stringify({
+						username: username,
+						content: content.trim()
+					})
 				})
-				.then(message => {
-					alert(message);
-					loadMyReviews();
-					loadMyReactions();
-				})
-				.catch(error => {
-					alert(error.message || "리뷰 수정에 실패했습니다.");
-				});
+					.then(async res => {
+						const message = await res.text();
+						if (!res.ok) throw new Error(message);
+						alert(message);
+						loadMyReviews();
+						loadMyReactions();
+					})
+					.catch(error => alert(error.message || "리뷰 수정에 실패했습니다."));
+			}
 		}
 
-		// 리뷰 삭제
-		function deleteReview(reviewId) {
+		// 리뷰 삭제 (맛집 / 관광지 분기)
+		function deleteReview(reviewId, type) {
 			if (!confirm("정말 이 리뷰를 삭제하시겠습니까?")) return;
 
 			const username = currentUser.username || currentUser.id;
+			const nickname = currentUser.nickname || username;
 
-			fetch(`/api/reviews/${reviewId}?username=${encodeURIComponent(username)}`, {
-				method: "DELETE"
-			})
-				.then(async res => {
-					const message = await res.text();
-					if (!res.ok) throw new Error(message);
-					return message;
+			if (type === 'TOUR') {
+				// 관광지 리뷰 삭제 API 호출
+				fetch(`/api/tour-reviews/${reviewId}?writer=${encodeURIComponent(nickname)}`, {
+					method: "DELETE"
 				})
-				.then(message => {
-					alert(message);
-					loadMyReviews();
-					loadMyReactions();
+					.then(async res => {
+						const msg = await res.text();
+						if (!res.ok) throw new Error(msg);
+						alert(msg);
+						loadMyReviews();
+					})
+					.catch(err => alert(err.message || "관광지 리뷰 삭제에 실패했습니다."));
+			} else {
+				// 기존 맛집 리뷰 삭제
+				fetch(`/api/reviews/${reviewId}?username=${encodeURIComponent(username)}`, {
+					method: "DELETE"
 				})
-				.catch(error => {
-					alert(error.message || "리뷰 삭제에 실패했습니다.");
-				});
+					.then(async res => {
+						const message = await res.text();
+						if (!res.ok) throw new Error(message);
+						alert(message);
+						loadMyReviews();
+						loadMyReactions();
+					})
+					.catch(error => alert(error.message || "리뷰 삭제에 실패했습니다."));
+			}
 		}
 
 		// 카카오맵 열기
