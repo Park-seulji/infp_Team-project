@@ -643,29 +643,29 @@
 			</div>
 		</section>
 
-		<!-- 좋아요 / 싫어요 맛집 그리드 섹션 -->
+		<!-- 좋아요 / 싫어요 장소 그리드 섹션 -->
 		<div class="reaction-grid">
-			<!-- 내가 좋아요한 맛집 -->
+			<!-- 내가 좋아요한 목록 -->
 			<section class="card">
 				<h3>
 					<i class="fa-solid fa-thumbs-up" style="color:#2563eb;"></i>
-					내가 좋아요한 맛집
+					내가 좋아요한 목록
 					<span id="my-like-count" style="font-size:0.8rem; color:#888;">(0)</span>
 				</h3>
 				<div id="my-like-list">
-					<p style="color:#888;">좋아요한 맛집을 불러오는 중입니다...</p>
+					<p style="color:#888;">좋아요한 목록을 불러오는 중입니다...</p>
 				</div>
 			</section>
 
-			<!-- 내가 싫어요한 맛집 -->
+			<!-- 내가 싫어요한 목록 -->
 			<section class="card">
 				<h3>
 					<i class="fa-solid fa-thumbs-down" style="color:#ef4444;"></i>
-					내가 싫어요한 맛집
+					내가 싫어요한 목록
 					<span id="my-dislike-count" style="font-size:0.8rem; color:#888;">(0)</span>
 				</h3>
 				<div id="my-dislike-list">
-					<p style="color:#888;">싫어요한 맛집을 불러오는 중입니다...</p>
+					<p style="color:#888;">싫어요한 목록을 불러오는 중입니다...</p>
 				</div>
 			</section>
 		</div>
@@ -940,10 +940,10 @@
 				});
 		}
 
-		// 좋아요 / 싫어요 맛집 + 맛집별 리뷰 연동 영역 표시
+		// 좋아요 / 싫어요 장소 + 장소별 리뷰 연동 영역 표시
 		function renderReactionRestaurants(reactions, listElement, type) {
 			if (!reactions || reactions.length === 0) {
-				const message = type === "LIKE" ? "좋아요한 맛집이 없습니다." : "싫어요한 맛집이 없습니다.";
+				const message = type === "LIKE" ? "좋아요한 장소가 없습니다." : "싫어요한 장소가 없습니다.";
 				listElement.innerHTML = `<p style="color:#888; font-size:0.85rem;">${message}</p>`;
 				return;
 			}
@@ -954,28 +954,28 @@
 				const item = document.createElement("div");
 				item.className = "reaction-restaurant";
 
-				const restaurantName = reaction.restaurantName || reaction.placeName || "식당 정보 없음";
+				const restaurantName = reaction.restaurantName || reaction.placeName || "장소 정보 없음";
 				const restaurantAddress = reaction.restaurantAddress || reaction.address || "주소 정보 없음";
 				const restaurantUrl = reaction.restaurantUrl || reaction.placeUrl || "";
 
 				item.innerHTML = `
-                <div class="restaurant-name">
-                    📍 ${escapeHtml(restaurantName)}
-                </div>
-                <div class="restaurant-address">
-                    주소: ${escapeHtml(restaurantAddress)}
-                </div>
-                ${restaurantUrl ? `
-                    <div class="restaurant-link" onclick='openRestaurant(${JSON.stringify(restaurantUrl)})'>
-                        🔗 카카오맵에서 식당 보기
-                    </div>
-                ` : ""}
-                <!-- mypage_4에서 반영된 맛집별 리뷰 영역 (필요시 API 데이터를 연동할 수 있는 구조) -->
-                <div class="restaurant-reviews">
-                    <strong>💬 이 맛집의 리뷰 요약</strong>
-                    <p>${escapeHtml(reaction.latestReview || "등록된 리뷰가 없습니다.")}</p>
-                </div>
-            `;
+		                <div class="restaurant-name">
+		                    📍 ${escapeHtml(restaurantName)}
+		                </div>
+		                <div class="restaurant-address">
+		                    주소: ${escapeHtml(restaurantAddress)}
+		                </div>
+		                ${restaurantUrl ? `
+		                    <div class="restaurant-link" onclick='openRestaurant(${JSON.stringify(restaurantUrl)})'>
+		                        🔗 카카오맵 바로가기
+		                    </div>
+		                ` : ""}
+		                <!-- 장소별 리뷰 영역 -->
+		                <div class="restaurant-reviews">
+		                    <strong>💬 장소 리뷰 요약</strong>
+		                    <p>${escapeHtml(reaction.latestReview || "등록된 리뷰가 없습니다.")}</p>
+		                </div>
+		            `;
 				listElement.appendChild(item);
 			});
 		}
@@ -1266,4 +1266,5 @@
 	</script>
 
 </body>
+
 </html>
