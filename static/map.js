@@ -24,7 +24,9 @@ let mainMarkers = [];
 let modalMarkers = [];
 let mainInfoWindow = null;
 let modalInfoWindow = null;
-let currentSelectedPlace = null;
+let currentSelectedPlace = null;       // [맛집 전용] 기존 로직 유지
+let currentSelectedTourSpot = null;    // [관광지 전용] 신규 분리
+let currentReviewType = 'RESTAURANT';  // 'RESTAURANT' 또는 'TOUR' 구분 플래그
 let currentPlaces = [];
 
 // 찜 목록 저장 배열
@@ -33,7 +35,7 @@ let favoriteList = [];
 // 로그인된 사용자 정보 보관
 let currentLoggedInUser = null;
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function() {
     // 저장된 로그인 정보 불러오기
     const savedUser = localStorage.getItem("currentLoggedInUser");
     if (savedUser) {
@@ -65,7 +67,7 @@ function initMainMap() {
         level: 4
     };
     mainMap = new kakao.maps.Map(container, options);
-    mainInfoWindow = new kakao.maps.InfoWindow({zIndex: 10});
+    mainInfoWindow = new kakao.maps.InfoWindow({ zIndex: 10 });
 }
 
 // 검색 실행 및 인기검색어 카운트 반영
@@ -73,7 +75,7 @@ function searchByInput() {
     const query = document.getElementById('search-input').value.trim();
     if (!query) return alert("검색어를 입력해주세요.");
 
-    fetch(`/api/search/count?keyword=${encodeURIComponent(query)}`, {method: 'POST'})
+    fetch(`/api/search/count?keyword=${encodeURIComponent(query)}`, { method: 'POST' })
         .then(response => {
             if (!response.ok) throw new Error(`HTTP 상태코드: ${response.status}`);
             loadPopularKeywords();
@@ -102,14 +104,14 @@ function findNearbyRestaurants() {
     listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>현재 위치 주변 맛집을 찾는 중입니다...</p>";
 
     navigator.geolocation.getCurrentPosition(
-        function (position) {
+        function(position) {
             const lat = position.coords.latitude;
             const lng = position.coords.longitude;
 
             const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=FD6&x=${lng}&y=${lat}&radius=3000&sort=distance&size=15`;
 
             fetch(url, {
-                headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`}
+                headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
             })
                 .then(res => {
                     if (!res.ok) throw new Error(`HTTP 상태코드: ${res.status}`);
@@ -131,12 +133,12 @@ function findNearbyRestaurants() {
                     listEl.innerHTML = "<p style='text-align:center; color:red; padding:30px;'>주변 맛집을 불러오지 못했습니다.</p>";
                 });
         },
-        function (error) {
+        function(error) {
             console.error("현재 위치 조회 오류:", error);
             listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>현재 위치를 확인할 수 없습니다.</p>";
             alert("주변 맛집을 찾으려면 위치 정보 사용을 허용해주세요.");
         },
-        {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000}
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
 }
 
@@ -160,7 +162,7 @@ function loadPopularKeywords() {
                 const btn = document.createElement('button');
                 btn.className = 'tag-badge';
                 btn.innerText = item.keyword;
-                btn.onclick = function () {
+                btn.onclick = function() {
                     searchTag(item.keyword);
                 };
                 container.appendChild(btn);
@@ -213,7 +215,7 @@ async function fetchRestaurants(query) {
 
     try {
         const res = await fetch(url, {
-            headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`}
+            headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
         });
         const data = await res.json();
         currentPlaces = data.documents || [];
@@ -281,7 +283,7 @@ function renderList(places) {
 // 3. 맛집 선택 시 지도 갱신 & 날씨 조회 & 버튼 활성화
 function selectPlace(place) {
     currentSelectedPlace = place;
-    
+
     localStorage.setItem("restaurantName", place.place_name);
     localStorage.setItem("restaurantAddress", place.road_address_name || place.address_name);
     localStorage.setItem("restaurantLat", place.y);
@@ -402,7 +404,7 @@ function toggleFavorite(event, place) {
 
     fetch("/api/favorites", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             username: currentLoggedInUser.username,
             placeId: place.id,
@@ -510,8 +512,8 @@ async function openTourModal() {
     setTimeout(() => {
         if (!modalMap) {
             const container = document.getElementById('modal-map');
-            modalMap = new kakao.maps.Map(container, {center: placePos, level: 5});
-            modalInfoWindow = new kakao.maps.InfoWindow({zIndex: 10});
+            modalMap = new kakao.maps.Map(container, { center: placePos, level: 5 });
+            modalInfoWindow = new kakao.maps.InfoWindow({ zIndex: 10 });
         } else {
             modalMap.relayout();
             modalMap.setCenter(placePos);
@@ -555,7 +557,7 @@ async function fetchModalTourList(lat, lng) {
 
     try {
         const res = await fetch(url, {
-            headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`}
+            headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
         });
         const data = await res.json();
         renderModalTourList(data.documents);
@@ -587,7 +589,7 @@ function renderModalTourList(tours) {
         });
         modalMarkers.push(tourMarker);
 
-        kakao.maps.event.addListener(tourMarker, 'click', function () {
+        kakao.maps.event.addListener(tourMarker, 'click', function() {
             modalInfoWindow.setContent(`
                 <div style="padding: 6px 12px; font-size: 12px; font-weight: bold; color: #202b36; white-space: nowrap; width: max-content; display: inline-block;">
                     🏞️ ${tour.place_name} (${tour.distance}m)
@@ -599,15 +601,15 @@ function renderModalTourList(tours) {
         const card = document.createElement('div');
         card.className = 'tour-card';
         card.innerHTML = `
-            <span class="tour-card-badge">관광명소</span>
-            <h5>${tour.place_name}</h5>
-            <p>📏 맛집과의 거리: 약 <strong>${tour.distance}m</strong></p>
-            <p>📍 ${tour.road_address_name || tour.address_name}</p>
-            <button onclick="event.stopPropagation(); openReviewModal()" 
-                 style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #f59f00, #e67e22); color: white; border: none; padding: 7px 0; border-radius: 6px; font-weight: bold; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
-                 📝 리뷰 남기기/보기
-            </button>
-        `;
+		            <span class="tour-card-badge">관광명소</span>
+		            <h5>${tour.place_name}</h5>
+		            <p>📏 맛집과의 거리: 약 <strong>${tour.distance}m</strong></p>
+		            <p>📍 ${tour.road_address_name || tour.address_name}</p>
+		            <button onclick='event.stopPropagation(); openTourReviewModal(${JSON.stringify(tour).replace(/'/g, "&#39;")})' 
+		                 style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #f59f00, #e67e22); color: white; border: none; padding: 7px 0; border-radius: 6px; font-weight: bold; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+		                 📝 리뷰 남기기/보기
+		            </button>
+		        `;
 
         card.onclick = () => {
             modalMap.panTo(tourPos);
@@ -710,7 +712,7 @@ function requestFindPw() {
 
     fetch('/api/member/find-pw', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             username: id,
             securityQuestion: question,
@@ -783,7 +785,7 @@ function requestDirectResetPw() {
 
     fetch('/api/member/' + encodeURIComponent(id), {
         method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             username: id,
             password: newPw
@@ -821,8 +823,8 @@ function requestLogin() {
 
     fetch('/api/member/login', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({username: id, password: pw})
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: id, password: pw })
     })
         .then(res => {
             if (!res.ok) throw new Error();
@@ -887,7 +889,7 @@ function requestRegister() {
 
     fetch('/api/member/register', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             nickname: nickname,
             username: id,
@@ -973,19 +975,22 @@ function searchRecommendFood() {
     fetchRestaurants(targetQuery);
 }
 
-// 리뷰 및 반응 관리 로직
+// [맛집 전용] 리뷰 모달 열기
 function openReviewModal() {
     if (!currentSelectedPlace) {
         alert("장소를 먼저 선택해주세요.");
         return;
     }
 
+    currentReviewType = 'RESTAURANT';
+    currentSelectedTourSpot = null;
+
     const modal = document.getElementById("review-modal");
     if (!modal) return;
 
     const titleEl = document.getElementById("review-modal-title");
     if (titleEl) {
-        titleEl.innerHTML = `<i class="fa-solid fa-comments"></i> [${currentSelectedPlace.place_name}] 리뷰`;
+        titleEl.innerHTML = `<i class="fa-solid fa-comments"></i> [${currentSelectedPlace.place_name}] 맛집 리뷰`;
     }
 
     const writeSec = document.getElementById("review-write-section");
@@ -1000,12 +1005,35 @@ function openReviewModal() {
     }
 
     modal.style.display = "flex";
+    loadRestaurantReviews();
+}
 
-    if (isCurrentPlaceTour()) {
-        loadTourReviews();
-    } else {
-        loadRestaurantReviews();
+// [관광지 전용] 리뷰 모달 열기 (신규)
+function openTourReviewModal(tour) {
+    currentReviewType = 'TOUR';
+    currentSelectedTourSpot = tour; // 관광지 정보만 따로 보관 (맛집 변수 보호)
+
+    const modal = document.getElementById("review-modal");
+    if (!modal) return;
+
+    const titleEl = document.getElementById("review-modal-title");
+    if (titleEl) {
+        titleEl.innerHTML = `<i class="fa-solid fa-camera"></i> [${tour.place_name}] 관광지 리뷰`;
     }
+
+    const writeSec = document.getElementById("review-write-section");
+    const alertSec = document.getElementById("review-login-alert");
+
+    if (currentLoggedInUser) {
+        if (writeSec) writeSec.style.display = "block";
+        if (alertSec) alertSec.style.display = "none";
+    } else {
+        if (writeSec) writeSec.style.display = "none";
+        if (alertSec) alertSec.style.display = "block";
+    }
+
+    modal.style.display = "flex";
+    loadTourReviews();
 }
 
 function closeReviewModal(event) {
@@ -1083,7 +1111,7 @@ function submitRestaurantReview() {
 
     fetch("/api/reviews", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             content: content,
             username: currentLoggedInUser.username,
@@ -1107,11 +1135,12 @@ function submitRestaurantReview() {
         });
 }
 
+// 관광지 리뷰 조회
 async function loadTourReviews() {
-    if (!currentSelectedPlace) return;
-    const spotId = currentSelectedPlace.id || currentSelectedPlace.place_name;
-    const reviewListEl = document.getElementById("review-list-container") || document.getElementById('reviewList');
-    
+    if (!currentSelectedTourSpot) return;
+    const spotId = currentSelectedTourSpot.id;
+    const reviewListEl = document.getElementById("review-list-container");
+
     if (!reviewListEl) return;
     reviewListEl.innerHTML = "<p style='text-align:center; color:#888; padding:20px;'>리뷰를 불러오는 중입니다...</p>";
 
@@ -1127,49 +1156,20 @@ async function loadTourReviews() {
     }
 }
 
-function renderTourReviewList(reviews) {
-    const reviewListEl = document.getElementById("review-list-container") || document.getElementById('reviewList');
-    if (!reviewListEl) return;
-    
-    reviewListEl.innerHTML = "";
-
-    if (!reviews || reviews.length === 0) {
-        reviewListEl.innerHTML = "<p style='text-align:center; color:#888; padding:20px;'>아직 작성된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>";
-        return;
-    }
-
-    reviews.forEach(review => {
-        const item = document.createElement('div');
-        item.className = 'review-item';
-        item.style.cssText = "padding: 12px; border-bottom: 1px solid #eee; display: flex; flex-direction: column; gap: 6px;";
-
-        item.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-weight: bold; font-size: 0.9rem; color: #333;">${review.writer || '익명'}</span>
-                <span style="font-size: 0.75rem; color: #999;">${review.createdAt || ''}</span>
-            </div>
-            <p style="font-size: 0.88rem; color: #444; margin: 4px 0; line-height: 1.4; word-break: break-all;">
-                ${review.content}
-            </p>
-        `;
-        reviewListEl.appendChild(item);
-    });
-}
-
+// 관광지 리뷰 제출
 async function handleTourReviewSubmit(event) {
     if (event) event.preventDefault();
 
-    const contentInput = document.getElementById('reviewContent') || document.getElementById("review-content-input");
-    const warningEl = document.getElementById('reviewWarning');
-    const submitBtn = document.getElementById('btnSubmitReview');
-        
+    const contentInput = document.getElementById("review-content-input");
     const content = contentInput ? contentInput.value.trim() : "";
-    if (!content || !currentSelectedPlace) return;
 
-    const spotId = currentSelectedPlace.id || currentSelectedPlace.place_name;
-        
-    if (warningEl) warningEl.style.display = 'none';
-    if (submitBtn) submitBtn.disabled = true;
+    if (!content) return alert("리뷰 내용을 입력해주세요.");
+    if (!currentLoggedInUser) return alert("로그인 후 리뷰를 작성해주세요.");
+    if (!currentSelectedTourSpot) return alert("관광지 정보가 없습니다.");
+
+    const spotId = currentSelectedTourSpot.id;
+    const spotName = currentSelectedTourSpot.place_name;
+    const writer = currentLoggedInUser.nickname || currentLoggedInUser.username || "익명";
 
     try {
         const response = await fetch('/api/tour-reviews', {
@@ -1177,32 +1177,30 @@ async function handleTourReviewSubmit(event) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 spotId: spotId,
-                spotName: currentSelectedPlace.place_name,
-                content: content
+                spotName: spotName,
+                content: content,
+                writer: writer
             })
         });
 
-        if (response.status === 400) {
-            if (warningEl) {
-                warningEl.innerText = "⚠️ 비속어나 부적절한 표현이 포함되어 등록할 수 없습니다.";
-                warningEl.style.display = 'block';
-            }
-        } else if (response.ok) {
-            if (contentInput) contentInput.value = '';
-            loadTourReviews();
-        } else {
-            alert("리뷰 등록에 실패했습니다. 다시 시도해 주세요.");
+        if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(errData.error || "비속어나 부적절한 표현이 포함되어 등록할 수 없습니다.");
         }
+
+        alert("관광지 리뷰가 등록되었습니다!");
+        if (contentInput) contentInput.value = '';
+        loadTourReviews(); // 관광지 리뷰 목록 새로고침
+
     } catch (error) {
         console.error("관광지 리뷰 제출 오류:", error);
-        alert("서버 통신 중 오류가 발생했습니다.");
-    } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        alert(error.message || "서버 통신 중 오류가 발생했습니다.");
     }
 }
 
+// [리뷰 등록 버튼 클릭 시 최종 실행되는 함수]
 function submitReview(event) {
-    if (isCurrentPlaceTour()) {
+    if (currentReviewType === 'TOUR') {
         handleTourReviewSubmit(event);
     } else {
         submitRestaurantReview();
@@ -1259,7 +1257,7 @@ function toggleReaction(event, placeId, reactionType) {
     if (typeof currentPlaces !== 'undefined' && currentPlaces) {
         place = currentPlaces.find(p => String(p.id) === String(placeId));
     }
-    
+
     if (!place && currentSelectedPlace && String(currentSelectedPlace.id) === String(placeId)) {
         place = currentSelectedPlace;
     }
@@ -1351,8 +1349,8 @@ async function sendAiMessage() {
     try {
         const res = await fetch("/api/ai/ask", {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({message: query})
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: query })
         });
 
         if (!res.ok) throw new Error();
