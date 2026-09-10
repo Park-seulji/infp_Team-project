@@ -1365,3 +1365,587 @@ async function sendAiMessage() {
 
     chatBox.scrollTop = chatBox.scrollHeight;
 }
+// =========================================================
+// 🎵 맛따라 여행따라 - YouTube 여행 플레이리스트
+// =========================================================
+
+// ⚠️ 여기에 본인의 YouTube Data API v3 키를 입력하세요.
+const YOUTUBE_API_KEY = "YOUR_YOUTUBE_API_KEY";
+
+// 오늘 날짜를 기준으로 매일 다른 검색어 사용
+const TRAVEL_PLAYLIST_KEYWORDS = [
+    "신나는 여행 플레이리스트",
+    "신나는 드라이브 음악 플레이리스트",
+    "여름 여행 신나는 노래",
+    "신나는 KPOP 플레이리스트",
+    "바다 여행 음악 플레이리스트",
+    "기분 좋은 여행 노래",
+    "신나는 국내 여행 음악"
+];
+
+let currentTravelPlaylistId = "";
+let currentTravelPlaylistUrl = "";
+
+
+/* =========================================================
+   플레이리스트 버튼 열기 / 닫기
+   ========================================================= */
+
+function toggleTravelPlaylist() {
+
+    const panel = document.getElementById("travel-playlist-panel");
+
+    if (!panel) return;
+
+    panel.classList.toggle("active");
+
+    // 처음 열었을 때만 불러오기
+    if (panel.classList.contains("active")) {
+
+        const iframe = document.getElementById("youtube-playlist-player");
+
+        if (!iframe.src || iframe.src === window.location.href) {
+            loadTodayTravelPlaylist();
+        }
+    }
+}
+
+
+/* =========================================================
+   오늘의 검색어 결정
+   ========================================================= */
+
+function getTodayPlaylistKeyword() {
+
+    const today = new Date();
+
+    const dateNumber =
+        today.getFullYear() * 10000 +
+        (today.getMonth() + 1) * 100 +
+        today.getDate();
+
+    const index =
+        dateNumber % TRAVEL_PLAYLIST_KEYWORDS.length;
+
+    return TRAVEL_PLAYLIST_KEYWORDS[index];
+}
+
+
+/* =========================================================
+   오늘의 플레이리스트 불러오기
+   ========================================================= */
+
+async function loadTodayTravelPlaylist() {
+
+    const loading = document.getElementById("playlist-loading");
+    const iframe = document.getElementById("youtube-playlist-player");
+    const playlistName = document.getElementById("playlist-name");
+    const playlistChannel = document.getElementById("playlist-channel");
+    const trackList = document.getElementById("playlist-track-list");
+
+    if (!loading || !iframe) return;
+
+    // API 키가 입력되지 않은 경우
+    if (
+        !YOUTUBE_API_KEY ||
+        YOUTUBE_API_KEY === "YOUR_YOUTUBE_API_KEY"
+    ) {
+
+        loading.innerHTML = `
+            <i class="fa-solid fa-key"></i>
+            <span>YouTube API 키를 입력해주세요.</span>
+        `;
+
+        playlistName.innerText = "YouTube API 연결 필요";
+        playlistChannel.innerText =
+            "map.js의 YOUTUBE_API_KEY에 키를 입력하세요.";
+
+        return;
+    }
+
+    loading.style.display = "flex";
+
+    playlistName.innerText = "오늘의 플레이리스트를 찾는 중...";
+    playlistChannel.innerText = "YouTube에서 여행 음악을 검색하고 있어요.";
+
+    trackList.innerHTML = `
+        <div class="playlist-empty">
+            음악 목록을 불러오는 중...
+        </div>
+    `;
+
+    try {
+
+        const keyword = getTodayPlaylistKeyword();
+
+        /*
+         * 오늘 날짜에 이미 검색했던 플레이리스트가 있으면
+         * 다시 API 검색을 하지 않음
+         */
+        const savedDate =
+            localStorage.getItem("travelPlaylistDate");
+
+        const savedPlaylist =
+            localStorage.getItem("travelPlaylistData");
+
+        let playlistData = null;
+
+        if (
+            savedDate === getTodayDateString() &&
+            savedPlaylist
+        ) {
+
+            try {
+                playlistData = JSON.parse(savedPlaylist);
+            } catch (e) {
+                playlistData = null;
+            }
+        }
+
+
+        /*
+         * 저장된 오늘의 플레이리스트가 없다면
+         * YouTube에서 새로 검색
+         */
+        if (!playlistData) {
+
+            const searchUrl =
+                "https://www.googleapis.com/youtube/v3/search" +
+                "?part=snippet" +
+                "&q=" + encodeURIComponent(keyword) +
+                "&type=playlist" +
+                "&maxResults=10" +
+                "&relevanceLanguage=ko" +
+                "&key=" + encodeURIComponent(YOUTUBE_API_KEY);
+
+            const searchResponse =
+                await fetch(searchUrl);
+
+            if (!searchResponse.ok) {
+
+                const errorText =
+                    await searchResponse.text();
+
+                throw new Error(
+                    "YouTube 검색 오류: " + errorText
+                );
+            }
+
+            const searchData =
+                await searchResponse.json();
+
+            if (
+                !searchData.items ||
+                searchData.items.length === 0
+            ) {
+                throw new Error(
+                    "추천할 플레이리스트를 찾지 못했습니다."
+                );
+            }
+
+
+            /*
+             * 검색 결과 중 하나를 선택
+             *
+             * 매일 검색어가 달라지기 때문에
+             * 날짜별로 다른 결과를 선택할 수 있음
+             */
+            const todayNumber =
+                Number(
+                    getTodayDateString().replace(/-/g, "")
+                );
+
+            const selectedIndex =
+                todayNumber % searchData.items.length;
+
+            const selected =
+                searchData.items[selectedIndex];
+
+
+            playlistData = {
+                playlistId:
+                    selected.id.playlistId,
+
+                title:
+                    selected.snippet.title,
+
+                channelTitle:
+                    selected.snippet.channelTitle,
+
+                thumbnail:
+                    selected.snippet.thumbnails?.medium?.url ||
+                    selected.snippet.thumbnails?.default?.url ||
+                    "",
+
+                keyword: keyword
+            };
+
+
+            /*
+             * 오늘 하루 동안 같은 플레이리스트 사용
+             */
+            localStorage.setItem(
+                "travelPlaylistDate",
+                getTodayDateString()
+            );
+
+            localStorage.setItem(
+                "travelPlaylistData",
+                JSON.stringify(playlistData)
+            );
+        }
+
+
+        // 현재 플레이리스트 저장
+        currentTravelPlaylistId =
+            playlistData.playlistId;
+
+        currentTravelPlaylistUrl =
+            "https://www.youtube.com/playlist?list=" +
+            encodeURIComponent(
+                currentTravelPlaylistId
+            );
+
+
+        // 정보 표시
+        playlistName.innerText =
+            playlistData.title;
+
+        playlistChannel.innerText =
+            playlistData.channelTitle +
+            " · " +
+            playlistData.keyword;
+
+
+        /*
+         * YouTube 플레이리스트를 iframe으로 재생
+         */
+        iframe.src =
+            "https://www.youtube.com/embed/videoseries" +
+            "?list=" +
+            encodeURIComponent(
+                currentTravelPlaylistId
+            ) +
+            "&rel=0";
+
+
+        /*
+         * 곡 목록 가져오기
+         */
+        await loadTravelPlaylistTracks(
+            currentTravelPlaylistId
+        );
+
+
+        loading.style.display = "none";
+
+    } catch (error) {
+
+        console.error(
+            "여행 플레이리스트 오류:",
+            error
+        );
+
+        loading.innerHTML = `
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>플레이리스트를 불러오지 못했습니다.</span>
+        `;
+
+        playlistName.innerText =
+            "플레이리스트를 불러오지 못했어요.";
+
+        playlistChannel.innerText =
+            "잠시 후 다시 시도해주세요.";
+
+        trackList.innerHTML = `
+            <div class="playlist-empty">
+                YouTube API 연결을 확인해주세요.
+            </div>
+        `;
+    }
+}
+
+
+/* =========================================================
+   오늘 날짜
+   ========================================================= */
+
+function getTodayDateString() {
+
+    const today = new Date();
+
+    const year =
+        today.getFullYear();
+
+    const month =
+        String(today.getMonth() + 1)
+            .padStart(2, "0");
+
+    const day =
+        String(today.getDate())
+            .padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+
+/* =========================================================
+   플레이리스트 곡 목록
+   ========================================================= */
+
+async function loadTravelPlaylistTracks(
+    playlistId
+) {
+
+    const trackList =
+        document.getElementById(
+            "playlist-track-list"
+        );
+
+    const trackCount =
+        document.getElementById(
+            "playlist-track-count"
+        );
+
+    if (!trackList) return;
+
+
+    try {
+
+        const url =
+            "https://www.googleapis.com/youtube/v3/playlistItems" +
+            "?part=snippet" +
+            "&playlistId=" +
+            encodeURIComponent(playlistId) +
+            "&maxResults=10" +
+            "&key=" +
+            encodeURIComponent(YOUTUBE_API_KEY);
+
+
+        const response =
+            await fetch(url);
+
+
+        if (!response.ok) {
+
+            const errorText =
+                await response.text();
+
+            throw new Error(
+                "곡 목록 오류: " + errorText
+            );
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            !data.items ||
+            data.items.length === 0
+        ) {
+
+            trackList.innerHTML = `
+                <div class="playlist-empty">
+                    플레이리스트에 등록된 음악이 없습니다.
+                </div>
+            `;
+
+            if (trackCount) {
+                trackCount.innerText = "0곡";
+            }
+
+            return;
+        }
+
+
+        trackList.innerHTML = "";
+
+
+        const validTracks =
+            data.items.filter(item => {
+
+                return (
+                    item.snippet &&
+                    item.snippet.title &&
+                    item.snippet.title !== "Private video" &&
+                    item.snippet.title !== "Deleted video"
+                );
+
+            });
+
+
+        if (trackCount) {
+
+            trackCount.innerText =
+                validTracks.length + "곡";
+        }
+
+
+        validTracks.forEach(
+            (item, index) => {
+
+                const snippet =
+                    item.snippet;
+
+                const videoId =
+                    snippet.resourceId?.videoId;
+
+
+                const track =
+                    document.createElement("div");
+
+                track.className =
+                    "playlist-track-item";
+
+
+                track.innerHTML = `
+
+                    <div class="playlist-track-number">
+                        ${index + 1}
+                    </div>
+
+                    <img
+                        class="playlist-track-thumb"
+                        src="${
+                            snippet.thumbnails?.default?.url ||
+                            ""
+                        }"
+                        alt=""
+                    >
+
+                    <div
+                        class="playlist-track-name"
+                        title="${escapePlaylistText(snippet.title)}"
+                    >
+                        ${escapePlaylistText(snippet.title)}
+                    </div>
+
+                `;
+
+
+                /*
+                 * 곡을 클릭하면 해당 영상으로 이동
+                 */
+                if (videoId) {
+
+                    track.addEventListener(
+                        "click",
+                        function () {
+
+                            playTravelPlaylistVideo(
+                                videoId
+                            );
+
+                        }
+                    );
+                }
+
+
+                trackList.appendChild(track);
+            }
+        );
+
+    } catch (error) {
+
+        console.error(
+            "플레이리스트 곡 목록 오류:",
+            error
+        );
+
+        trackList.innerHTML = `
+            <div class="playlist-empty">
+                곡 목록을 불러오지 못했습니다.
+            </div>
+        `;
+
+        if (trackCount) {
+            trackCount.innerText = "0곡";
+        }
+    }
+}
+
+
+/* =========================================================
+   곡 클릭해서 재생
+   ========================================================= */
+
+function playTravelPlaylistVideo(
+    videoId
+) {
+
+    const iframe =
+        document.getElementById(
+            "youtube-playlist-player"
+        );
+
+    if (!iframe || !videoId) return;
+
+
+    iframe.src =
+        "https://www.youtube.com/embed/" +
+        encodeURIComponent(videoId) +
+        "?autoplay=1&rel=0";
+}
+
+
+/* =========================================================
+   YouTube 플레이리스트 열기
+   ========================================================= */
+
+function openCurrentYouTubePlaylist() {
+
+    if (!currentTravelPlaylistUrl) {
+
+        alert(
+            "아직 오늘의 플레이리스트를 불러오지 않았습니다."
+        );
+
+        return;
+    }
+
+
+    window.open(
+        currentTravelPlaylistUrl,
+        "_blank"
+    );
+}
+
+
+/* =========================================================
+   HTML 특수문자 처리
+   ========================================================= */
+
+function escapePlaylistText(text) {
+
+    if (!text) return "";
+
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+/* =========================================================
+   페이지 로딩 완료
+   ========================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const iframe =
+            document.getElementById(
+                "youtube-playlist-player"
+            );
+
+        if (iframe) {
+            iframe.src = "";
+        }
+
+    }
+);
