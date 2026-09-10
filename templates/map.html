@@ -9,7 +9,7 @@
 		href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<link rel="stylesheet" href="map.css">
-	
+
 </head>
 
 <body>
@@ -461,87 +461,84 @@
 	<!-- 🎵 여행 플레이리스트 -->
 	<div id="travel-playlist-widget">
 
-	    <!-- 플레이리스트 버튼 -->
-	    <button id="playlist-toggle-btn" onclick="toggleTravelPlaylist()" aria-label="여행 플레이리스트">
-	        <i class="fa-solid fa-headphones"></i>
-	        <span class="playlist-music-dot"></span>
-	    </button>
+		<!-- 플레이리스트 버튼 -->
+		<button id="playlist-toggle-btn" onclick="toggleTravelPlaylist()" aria-label="여행 플레이리스트">
+			<i class="fa-solid fa-headphones"></i>
+			<span class="playlist-music-dot"></span>
+		</button>
 
-	    <!-- 플레이리스트 패널 -->
-	    <div id="travel-playlist-panel">
+		<!-- 플레이리스트 패널 -->
+		<div id="travel-playlist-panel">
 
-	        <div class="playlist-header">
-	            <div class="playlist-title-area">
-	                <div class="playlist-title-icon">
-	                    <i class="fa-solid fa-music"></i>
-	                </div>
+			<div class="playlist-header">
+				<div class="playlist-title-area">
+					<div class="playlist-title-icon">
+						<i class="fa-solid fa-music"></i>
+					</div>
 
-	                <div>
-	                    <h3>오늘의 여행 플레이리스트</h3>
-	                    <p>여행하면서 듣기 좋은 신나는 음악 🎵</p>
-	                </div>
-	            </div>
+					<div>
+						<h3>오늘의 여행 플레이리스트</h3>
+						<p>여행하면서 듣기 좋은 신나는 음악 🎵</p>
+					</div>
+				</div>
 
-	            <button class="playlist-close-btn" onclick="toggleTravelPlaylist()">
-	                <i class="fa-solid fa-xmark"></i>
-	            </button>
-	        </div>
+				<button class="playlist-close-btn" onclick="toggleTravelPlaylist()">
+					<i class="fa-solid fa-xmark"></i>
+				</button>
+			</div>
 
-	        <!-- 유튜브 플레이어 -->
-	        <div class="playlist-player-wrap">
-	            <div id="playlist-loading">
-	                <i class="fa-solid fa-spinner fa-spin"></i>
-	                <span>오늘의 플레이리스트를 찾는 중...</span>
-	            </div>
+			<!-- 유튜브 플레이어 -->
+			<div class="playlist-player-wrap">
+				<div id="playlist-loading">
+					<i class="fa-solid fa-spinner fa-spin"></i>
+					<span>오늘의 플레이리스트를 찾는 중...</span>
+				</div>
 
-	            <iframe
-	                id="youtube-playlist-player"
-	                title="오늘의 여행 플레이리스트"
-	                src=""
-	                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-	                allowfullscreen>
-	            </iframe>
-	        </div>
+				<iframe id="youtube-playlist-player" title="오늘의 여행 플레이리스트" src=""
+					allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+					allowfullscreen>
+				</iframe>
+			</div>
 
-	        <!-- 플레이리스트 정보 -->
-	        <div class="playlist-info">
-	            <div class="playlist-info-main">
-	                <span class="playlist-small-icon">
-	                    <i class="fa-solid fa-location-dot"></i>
-	                </span>
+			<!-- 플레이리스트 정보 -->
+			<div class="playlist-info">
+				<div class="playlist-info-main">
+					<span class="playlist-small-icon">
+						<i class="fa-solid fa-location-dot"></i>
+					</span>
 
-	                <div>
-	                    <strong id="playlist-name">오늘은 어디로 떠나볼까요?</strong>
-	                    <span id="playlist-channel">YouTube에서 추천 음악을 가져오고 있어요.</span>
-	                </div>
-	            </div>
+					<div>
+						<strong id="playlist-name">오늘은 어디로 떠나볼까요?</strong>
+						<span id="playlist-channel">YouTube에서 추천 음악을 가져오고 있어요.</span>
+					</div>
+				</div>
 
-	            <button onclick="openCurrentYouTubePlaylist()" class="playlist-youtube-btn">
-	                <i class="fa-brands fa-youtube"></i>
-	            </button>
-	        </div>
+				<button onclick="openCurrentYouTubePlaylist()" class="playlist-youtube-btn">
+					<i class="fa-brands fa-youtube"></i>
+				</button>
+			</div>
 
-	        <!-- 곡 목록 -->
-	        <div class="playlist-track-area">
-	            <div class="playlist-track-title">
-	                <span>🎧 오늘의 추천곡</span>
-	                <span id="playlist-track-count">0곡</span>
-	            </div>
+			<!-- 곡 목록 -->
+			<div class="playlist-track-area">
+				<div class="playlist-track-title">
+					<span>🎧 오늘의 추천곡</span>
+					<span id="playlist-track-count">0곡</span>
+				</div>
 
-	            <div id="playlist-track-list">
-	                <div class="playlist-empty">
-	                    음악 목록을 불러오는 중...
-	                </div>
-	            </div>
-	        </div>
+				<div id="playlist-track-list">
+					<div class="playlist-empty">
+						음악 목록을 불러오는 중...
+					</div>
+				</div>
+			</div>
 
-	    </div>
+		</div>
 	</div>
-	
+
 	<!-- 카카오 지도 SDK -->
 	<script type="text/javascript"
 		src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=1adedc9e3c5d08a47849648c7f6a8864&libraries=services"></script>
-	
+
 	<!-- 분리된 자바스크립트 파일 로드 -->
 	<script src="map.js" defer></script>
 </body>
