@@ -28,6 +28,7 @@ let currentSelectedPlace = null;       // [맛집 전용] 기존 로직 유지
 let currentSelectedTourSpot = null;    // [관광지 전용] 신규 분리
 let currentReviewType = 'RESTAURANT';  // 'RESTAURANT' 또는 'TOUR' 구분 플래그
 let currentPlaces = [];
+let currentTourPlaces = [];            // <-- [추가] 관광지 목록 보관용
 
 // 찜 목록 저장 배열
 let favoriteList = [];
@@ -560,7 +561,8 @@ async function fetchModalTourList(lat, lng) {
             headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
         });
         const data = await res.json();
-        renderModalTourList(data.documents);
+        currentTourPlaces = data.documents || []; // <-- [추가]
+        renderModalTourList(currentTourPlaces);   // <-- data.documents 대신 currentTourPlaces 전달
     } catch (err) {
         console.error(err);
         listEl.innerHTML = "<p style='text-align:center; color:red; padding:30px;'>관광지 정보를 불러오지 못했습니다.</p>";
@@ -623,11 +625,11 @@ function renderModalTourList(tours) {
 		            </button>
 		        `;
 
-				
-		if (typeof loadReactions === 'function') {
-		            loadReactions(tour.id);
-		        }
-				
+
+        if (typeof loadReactions === 'function') {
+            loadReactions(tour.id);
+        }
+
         card.onclick = () => {
             modalMap.panTo(tourPos);
             modalInfoWindow.setContent(`
@@ -1313,12 +1315,22 @@ function toggleReaction(event, placeId, reactionType) {
 
     let place = null;
 
+    // 1) 맛집 목록에서 찾기
     if (typeof currentPlaces !== 'undefined' && currentPlaces) {
         place = currentPlaces.find(p => String(p.id) === String(placeId));
     }
 
+    // 2) [추가] 관광지 목록에서도 찾기
+    if (!place && typeof currentTourPlaces !== 'undefined' && currentTourPlaces) {
+        place = currentTourPlaces.find(p => String(p.id) === String(placeId));
+    }
+
+    // 3) 선택된 장소 확인
     if (!place && currentSelectedPlace && String(currentSelectedPlace.id) === String(placeId)) {
         place = currentSelectedPlace;
+    }
+    if (!place && currentSelectedTourSpot && String(currentSelectedTourSpot.id) === String(placeId)) {
+        place = currentSelectedTourSpot;
     }
 
     if (!place) {
