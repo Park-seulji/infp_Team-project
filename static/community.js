@@ -112,16 +112,21 @@ function escapeHtml(value) {
 }
 
 
-function formatDate(value) {
+// 날짜 + 시간(HH:mm) 포맷
+       function formatDate(value) {
+           if (!value) return "";
+           const date = new Date(value);
+           if (isNaN(date.getTime())) return value;
 
-    const date = new Date(value);
+           const datePart = date.toLocaleDateString("ko-KR");
+           const timePart = date.toLocaleTimeString("ko-KR", {
+               hour: "2-digit",
+               minute: "2-digit",
+               hour12: false
+           });
 
-    if (isNaN(date.getTime())) {
-        return "";
-    }
-
-    return date.toLocaleDateString("ko-KR");
-}
+           return `${datePart} ${timePart}`;
+       }
 
 
 function formatTime(value) {
