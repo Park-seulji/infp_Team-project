@@ -33,13 +33,32 @@ public class CommunityService {
         List<Community> posts = communityRepository.findAll();
 
         for (Community post : posts) {
-
             if (post.getUsername() != null) {
-
                 memberRepository.findByUsername(post.getUsername())
-                        .ifPresent(member ->
-                                post.setAuthor(member.getNickname())
-                        );
+                        .ifPresent(member -> {
+                            post.setAuthor(member.getNickname());
+                            // 작성자 username 매핑 보장
+                            post.setUsername(member.getUsername());
+                        });
+            }
+        }
+
+        return posts;
+    }
+
+
+    // 작성자(username) 기준 작성 글 목록 조회 (마이페이지용)
+    public List<Community> getMyPosts(String username) {
+
+        List<Community> posts = communityRepository.findByUsername(username);
+
+        for (Community post : posts) {
+            if (post.getUsername() != null) {
+                memberRepository.findByUsername(post.getUsername())
+                        .ifPresent(member -> {
+                            post.setAuthor(member.getNickname());
+                            post.setUsername(member.getUsername());
+                        });
             }
         }
 
