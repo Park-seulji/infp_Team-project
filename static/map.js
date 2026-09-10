@@ -616,16 +616,18 @@ function renderModalTourList(tours) {
 					                    </button>
 					                </div>
 					            </div>
-								
-					<button onclick='event.stopPropagation(); openTourReviewModal(${JSON.stringify(tour).replace(/'/g, "&#39;")})' 
+					
+					 <button onclick='event.stopPropagation(); openTourReviewModal(${JSON.stringify(tour).replace(/'/g, "&#39;")})' 
 		                 style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #f59f00, #e67e22); color: white; border: none; padding: 7px 0; border-radius: 6px; font-weight: bold; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
 		                 📝 리뷰 남기기/보기
 		            </button>
 		        `;
 
+				
 		if (typeof loadReactions === 'function') {
-		       loadReactions(tour.id);
-
+		            loadReactions(tour.id);
+		        }
+				
         card.onclick = () => {
             modalMap.panTo(tourPos);
             modalInfoWindow.setContent(`
