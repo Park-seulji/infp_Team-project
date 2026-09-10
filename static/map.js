@@ -605,11 +605,26 @@ function renderModalTourList(tours) {
 		            <h5>${tour.place_name}</h5>
 		            <p>📏 맛집과의 거리: 약 <strong>${tour.distance}m</strong></p>
 		            <p>📍 ${tour.road_address_name || tour.address_name}</p>
-		            <button onclick='event.stopPropagation(); openTourReviewModal(${JSON.stringify(tour).replace(/'/g, "&#39;")})' 
+		           
+					<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
+					                <div class="reaction-wrap">
+					                    <button class="reaction-btn like-btn" id="like-btn-${tour.id}" onclick='toggleReaction(event, "${tour.id}", "LIKE")'>
+					                        👍 <span id="like-count-${tour.id}" class="reaction-count">0</span>
+					                    </button>
+					                    <button class="reaction-btn dislike-btn" id="dislike-btn-${tour.id}" onclick='toggleReaction(event, "${tour.id}", "DISLIKE")'>
+					                        👎 <span id="dislike-count-${tour.id}" class="reaction-count">0</span>
+					                    </button>
+					                </div>
+					            </div>
+								
+					<button onclick='event.stopPropagation(); openTourReviewModal(${JSON.stringify(tour).replace(/'/g, "&#39;")})' 
 		                 style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #f59f00, #e67e22); color: white; border: none; padding: 7px 0; border-radius: 6px; font-weight: bold; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
 		                 📝 리뷰 남기기/보기
 		            </button>
 		        `;
+
+		if (typeof loadReactions === 'function') {
+		       loadReactions(tour.id);
 
         card.onclick = () => {
             modalMap.panTo(tourPos);
