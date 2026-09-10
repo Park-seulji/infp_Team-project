@@ -1370,7 +1370,7 @@ async function sendAiMessage() {
 // =========================================================
 
 // ⚠️ 여기에 본인의 YouTube Data API v3 키를 입력하세요.
-const YOUTUBE_API_KEY = "YOUR_YOUTUBE_API_KEY";
+const YOUTUBE_API_KEY = "AIzaSyBFWqyzd0ywGKpGhSXpX-q0hJabCaJCcxo";
 
 // 오늘 날짜를 기준으로 매일 다른 검색어 사용
 const TRAVEL_PLAYLIST_KEYWORDS = [
