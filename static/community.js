@@ -113,6 +113,9 @@ function escapeHtml(value) {
 
 
 function formatDate(value) {
+    if (!value) {
+        return "";
+    }
 
     const date = new Date(value);
 
@@ -120,7 +123,14 @@ function formatDate(value) {
         return "";
     }
 
-    return date.toLocaleDateString("ko-KR");
+    return date.toLocaleString("ko-KR", {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+    });
 }
 
 
