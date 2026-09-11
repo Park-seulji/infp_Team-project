@@ -1005,6 +1005,111 @@
 						item.onclick = function () {
 							location.href = `/community?id=${post.id}`;
 						};
+						const editButton = document.createElement("button");
+						editButton.type = "button";
+						editButton.textContent = "수정";
+						editButton.style.cssText = `
+						    padding: 6px 12px;
+						    border: 1px solid #2ba6cf;
+						    border-radius: 6px;
+						    background: #fff;
+						    color: #2ba6cf;
+						    cursor: pointer;
+						    font-size: 12px;
+						`;
+
+						editButton.onclick = function (event) {
+						    event.stopPropagation();
+
+						    const title = prompt(
+						        "게시글 제목을 입력하세요.",
+						        post.title || ""
+						    );
+
+						    if (title === null) {
+						        return;
+						    }
+
+						    const content = prompt(
+						        "게시글 내용을 입력하세요.",
+						        post.content || ""
+						    );
+
+						    if (content === null) {
+						        return;
+						    }
+
+						    fetch(`/api/community/${post.id}`, {
+						        method: "PUT",
+						        headers: {
+						            "Content-Type": "application/json"
+						        },
+						        body: JSON.stringify({
+						            title: title.trim(),
+						            content: content.trim()
+						        })
+						    })
+						        .then(res => {
+						            if (!res.ok) {
+						                throw new Error("게시글 수정 실패");
+						            }
+
+						            return res.json();
+						        })
+						        .then(() => {
+						            alert("게시글이 수정되었습니다.");
+						            loadMyCommunityPosts();
+						        })
+						        .catch(error => {
+						            console.error(error);
+						            alert("게시글 수정 중 오류가 발생했습니다.");
+						        });
+						};
+
+
+						const deleteButton = document.createElement("button");
+						deleteButton.type = "button";
+						deleteButton.textContent = "삭제";
+						deleteButton.style.cssText = `
+						    padding: 6px 12px;
+						    border: 1px solid #e74c3c;
+						    border-radius: 6px;
+						    background: #fff;
+						    color: #e74c3c;
+						    cursor: pointer;
+						    font-size: 12px;
+						`;
+
+						deleteButton.onclick = function (event) {
+						    event.stopPropagation();
+
+						    const ok = confirm(
+						        "이 게시글을 삭제하시겠습니까?\n답글도 모두 삭제됩니다."
+						    );
+
+						    if (!ok) {
+						        return;
+						    }
+
+						    fetch(`/api/community/${post.id}`, {
+						        method: "DELETE"
+						    })
+						        .then(res => {
+						            if (!res.ok) {
+						                throw new Error("게시글 삭제 실패");
+						            }
+
+						            return res.json();
+						        })
+						        .then(() => {
+						            alert("게시글이 삭제되었습니다.");
+						            loadMyCommunityPosts();
+						        })
+						        .catch(error => {
+						            console.error(error);
+						            alert("게시글 삭제 중 오류가 발생했습니다.");
+						        });
+						};
 
 						const authorUsername = post.username || username;
 						const profileImgUrl = `/api/member/${encodeURIComponent(authorUsername)}/profile-image`;
@@ -1022,6 +1127,19 @@
 								<div class="post-content-preview">${escapeHtml(post.content || "")}</div>
 							</div>
 						`;
+						const buttonWrap = document.createElement("div");
+
+						buttonWrap.style.cssText = `
+						    display: flex;
+						    justify-content: flex-end;
+						    gap: 6px;
+						    padding: 0 14px 14px;
+						`;
+
+						buttonWrap.appendChild(editButton);
+						buttonWrap.appendChild(deleteButton);
+
+						item.appendChild(buttonWrap);
 						communityList.appendChild(item);
 					});
 				})
@@ -1041,13 +1159,16 @@
 
 			if (review.type === 'TOUR') {
 				// 관광지 리뷰 수정 API 호출
-				fetch(`/api/tour-reviews/${review.id}`, {
-					method: "PUT",
-					headers: {"Content-Type": "application/json"},
-					body: JSON.stringify({
-						writer: nickname,
-						content: content.trim()
-					})
+				fetch(`/api/community/${post.id}`, {
+				    method: "PUT",
+				    headers: {
+				        "Content-Type": "application/json"
+				    },
+				    body: JSON.stringify({
+				        title: title.trim(),
+				        content: content.trim(),
+				        category: post.category
+				    })
 				})
 					.then(async res => {
 						if (!res.ok) {
