@@ -1,15 +1,16 @@
-package com.yse.dev.Community.Service;
+package com.yse.dev.community.Service;
 
-import com.yse.dev.Community.Entity.Community;
-import com.yse.dev.Community.Entity.CommunityRepository;
-import com.yse.dev.Community.Entity.CommunityReplyRepository;
-import com.yse.dev.Member.Member;
-import com.yse.dev.Member.MemberRepository;
+import com.yse.dev.community.Entity.Community;
+import com.yse.dev.community.Entity.CommunityRepository;
+import com.yse.dev.community.Entity.CommunityReplyRepository;
+import com.yse.dev.member.Entity.Member;
+import com.yse.dev.member.Entity.MemberRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.HashMap;
@@ -329,6 +330,7 @@ public class CommunityService {
     // ==========================================
     // 게시글 삭제
     // ==========================================
+    @Transactional
     public void deletePost(Long id) {
 
         // 해당 게시글의 답글을 먼저 삭제
