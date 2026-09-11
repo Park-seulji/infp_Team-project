@@ -20,14 +20,14 @@ let currentUser = getCurrentUser();
 let unreadChatCount =
     Number(localStorage.getItem("unreadChatCount")) || 0;
 
-window.addEventListener("DOMContentLoaded", function () {
-	 const badge = document.getElementById("chat-badge");
+window.addEventListener("DOMContentLoaded", function() {
+    const badge = document.getElementById("chat-badge");
 
-	 if (unreadChatCount > 0) {
-	        badge.textContent = unreadChatCount;
-	        badge.style.display = "inline-flex";
-	    }
-	});	
+    if (unreadChatCount > 0) {
+        badge.textContent = unreadChatCount;
+        badge.style.display = "inline-flex";
+    }
+});
 /* =========================================================
    테스트용 데이터
 ========================================================= */
@@ -411,26 +411,24 @@ function createPostHtml(post) {
 
                 <div class="user-icon">
 
-                    ${
-                        userKey
-                        ?
-                        `
+                    ${userKey
+            ?
+            `
                         <img
                             src="/api/member/${encodeURIComponent(userKey)}/profile-image"
                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                         >
                         `
-                        :
-                        ""
-                    }
+            :
+            ""
+        }
 
                     <i
                         class="fa-solid fa-user"
-                        style="${
-                            userKey
-                            ? "display:none;"
-                            : ""
-                        }"
+                        style="${userKey
+            ? "display:none;"
+            : ""
+        }"
                     ></i>
 
                 </div>
@@ -665,57 +663,57 @@ async function createPost() {
     }
 
 
- const username =
+    const username =
         getUsername();
-	if (!username) {
-	    alert("로그인이 필요한 기능입니다.");
-	    return;
-	}
+    if (!username) {
+        alert("로그인이 필요한 기능입니다.");
+        return;
+    }
 
-		try {
+    try {
 
-		    const response = await fetch(
-		        "/api/community",
-		        {
-		            method: "POST",
-		            headers: {
-		                "Content-Type": "application/json"
-		            },
-		            body: JSON.stringify({
-		                author: username,
-		                username: username,
-		                title: title,
-		                content: content,
-		                category: category
-		            })
-		        }
-		    );
+        const response = await fetch(
+            "/api/community",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    author: username,
+                    username: username,
+                    title: title,
+                    content: content,
+                    category: category
+                })
+            }
+        );
 
-		    if (!response.ok) {
+        if (!response.ok) {
 
-		        let errorMessage =
-		            "게시글 등록에 실패했습니다.";
+            let errorMessage =
+                "게시글 등록에 실패했습니다.";
 
-		        try {
-		            const text =
-		                await response.text();
+            try {
+                const text =
+                    await response.text();
 
-		            if (text) {
-		                errorMessage = text;
-		            }
+                if (text) {
+                    errorMessage = text;
+                }
 
-		        } catch (e) {
+            } catch (e) {
 
-		            console.error(
-		                "서버 오류 메시지 읽기 실패:",
-		                e
-		            );
-		        }
+                console.error(
+                    "서버 오류 메시지 읽기 실패:",
+                    e
+                );
+            }
 
-		        throw new Error(
-		            errorMessage
-		        );
-		    }
+            throw new Error(
+                errorMessage
+            );
+        }
 
 
         alert(
@@ -727,18 +725,18 @@ async function createPost() {
 
         loadPosts();
 
-		} catch (error) {
+    } catch (error) {
 
-		    console.error(
-		        "게시글 등록 오류:",
-		        error
-		    );
+        console.error(
+            "게시글 등록 오류:",
+            error
+        );
 
-		    alert(
-		        error.message ||
-		        "게시글 등록에 실패했습니다."
-		    );
-		}
+        alert(
+            error.message ||
+            "게시글 등록에 실패했습니다."
+        );
+    }
 
 
     document
@@ -772,7 +770,7 @@ function openPost(id) {
 
 
     currentPost = post;
-	checkPostOwner();
+    checkPostOwner();
 
     const likeButton =
         document.getElementById(
@@ -789,60 +787,60 @@ function openPost(id) {
             method: "POST"
         }
     )
-    .then(
-        response =>
-            response.json()
-    )
-    .then(
-        updatedPost => {
+        .then(
+            response =>
+                response.json()
+        )
+        .then(
+            updatedPost => {
 
-            const index =
-                allPosts.findIndex(
-                    p =>
-                        String(p.id) ===
-                        String(updatedPost.id)
-                );
+                const index =
+                    allPosts.findIndex(
+                        p =>
+                            String(p.id) ===
+                            String(updatedPost.id)
+                    );
 
 
-            if (index !== -1) {
+                if (index !== -1) {
 
-                allPosts[index] =
-                    updatedPost;
+                    allPosts[index] =
+                        updatedPost;
 
-                currentPost =
-                    updatedPost;
+                    currentPost =
+                        updatedPost;
 
-                renderPosts();
+                    renderPosts();
 
-                renderPopular();
+                    renderPopular();
+                }
             }
-        }
-    )
-    .catch(
-        error => {
+        )
+        .catch(
+            error => {
 
-            console.error(
-                "조회수 증가 오류:",
-                error
-            );
-        }
-    );
+                console.error(
+                    "조회수 증가 오류:",
+                    error
+                );
+            }
+        );
 
 
     document
         .getElementById("detail-title")
         .textContent =
-            post.title;
+        post.title;
 
     document
         .getElementById("detail-author-name")
         .textContent =
-            post.author || post.username || "익명";
+        post.author || post.username || "익명";
 
     document
         .getElementById("detail-meta")
         .textContent =
-            `${formatDate(post.createdAt)} · ${categoryName(post.category)}`;
+        `${formatDate(post.createdAt)} · ${categoryName(post.category)}`;
 
     const userKey = post.username || post.author || "";
     const profileImg = document.getElementById("detail-profile-img");
@@ -860,13 +858,13 @@ function openPost(id) {
     document
         .getElementById("detail-content")
         .textContent =
-            post.content;
+        post.content;
 
 
     document
         .getElementById("detail-like-count")
         .textContent =
-            post.likeCount || 0;
+        post.likeCount || 0;
 
 
     renderReplies();
@@ -955,7 +953,7 @@ async function likeCurrentPost() {
                 "detail-like-count"
             )
             .textContent =
-                updatedPost.likeCount;
+            updatedPost.likeCount;
 
 
         renderPosts();
@@ -1037,39 +1035,39 @@ async function renderReplies() {
             replies
                 .map(
                     reply => {
+                        // username이 있으면 우선 사용하고, 없으면 author 사용
                         const replyUserKey = reply.username || reply.author || "";
 
                         return `
 
-                        <div class="reply-item">
+		                        <div class="reply-item">
 
-                            <div class="reply-user">
+		                            <div class="reply-user">
 
-                                <div class="reply-user-icon">
+		                                <div class="reply-user-icon" style="width: 28px; height: 28px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;">
 
-                                    ${
-                                        replyUserKey
-                                        ?
-                                        `
-                                        <img
-                                            src="/api/member/${encodeURIComponent(replyUserKey)}/profile-image"
-                                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-                                        >
-                                        `
-                                        :
-                                        ""
-                                    }
+		                                    ${replyUserKey
+                                ?
+                                `
+		                                        <img
+		                                            src="/api/member/${encodeURIComponent(replyUserKey)}/profile-image"
+		                                            style="width: 100%; height: 100%; object-fit: cover; display: block;"
+		                                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+		                                        >
+		                                        `
+                                :
+                                ""
+                            }
 
-                                    <i
-                                        class="fa-solid fa-user"
-                                        style="${
-                                            replyUserKey
-                                            ? "display:none;"
-                                            : ""
-                                        }"
-                                    ></i>
+		                                    <i
+		                                        class="fa-solid fa-user"
+		                                        style="${replyUserKey
+                                ? "display:none;"
+                                : "display:block;"
+                            }"
+		                                    ></i>
 
-                                </div>
+		                                </div>
 
                                 <b>
 
@@ -1079,11 +1077,10 @@ async function renderReplies() {
 
                                 <span class="reply-date">
 
-                                    ${
-                                        reply.createdAt
-                                        ? formatDate(reply.createdAt)
-                                        : "방금 전"
-                                    }
+                                    ${reply.createdAt
+                                ? formatDate(reply.createdAt)
+                                : "방금 전"
+                            }
 
                                 </span>
 
@@ -1167,10 +1164,10 @@ async function addReply() {
 
     const author =
         getUsername();
-	if (!author) {
-	    alert("로그인이 필요한 기능입니다.");
-	    return;
-	}
+    if (!author) {
+        alert("로그인이 필요한 기능입니다.");
+        return;
+    }
 
     try {
 
@@ -1344,11 +1341,11 @@ function toggleChat() {
 function showUnreadChatBadge() {
     unreadChatCount++;
 
-	localStorage.setItem(
-	    "unreadChatCount",
-	    unreadChatCount
-	);
-	
+    localStorage.setItem(
+        "unreadChatCount",
+        unreadChatCount
+    );
+
     const badge = document.getElementById("chat-badge");
 
     badge.textContent = unreadChatCount;
@@ -1405,19 +1402,19 @@ async function loadChatHistory() {
                     data.message,
 
                     data.createdAt
-                    ? formatTime(data.createdAt)
-                    : "",
+                        ? formatTime(data.createdAt)
+                        : "",
 
                     data.username ===
                     getUsername()
                 );
             }
         );
-		
-		setTimeout(() => {
-		    box.scrollTop = box.scrollHeight;
-		}, 100);
-		
+
+        setTimeout(() => {
+            box.scrollTop = box.scrollHeight;
+        }, 100);
+
         updateChatStatus(
             "실시간 채팅 연결 중..."
         );
@@ -1501,70 +1498,70 @@ function connectChat() {
             };
 
 
-			socket.onmessage =
+        socket.onmessage =
 
-			    function(event) {
+            function(event) {
 
-			        try {
+                try {
 
-			            const data =
+                    const data =
 
-			                JSON.parse(
-			                    event.data
-			                );
-							
-					if (data.type === "error") {
-					    alert(
-					        data.message ||
-					        "부적절한 내용이 포함되어 있습니다."
-					    );
-					    return;
-					}
+                        JSON.parse(
+                            event.data
+                        );
+
+                    if (data.type === "error") {
+                        alert(
+                            data.message ||
+                            "부적절한 내용이 포함되어 있습니다."
+                        );
+                        return;
+                    }
 
 
-			            if (
-			                data.type ===
-			                "message"
-			            ) {
+                    if (
+                        data.type ===
+                        "message"
+                    ) {
 
-			                addChatMessage(
-			                    data.nickname ||
-			                    data.username ||
-			                    "여행자",
+                        addChatMessage(
+                            data.nickname ||
+                            data.username ||
+                            "여행자",
 
-			                    data.message,
+                            data.message,
 
-			                    data.time,
+                            data.time,
 
-			                    data.username ===
-			                    getUsername()
-			                );
+                            data.username ===
+                            getUsername()
+                        );
 
-			                // 채팅창이 닫혀 있을 때 읽지 않은 메시지 증가
-			                if (
-			                    !document
-			                        .getElementById(
-			                            "chat-panel"
-			                        )
-			                        .classList.contains(
-			                            "show"
-			                        )
-			                ) {
+                        // 채팅창이 닫혀 있을 때 읽지 않은 메시지 증가
+                        if (
+                            !document
+                                .getElementById(
+                                    "chat-panel"
+                                )
+                                .classList.contains(
+                                    "show"
+                                )
+                        ) {
 
-							showUnreadChatBadge();
-			                }
-			            }
+                            showUnreadChatBadge();
+                        }
+                    }
 
-			        } catch (error) {
+                } catch (error) {
 
-			            console.log(
-			                "채팅 데이터 오류",
-			                error
-			            );
+                    console.log(
+                        "채팅 데이터 오류",
+                        error
+                    );
 
-			        }
+                }
 
-			    };
+            };
 
 
         socket.onclose =
@@ -1616,7 +1613,7 @@ function updateChatStatus(text) {
             "chat-status-text"
         )
         .textContent =
-            text;
+        text;
 }
 
 
@@ -1657,11 +1654,11 @@ function addChatMessage(
             <span class="message-time">
 
                 ${escapeHtml(
-                    time ||
-                    formatTime(
-                        new Date()
-                    )
-                )}
+        time ||
+        formatTime(
+            new Date()
+        )
+    )}
 
             </span>
 
@@ -1677,11 +1674,11 @@ function addChatMessage(
     `;
 
 
-	box.appendChild(div);
+    box.appendChild(div);
 
-	setTimeout(() => {
-	    box.scrollTop = box.scrollHeight;
-	}, 0);
+    setTimeout(() => {
+        box.scrollTop = box.scrollHeight;
+    }, 0);
 }
 
 
@@ -1717,7 +1714,7 @@ function sendChat() {
     if (
         socket &&
         socket.readyState ===
-            WebSocket.OPEN
+        WebSocket.OPEN
     ) {
 
         socket.send(
