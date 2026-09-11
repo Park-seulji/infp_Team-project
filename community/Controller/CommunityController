@@ -97,7 +97,6 @@ public class CommunityController {
 
 		post.setTitle(community.getTitle());
 		post.setContent(community.getContent());
-		post.setCategory(community.getCategory());
 
 		return ResponseEntity.ok(communityService.savePost(post));
 	}
