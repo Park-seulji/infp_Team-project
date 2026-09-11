@@ -77,12 +77,20 @@ public class CommunityController {
     // 게시글 작성
     // ==========================================
     @PostMapping
-    public ResponseEntity<Community> createPost(
+    public ResponseEntity<?> createPost(
             @RequestBody Community community) {
 
-        return ResponseEntity.ok(
-                communityService.createPost(community)
-        );
+        try {
+            return ResponseEntity.ok(
+                    communityService.createPost(community)
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body("⚠️ " + e.getMessage());
+        }
     }
 
 
