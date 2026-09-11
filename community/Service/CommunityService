@@ -114,10 +114,6 @@ public class CommunityService {
         return communityRepository.save(community);
     }
     
-    public void validateChatContent(String content) {
-        validateContent(content);
-    }
-
 
     // ==========================================
     // 게시글 수정용 필터
@@ -134,9 +130,8 @@ public class CommunityService {
     // ==========================================
     // 댓글용 필터
     // ==========================================
-    public void validateReplyContent(String content) {
-
-        validateContent(content);
+    public void validateChatContent(String content) {
+        checkForbiddenWords(content);
     }
 
 
