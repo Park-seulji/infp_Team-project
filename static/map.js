@@ -717,6 +717,55 @@ function switchAuthTab(type) {
     }
 }
 
+// =========================================================
+// [추가] 아이디 찾기 요청
+// =========================================================
+function requestFindId() {
+    const nickname = document.getElementById("find-id-nickname").value.trim();
+    const question = document.getElementById("find-id-question").value;
+    const answer = document.getElementById("find-id-answer").value.trim();
+
+    if (!nickname || !answer) {
+        alert("닉네임과 보안 질문 답변을 모두 입력해주세요.");
+        return;
+    }
+
+    fetch('/api/member/find-id', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            nickname: nickname,
+            securityQuestion: question,
+            securityAnswer: answer
+        })
+    })
+        .then(async res => {
+            if (!res.ok) {
+                const errMsg = await res.text();
+                throw new Error(errMsg);
+            }
+            return res.json();
+        })
+        .then(data => {
+            // 회원님의 아이디 안내 팝업 (확인 / 취소)
+            const confirmLogin = confirm(`회원님의 아이디는 [ ${data.username} ] 입니다.`);
+
+            if (confirmLogin) {
+                // 입력 필드 초기화
+                document.getElementById("find-id-nickname").value = "";
+                document.getElementById("find-id-answer").value = "";
+
+                // 로그인 탭으로 전환 및 아이디 자동 완성
+                switchAuthTab('login');
+                document.getElementById("login-id").value = data.username;
+                document.getElementById("login-pw").focus();
+            }
+        })
+        .catch(err => {
+            alert(err.message || "일치하는 회원 정보를 찾을 수 없습니다.");
+        });
+}
+
 let foundUserPasswordTemp = "";
 
 function requestFindPw() {
