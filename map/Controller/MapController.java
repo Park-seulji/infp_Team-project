@@ -24,7 +24,10 @@ public class MapController {
     public String mobileMap() {
         return "mobile";
     }
-
+    @GetMapping("/mobile-mypage")
+    public String mobileMypage() {
+        return "mobile-mypage";
+    }
     @GetMapping("/api/search")
     @ResponseBody
     public String search(
