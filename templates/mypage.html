@@ -704,7 +704,7 @@
 	</footer>
 
 	<script>
-		const currentUser = JSON.parse(localStorage.getItem("currentLoggedInUser"));
+		const currentUser = JSON.parse(sessionStorage.getItem("currentLoggedInUser"));
 
 		if (!currentUser) {
 			alert("로그인이 필요한 페이지입니다.");
@@ -788,7 +788,7 @@
 				.then(message => {
 					showToast();
 					currentUser.nickname = nickname;
-					localStorage.setItem("currentLoggedInUser", JSON.stringify(currentUser));
+					sessionStorage.setItem("currentLoggedInUser", JSON.stringify(currentUser));
 
 					document.getElementById("password").value = "";
 					document.getElementById("passwordConfirm").value = "";
@@ -816,7 +816,7 @@
 					return message;
 				})
 				.then(message => {
-					localStorage.removeItem("currentLoggedInUser");
+					sessionStorage.removeItem("currentLoggedInUser");
 					alert(message);
 					location.href = "/map";
 				})
