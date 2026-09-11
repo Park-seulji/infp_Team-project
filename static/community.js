@@ -112,21 +112,16 @@ function escapeHtml(value) {
 }
 
 
-// 날짜 + 시간(HH:mm) 포맷
-       function formatDate(value) {
-           if (!value) return "";
-           const date = new Date(value);
-           if (isNaN(date.getTime())) return value;
+function formatDate(value) {
 
-           const datePart = date.toLocaleDateString("ko-KR");
-           const timePart = date.toLocaleTimeString("ko-KR", {
-               hour: "2-digit",
-               minute: "2-digit",
-               hour12: false
-           });
+    const date = new Date(value);
 
-           return `${datePart} ${timePart}`;
-       }
+    if (isNaN(date.getTime())) {
+        return "";
+    }
+
+    return date.toLocaleDateString("ko-KR");
+}
 
 
 function formatTime(value) {
@@ -670,37 +665,50 @@ async function createPost() {
         getUsername();
 
 
-    try {
+		try {
 
-        const response =
-            await fetch(
-                "/api/community",
-                {
-                    method: "POST",
+		    const response = await fetch(
+		        "/api/community",
+		        {
+		            method: "POST",
+		            headers: {
+		                "Content-Type": "application/json"
+		            },
+		            body: JSON.stringify({
+		                author: username,
+		                username: username,
+		                title: title,
+		                content: content,
+		                category: category
+		            })
+		        }
+		    );
 
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
+		    if (!response.ok) {
 
-                    body:
-                        JSON.stringify({
-                            author: username,
-                            username: username,
-                            title: title,
-                            content: content,
-                            category: category
-                        })
-                }
-            );
+		        let errorMessage =
+		            "게시글 등록에 실패했습니다.";
 
+		        try {
+		            const text =
+		                await response.text();
 
-        if (!response.ok) {
+		            if (text) {
+		                errorMessage = text;
+		            }
 
-            throw new Error(
-                "게시글 등록 실패"
-            );
-        }
+		        } catch (e) {
+
+		            console.error(
+		                "서버 오류 메시지 읽기 실패:",
+		                e
+		            );
+		        }
+
+		        throw new Error(
+		            errorMessage
+		        );
+		    }
 
 
         alert(
@@ -712,56 +720,18 @@ async function createPost() {
 
         loadPosts();
 
-    } catch (error) {
+		} catch (error) {
 
-        const localPost = {
+		    console.error(
+		        "게시글 등록 오류:",
+		        error
+		    );
 
-            id:
-                "local-" +
-                Date.now(),
-
-            author:
-                username,
-
-            username:
-                username,
-
-            title:
-                title,
-
-            content:
-                content,
-
-            category:
-                category,
-
-            likeCount:
-                0,
-
-            viewCount:
-                0,
-
-            createdAt:
-                new Date().toISOString()
-        };
-
-
-        allPosts.unshift(
-            localPost
-        );
-
-
-        closeWriteModal();
-
-        renderPosts();
-
-        renderPopular();
-
-
-        alert(
-            "현재 서버와 연결되지 않아 임시로 표시했습니다."
-        );
-    }
+		    alert(
+		        error.message ||
+		        "게시글 등록에 실패했습니다."
+		    );
+		}
 
 
     document
@@ -1532,6 +1502,15 @@ function connectChat() {
 			                JSON.parse(
 			                    event.data
 			                );
+							
+					if (data.type === "error") {
+					    alert(
+					        data.message ||
+					        "부적절한 내용이 포함되어 있습니다."
+					    );
+					    return;
+					}
+
 
 			            if (
 			                data.type ===
