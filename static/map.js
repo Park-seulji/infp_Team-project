@@ -38,14 +38,14 @@ let currentLoggedInUser = null;
 
 document.addEventListener("DOMContentLoaded", function() {
     // 저장된 로그인 정보 불러오기
-    const savedUser = localStorage.getItem("currentLoggedInUser");
+    const savedUser = sessionStorage.getItem("currentLoggedInUser");
     if (savedUser) {
         try {
             currentLoggedInUser = JSON.parse(savedUser);
             document.getElementById("header-auth-btn").innerText = "로그아웃";
             document.getElementById("my-page-btn").style.display = "flex";
         } catch (e) {
-            localStorage.removeItem("currentLoggedInUser");
+            sessionStorage.removeItem("currentLoggedInUser");
             currentLoggedInUser = null;
         }
     }
@@ -654,7 +654,7 @@ function openAuthModal() {
         if (confirm("로그아웃 하시겠습니까?")) {
             currentLoggedInUser = null;
             favoriteList = [];
-            localStorage.removeItem("currentLoggedInUser");
+            sessionStorage.removeItem("currentLoggedInUser");
             document.getElementById("header-auth-btn").innerText = "로그인";
             document.getElementById("my-page-btn").style.display = "none";
             alert("로그아웃되었습니다.");
@@ -910,7 +910,7 @@ function requestLogin() {
                         username: id,
                         nickname: member.nickname
                     };
-                    localStorage.setItem("currentLoggedInUser", JSON.stringify(currentLoggedInUser));
+                    sessionStorage.setItem("currentLoggedInUser", JSON.stringify(currentLoggedInUser));
                     document.getElementById("header-auth-btn").innerText = "로그아웃";
                     document.getElementById("my-page-btn").style.display = "flex";
                     alert(`${member.nickname}님, 환영합니다!`);
