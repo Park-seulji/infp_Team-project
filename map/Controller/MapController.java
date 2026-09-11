@@ -20,6 +20,10 @@ public class MapController {
     public String map() {
         return "map";
     }
+    @GetMapping("/mobile")
+    public String mobileMap() {
+        return "mobile";
+    }
 
     @GetMapping("/api/search")
     @ResponseBody
