@@ -158,34 +158,33 @@ function categoryName(category) {
 
 
 function getCurrentUser() {
-
     try {
-
         const user =
             JSON.parse(
-                localStorage.getItem(
+                sessionStorage.getItem(
                     "currentLoggedInUser"
                 ) || "null"
             );
 
         return user;
-
     } catch (e) {
-
         return null;
     }
 }
 
 
 function getUsername() {
-
     const user = getCurrentUser();
 
+    if (!user) {
+        return null;
+    }
+
     return (
-        user?.username ||
-        user?.name ||
-        user?.id ||
-        "여행자"
+        user.username ||
+        user.name ||
+        user.id ||
+        null
     );
 }
 
@@ -604,7 +603,12 @@ function selectCategory(
 ========================================================= */
 
 function openWriteModal() {
+    const user = getCurrentUser();
 
+    if (!user) {
+        alert("로그인이 필요한 기능입니다.");
+        return;
+    }
     document
         .getElementById("write-modal")
         .classList.add("show");
@@ -661,9 +665,12 @@ async function createPost() {
     }
 
 
-    const username =
+ const username =
         getUsername();
-
+	if (!username) {
+	    alert("로그인이 필요한 기능입니다.");
+	    return;
+	}
 
 		try {
 
@@ -1160,7 +1167,10 @@ async function addReply() {
 
     const author =
         getUsername();
-
+	if (!author) {
+	    alert("로그인이 필요한 기능입니다.");
+	    return;
+	}
 
     try {
 
