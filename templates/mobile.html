@@ -105,7 +105,23 @@ html{scroll-behavior:smooth} body{font-family:'Noto Sans KR',sans-serif;backgrou
 <button class="menu-item" onclick="closeMobileMenu();toggleTravelPlaylist()"><i class="fa-solid fa-music"></i>여행 플레이리스트</button>
 </div></div></div>
 
-<nav class="bottom-nav"><a href="/mobile" class="active"><i class="fa-solid fa-house"></i><span>홈</span></a><a href="#map" onclick="scrollToMap();return false"><i class="fa-solid fa-map"></i><span>지도</span></a><a href="/trip"><i class="fa-solid fa-route"></i><span>여행코스</span></a><a href="/community"><i class="fa-solid fa-comments"></i><span>커뮤니티</span></a></nav>
+<nav class="bottom-nav">
+    <a href="/mobile" class="active">
+        <i class="fa-solid fa-house"></i><span>홈</span>
+    </a>
+
+    <a href="#map" onclick="scrollToMap();return false">
+        <i class="fa-solid fa-map"></i><span>지도</span>
+    </a>
+
+    <a href="/trip">
+        <i class="fa-solid fa-route"></i><span>여행코스</span>
+    </a>
+
+    <a href="/mobile-community">
+        <i class="fa-solid fa-comments"></i><span>커뮤니티</span>
+    </a>
+</nav>
 
 <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=1adedc9e3c5d08a47849648c7f6a8864&libraries=services"></script>
 <script src="/map.js"></script>
