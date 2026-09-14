@@ -1,0 +1,124 @@
+package com.yse.dev.admin.Controller;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import com.yse.dev.Member.Member;
+import com.yse.dev.admin.service.AdminService;
+import com.yse.dev.review.Review;
+
+import lombok.RequiredArgsConstructor;
+
+@Controller
+@RequestMapping("/api/admin")
+@RequiredArgsConstructor
+public class AdminController {
+
+    private final AdminService adminService;
+
+    @GetMapping("/login")
+    public String loginPage() {
+        return "admin/login";
+    }
+
+    @GetMapping("/dashboard")
+    public String dashboardPage() {
+        return "admin/dashboard";
+    }
+    
+    @GetMapping("/reviews")
+    public String reviewsPage(Model model) {
+
+        List<Review> reviews = adminService.findAllReviews();
+
+        model.addAttribute("reviews", reviews);
+
+        return "admin/reviews";
+    }
+    
+    @GetMapping("/members/{id}")
+    public String memberDetail(
+            @PathVariable("id") Long id,
+            Model model) {
+
+        Optional<Member> member = adminService.findMemberById(id);
+
+        if (member.isEmpty()) {
+            return "redirect:/api/admin/members";
+        }
+
+        model.addAttribute("member", member.get());
+
+        return "admin/member_detail";
+    }
+    
+    @DeleteMapping("/members/{id}")
+    @ResponseBody
+    public ResponseEntity<String> deleteMember(
+            @PathVariable("id") Long id) {
+
+        adminService.deleteMember(id);
+
+        return ResponseEntity.ok("회원 삭제 성공");
+    }
+
+    @GetMapping("/members")
+    public String membersPage(Model model) {
+
+        List<Member> members = adminService.findAllMembers();
+
+        model.addAttribute("members", members);
+
+        return "admin/members";
+    }
+    
+    @GetMapping("/withdrawn-members")
+    public String withdrawnMembersPage(Model model) {
+
+        List<Member> members = adminService.findWithdrawnMembers();
+
+        model.addAttribute("members", members);
+
+        return "admin/withdrawn_members";
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<String> login(
+            @RequestBody Map<String, String> request) {
+
+        String username = request.get("username");
+        String password = request.get("password");
+
+        boolean success = adminService.login(username, password);
+
+        if (!success) {
+            return ResponseEntity
+                    .status(401)
+                    .body("관리자 로그인에 실패하였습니다.");
+        }
+
+        return ResponseEntity.ok("관리자 로그인 성공");
+    }
+    
+    @DeleteMapping("/reviews/{id}")
+    @ResponseBody
+    public ResponseEntity<String> deleteReview(
+            @PathVariable("id") Long id) {
+
+        adminService.deleteReview(id);
+
+        return ResponseEntity.ok("리뷰 삭제 성공");
+    }
+}

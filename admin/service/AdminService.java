@@ -1,0 +1,76 @@
+package com.yse.dev.admin.service;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
+import com.yse.dev.Member.Member;
+import com.yse.dev.Member.MemberRepository;
+import com.yse.dev.admin.Entity.Admin;
+import com.yse.dev.admin.Entity.AdminRepository;
+import com.yse.dev.review.Review;
+import com.yse.dev.review.ReviewRepository;
+import com.yse.dev.review.ReviewService;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class AdminService {
+
+	private final AdminRepository adminRepository;
+	private final MemberRepository memberRepository;
+	private final ReviewRepository reviewRepository;
+	private final ReviewService reviewService;
+
+public boolean login(String username, String password) {
+
+    if (username == null || username.isBlank()) {
+        return false;
+    }
+
+    if (password == null || password.isBlank()) {
+        return false;
+    }
+
+    Optional<Admin> admin =
+            adminRepository.findByUsername(username);
+
+    if (admin.isEmpty()) {
+        return false;
+    }
+
+    return admin.get().getPassword().equals(password);
+	}
+
+	// 전체 회원 조회
+	public List<Member> findAllMembers() {
+		return memberRepository.findByWithdrawnFalse();
+	}
+
+	// 탈퇴 회원 조회
+	public List<Member> findWithdrawnMembers() {
+	    return memberRepository.findByWithdrawnTrue();
+	}
+	
+	public Optional<Member> findMemberById(Long id) {
+		return memberRepository.findById(id);
+	}
+	
+	//회원 삭제
+	public void deleteMember(Long id) {
+		memberRepository.deleteById(id);
+	}
+	
+	// 전체 리뷰 조회
+	public List<Review> findAllReviews() {
+	    return reviewService.findAll();
+	}
+
+	// 리뷰 삭제
+	public void deleteReview(Long id) {
+	    reviewRepository.deleteById(id);
+	}
+
+}
