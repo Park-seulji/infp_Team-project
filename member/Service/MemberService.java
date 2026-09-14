@@ -1,14 +1,10 @@
-package com.yse.dev.member.Service;
+package com.yse.dev.Member;
 
 import java.util.Optional;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
-import com.yse.dev.member.DTO.MemberDTO;
-import com.yse.dev.member.Entity.Member;
-import com.yse.dev.member.Entity.MemberRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -207,7 +203,7 @@ public class MemberService {
     }
 
     // =========================
-    // 로그인
+    // 로그인(9/14 수정)
     // =========================
     public boolean login(String username, String password) {
 
@@ -385,7 +381,7 @@ public class MemberService {
     }
 
     // =========================
-    // 회원탈퇴
+    // 회원탈퇴 (9/14 변경)
     // =========================
     public boolean deleteMember(String username) {
         Optional<Member> findMember =
