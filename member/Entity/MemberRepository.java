@@ -1,4 +1,4 @@
-package com.yse.dev.member.Entity;
+package com.yse.dev.Member;
 
 import java.util.List;
 import java.util.Optional;
