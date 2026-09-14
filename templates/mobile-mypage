@@ -716,7 +716,7 @@
             </div>
 
 
-            <button class="back-btn" onclick="location.href='/map'">
+            <button class="back-btn" onclick="location.href='/mobile'">
 
                 <i class="fa-solid fa-arrow-left"></i>
 
