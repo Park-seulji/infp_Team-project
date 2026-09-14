@@ -218,9 +218,13 @@ public class MemberService {
             return false;
         }
 
-        return findMember.get()
-                .getPassword()
-                .equals(password);
+        Member member = findMember.get();
+
+        if (member.isWithdrawn()) {
+            return false;
+        }
+
+        return member.getPassword().equals(password);
     }
 
     // =========================
@@ -391,7 +395,12 @@ public class MemberService {
             return false;
         }
 
-        memberRepository.delete(findMember.get());
+        Member member = findMember.get();
+
+        member.setWithdrawn(true);
+
+        memberRepository.save(member);
+
         return true;
     }
 
