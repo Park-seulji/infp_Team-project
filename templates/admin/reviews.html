@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>리뷰 관리</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .top-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background-color: #555;
+            color: white;
+            cursor: pointer;
+        }
+
+        .review-count {
+            font-size: 16px;
+            color: #555;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #eee;
+        }
+
+        .content {
+            text-align: left;
+            max-width: 400px;
+            word-break: break-word;
+        }
+
+        .address {
+            text-align: left;
+            max-width: 250px;
+            word-break: break-word;
+        }
+
+        .delete-btn {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 5px;
+            background-color: #d9534f;
+            color: white;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background-color: #c9302c;
+        }
+
+        .empty {
+            padding: 40px;
+            text-align: center;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-area">
+        <div>
+            <h1>리뷰 관리</h1>
+            <div class="review-count">
+                전체 리뷰 수:
+                <span th:text="${#lists.size(reviews)}">0</span>개
+            </div>
+        </div>
+
+        <button class="back-btn" onclick="goToDashboard()">
+            관리자 대시보드
+        </button>
+    </div>
+
+    <table th:if="${!#lists.isEmpty(reviews)}">
+
+        <thead>
+        <tr>
+            <th>번호</th>
+            <th>작성자</th>
+            <th>식당명</th>
+            <th>식당 주소</th>
+            <th>리뷰 내용</th>
+            <th>관리</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="review : ${reviews}">
+
+            <td th:text="${review.id}">
+                1
+            </td>
+
+            <td th:text="${review.username}">
+                user
+            </td>
+
+            <td th:text="${review.restaurantName}">
+                식당 이름
+            </td>
+
+            <td class="address"
+                th:text="${review.restaurantAddress}">
+                식당 주소
+            </td>
+
+            <td class="content"
+                th:text="${review.content}">
+                리뷰 내용
+            </td>
+
+            <td>
+                <button class="delete-btn"
+                        th:onclick="'deleteReview(' + ${review.id} + ')'">
+                    삭제
+                </button>
+            </td>
+
+        </tr>
+
+        </tbody>
+
+    </table>
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(reviews)}">
+        등록된 리뷰가 없습니다.
+    </div>
+
+</div>
+
+<script>
+
+    function goToDashboard() {
+        location.href = "/api/admin/dashboard";
+    }
+
+    function deleteReview(id) {
+
+        const confirmed =
+            confirm("정말 이 리뷰를 삭제하시겠습니까?");
+
+        if (!confirmed) {
+            return;
+        }
+
+        fetch("/api/admin/reviews/" + id, {
+            method: "DELETE"
+        })
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error("리뷰 삭제에 실패했습니다.");
+            }
+
+            return response.text();
+        })
+        .then(message => {
+
+            alert(message);
+
+            location.reload();
+
+        })
+        .catch(error => {
+
+            alert(error.message);
+
+        });
+    }
+
+</script>
+
+</body>
+</html>
