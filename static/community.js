@@ -1,4 +1,3 @@
-
 /* =========================================================
    전역 변수
 ========================================================= */
@@ -6,6 +5,11 @@
 let currentCategory = "all";
 
 let allPosts = [];
+
+// 게시글 페이지네이션
+const POSTS_PER_PAGE = 10;
+let currentPage = 1;
+let lastFilterState = null;
 
 let currentPost = null;
 
@@ -28,6 +32,8 @@ window.addEventListener("DOMContentLoaded", function() {
         badge.style.display = "inline-flex";
     }
 });
+
+
 /* =========================================================
    테스트용 데이터
 ========================================================= */
@@ -318,6 +324,14 @@ function renderPosts() {
             .getElementById("sort-select")
             .value;
 
+    const filterState = `${currentCategory}|${search}|${sort}`;
+
+    if (lastFilterState !== null && lastFilterState !== filterState) {
+        currentPage = 1;
+    }
+
+    lastFilterState = filterState;
+
 
     let posts =
         allPosts.filter(post => {
@@ -392,23 +406,165 @@ function renderPosts() {
 
         `;
 
+        renderPagination(0);
         return;
     }
 
+    const totalPages =
+        Math.ceil(
+            posts.length / POSTS_PER_PAGE
+        );
+
+    if (currentPage > totalPages) {
+        currentPage = totalPages;
+    }
+
+    const startIndex =
+        (currentPage - 1) *
+        POSTS_PER_PAGE;
+
+    const paginatedPosts =
+        posts.slice(
+            startIndex,
+            startIndex + POSTS_PER_PAGE
+        );
 
     list.innerHTML =
-        posts
+        paginatedPosts
             .map(createPostHtml)
             .join("");
+
+    renderPagination(totalPages);
 }
 
+
+/* =========================================================
+   페이지네이션
+========================================================= */
+
+function renderPagination(totalPages) {
+
+    let pagination =
+        document.getElementById("post-pagination");
+
+    if (!pagination) {
+
+        pagination =
+            document.createElement("div");
+
+        pagination.id =
+            "post-pagination";
+
+        const list =
+            document.getElementById("post-list");
+
+        list.parentNode.insertBefore(
+            pagination,
+            list.nextSibling
+        );
+    }
+
+    if (totalPages <= 1) {
+
+        pagination.innerHTML = "";
+        pagination.style.display = "none";
+
+        return;
+    }
+
+    pagination.style.display = "flex";
+    pagination.style.justifyContent = "center";
+    pagination.style.alignItems = "center";
+    pagination.style.gap = "6px";
+    pagination.style.margin = "20px 0";
+
+    let html = `
+
+        <button
+            type="button"
+            onclick="changePostPage(${currentPage - 1})"
+            ${currentPage === 1 ? "disabled" : ""}
+            style="padding:6px 10px; border:1px solid #ddd; background:#fff; border-radius:6px; cursor:pointer;"
+        >
+            ‹
+        </button>
+
+    `;
+
+    for (
+        let page = 1;
+        page <= totalPages;
+        page++
+    ) {
+
+        html += `
+
+            <button
+                type="button"
+                onclick="changePostPage(${page})"
+                style="padding:6px 10px; border:1px solid #ddd; background:${page === currentPage ? "#eee" : "#fff"}; border-radius:6px; cursor:pointer; font-weight:${page === currentPage ? "bold" : "normal"};"
+            >
+                ${page}
+            </button>
+
+        `;
+    }
+
+    html += `
+
+        <button
+            type="button"
+            onclick="changePostPage(${currentPage + 1})"
+            ${currentPage === totalPages ? "disabled" : ""}
+            style="padding:6px 10px; border:1px solid #ddd; background:#fff; border-radius:6px; cursor:pointer;"
+        >
+            ›
+        </button>
+
+    `;
+
+    pagination.innerHTML = html;
+}
+
+
+function changePostPage(page) {
+
+    if (page < 1) {
+        return;
+    }
+
+    currentPage = page;
+
+    renderPosts();
+
+    const list =
+        document.getElementById(
+            "post-list"
+        );
+
+    if (list) {
+
+        list.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+}
+
+
+/* =========================================================
+   게시글 HTML
+========================================================= */
 
 function createPostHtml(post) {
 
     const replyCount =
         (localReplies[post.id] || []).length;
 
-    const userKey = post.username || post.author || "";
+    const userKey =
+        post.username ||
+        post.author ||
+        "";
 
     return `
 
@@ -428,7 +584,7 @@ function createPostHtml(post) {
                             src="/api/member/${encodeURIComponent(userKey)}/profile-image"
                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                         >
-                        `
+                    `
             :
             ""
         }
@@ -601,6 +757,7 @@ function selectCategory(
 
     button.classList.add("active");
 
+    currentPage = 1;
 
     renderPosts();
 }
@@ -611,12 +768,19 @@ function selectCategory(
 ========================================================= */
 
 function openWriteModal() {
-    const user = getCurrentUser();
+
+    const user =
+        getCurrentUser();
 
     if (!user) {
-        alert("로그인이 필요한 기능입니다.");
+
+        alert(
+            "로그인이 필요한 기능입니다."
+        );
+
         return;
     }
+
     document
         .getElementById("write-modal")
         .classList.add("show");
@@ -675,29 +839,52 @@ async function createPost() {
 
     const username =
         getUsername();
+
     if (!username) {
-        alert("로그인이 필요한 기능입니다.");
+
+        alert(
+            "로그인이 필요한 기능입니다."
+        );
+
         return;
     }
 
+
     try {
 
-        const response = await fetch(
-            "/api/community",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    author: username,
-                    username: username,
-                    title: title,
-                    content: content,
-                    category: category
-                })
-            }
-        );
+        const response =
+            await fetch(
+                "/api/community",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            author:
+                                username,
+
+                            username:
+                                username,
+
+                            title:
+                                title,
+
+                            content:
+                                content,
+
+                            category:
+                                category
+
+                        })
+                }
+            );
+
 
         if (!response.ok) {
 
@@ -705,11 +892,14 @@ async function createPost() {
                 "게시글 등록에 실패했습니다.";
 
             try {
+
                 const text =
                     await response.text();
 
                 if (text) {
-                    errorMessage = text;
+
+                    errorMessage =
+                        text;
                 }
 
             } catch (e) {
@@ -780,12 +970,15 @@ function openPost(id) {
 
 
     currentPost = post;
+
     checkPostOwner();
+
 
     const likeButton =
         document.getElementById(
             "detail-like-btn"
         );
+
 
     likeButton.dataset.liked =
         "false";
@@ -842,28 +1035,59 @@ function openPost(id) {
         .textContent =
         post.title;
 
+
     document
         .getElementById("detail-author-name")
         .textContent =
-        post.author || post.username || "익명";
+        post.author ||
+        post.username ||
+        "익명";
+
 
     document
         .getElementById("detail-meta")
         .textContent =
         `${formatDate(post.createdAt)} · ${categoryName(post.category)}`;
 
-    const userKey = post.username || post.author || "";
-    const profileImg = document.getElementById("detail-profile-img");
-    const defaultIcon = document.getElementById("detail-default-icon");
+
+    const userKey =
+        post.username ||
+        post.author ||
+        "";
+
+
+    const profileImg =
+        document.getElementById(
+            "detail-profile-img"
+        );
+
+
+    const defaultIcon =
+        document.getElementById(
+            "detail-default-icon"
+        );
+
 
     if (userKey) {
-        profileImg.src = `/api/member/${encodeURIComponent(userKey)}/profile-image`;
-        profileImg.style.display = "block";
-        defaultIcon.style.display = "none";
+
+        profileImg.src =
+            `/api/member/${encodeURIComponent(userKey)}/profile-image`;
+
+        profileImg.style.display =
+            "block";
+
+        defaultIcon.style.display =
+            "none";
+
     } else {
-        profileImg.style.display = "none";
-        defaultIcon.style.display = "block";
+
+        profileImg.style.display =
+            "none";
+
+        defaultIcon.style.display =
+            "block";
     }
+
 
     document
         .getElementById("detail-content")
@@ -894,10 +1118,24 @@ function closeDetailModal() {
 
     currentPost = null;
 
-    // 주소에서 게시글 id를 제거해서 새로고침해도 상세창이 다시 뜨지 않게 합니다.
-    const url = new URL(window.location.href);
+
+    // 주소에서 게시글 id를 제거해서
+    // 새로고침해도 상세창이 다시 뜨지 않게 합니다.
+
+    const url =
+        new URL(
+            window.location.href
+        );
+
     url.searchParams.delete("id");
-    window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+
+    window.history.replaceState(
+        {},
+        "",
+        url.pathname +
+        url.search +
+        url.hash
+    );
 }
 
 
@@ -1045,82 +1283,115 @@ async function renderReplies() {
             replies
                 .map(
                     reply => {
-                        // username이 있으면 우선 사용하고, 없으면 author 사용
-                        const replyUserKey = reply.username || reply.author || "";
+
+                        // username이 있으면 우선 사용하고,
+                        // 없으면 author 사용
+
+                        const replyUserKey =
+                            reply.username ||
+                            reply.author ||
+                            "";
+
 
                         return `
 
-		                        <div class="reply-item">
+                            <div class="reply-item">
 
-		                            <div class="reply-user">
+                                <div class="reply-user">
 
-		                                <div class="reply-user-icon" style="width: 28px; height: 28px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;">
+                                    <div
+                                        class="reply-user-icon"
+                                        style="
+                                            width: 28px;
+                                            height: 28px;
+                                            border-radius: 50%;
+                                            overflow: hidden;
+                                            display: inline-flex;
+                                            align-items: center;
+                                            justify-content: center;
+                                        "
+                                    >
 
-		                                    ${replyUserKey
+                                        ${replyUserKey
                                 ?
                                 `
-		                                        <img
-		                                            src="/api/member/${encodeURIComponent(replyUserKey)}/profile-image"
-		                                            style="width: 100%; height: 100%; object-fit: cover; display: block;"
-		                                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-		                                        >
-		                                        `
+                                            <img
+                                                src="/api/member/${encodeURIComponent(replyUserKey)}/profile-image"
+                                                style="
+                                                    width: 100%;
+                                                    height: 100%;
+                                                    object-fit: cover;
+                                                    display: block;
+                                                "
+                                                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                                            >
+                                        `
                                 :
                                 ""
                             }
 
-		                                    <i
-		                                        class="fa-solid fa-user"
-		                                        style="${replyUserKey
+                                        <i
+                                            class="fa-solid fa-user"
+                                            style="${replyUserKey
                                 ? "display:none;"
                                 : "display:block;"
                             }"
-		                                    ></i>
+                                        ></i>
 
-		                                </div>
+                                    </div>
 
-                                <b>
 
-                                    ${escapeHtml(reply.author || reply.username)}
+                                    <b>
 
-                                </b>
+                                        ${escapeHtml(
+                                reply.author ||
+                                reply.username
+                            )}
 
-                                <span class="reply-date">
+                                    </b>
 
-                                    ${reply.createdAt
-                                ? formatDate(reply.createdAt)
+
+                                    <span class="reply-date">
+
+                                        ${reply.createdAt
+                                ? formatDate(
+                                    reply.createdAt
+                                )
                                 : "방금 전"
                             }
 
-                                </span>
+                                    </span>
+
+                                </div>
+
+
+                                <div class="reply-text">
+
+                                    ${escapeHtml(
+                                reply.content
+                            )}
+
+                                </div>
+
+
+                                <div class="reply-buttons">
+
+                                    <button>
+                                        좋아요
+                                    </button>
+
+
+                                    <button
+                                        onclick="replyTo('${escapeHtml(reply.author || reply.username)}')"
+                                    >
+                                        답글
+                                    </button>
+
+                                </div>
 
                             </div>
 
-
-                            <div class="reply-text">
-
-                                ${escapeHtml(reply.content)}
-
-                            </div>
-
-
-                            <div class="reply-buttons">
-
-                                <button>
-                                    좋아요
-                                </button>
-
-                                <button
-                                    onclick="replyTo('${escapeHtml(reply.author || reply.username)}')"
-                                >
-                                    답글
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    `;
+                        `;
                     }
                 )
                 .join("");
@@ -1174,10 +1445,17 @@ async function addReply() {
 
     const author =
         getUsername();
+
+
     if (!author) {
-        alert("로그인이 필요한 기능입니다.");
+
+        alert(
+            "로그인이 필요한 기능입니다."
+        );
+
         return;
     }
+
 
     try {
 
@@ -1194,9 +1472,16 @@ async function addReply() {
 
                     body:
                         JSON.stringify({
-                            author: author,
-                            username: author,
-                            content: content
+
+                            author:
+                                author,
+
+                            username:
+                                author,
+
+                            content:
+                                content
+
                         })
                 }
             );
@@ -1315,52 +1600,97 @@ function copyCurrentPost() {
 function toggleChat() {
 
     const panel =
-        document.getElementById("chat-panel");
+        document.getElementById(
+            "chat-panel"
+        );
 
-    panel.classList.toggle("show");
 
-    if (panel.classList.contains("show")) {
+    panel.classList.toggle(
+        "show"
+    );
+
+
+    if (
+        panel.classList.contains(
+            "show"
+        )
+    ) {
 
         // 채팅창을 열면 읽지 않은 메시지 초기화
+
         unreadChatCount = 0;
+
 
         localStorage.setItem(
             "unreadChatCount",
             "0"
         );
 
-        const badge =
-            document.getElementById("chat-badge");
 
-        badge.textContent = "";
-        badge.style.display = "none";
+        const badge =
+            document.getElementById(
+                "chat-badge"
+            );
+
+
+        badge.textContent =
+            "";
+
+
+        badge.style.display =
+            "none";
+
 
         // 최신 메시지가 보이도록 맨 아래로 이동
+
         const box =
-            document.getElementById("chat-messages");
+            document.getElementById(
+                "chat-messages"
+            );
+
 
         setTimeout(() => {
-            box.scrollTop = box.scrollHeight;
+
+            box.scrollTop =
+                box.scrollHeight;
+
         }, 0);
 
+
         document
-            .getElementById("chat-input")
+            .getElementById(
+                "chat-input"
+            )
             .focus();
     }
 }
+
+
 function showUnreadChatBadge() {
+
     unreadChatCount++;
+
 
     localStorage.setItem(
         "unreadChatCount",
         unreadChatCount
     );
 
-    const badge = document.getElementById("chat-badge");
 
-    badge.textContent = unreadChatCount;
-    badge.style.display = "block";
+    const badge =
+        document.getElementById(
+            "chat-badge"
+        );
+
+
+    badge.textContent =
+        unreadChatCount;
+
+
+    badge.style.display =
+        "block";
 }
+
 
 /* =========================================================
    이전 채팅 불러오기
@@ -1405,6 +1735,7 @@ async function loadChatHistory() {
             data => {
 
                 addChatMessage(
+
                     data.nickname ||
                     data.username ||
                     "여행자",
@@ -1412,7 +1743,9 @@ async function loadChatHistory() {
                     data.message,
 
                     data.createdAt
-                        ? formatTime(data.createdAt)
+                        ? formatTime(
+                            data.createdAt
+                        )
                         : "",
 
                     data.username ===
@@ -1421,9 +1754,14 @@ async function loadChatHistory() {
             }
         );
 
+
         setTimeout(() => {
-            box.scrollTop = box.scrollHeight;
+
+            box.scrollTop =
+                box.scrollHeight;
+
         }, 100);
+
 
         updateChatStatus(
             "실시간 채팅 연결 중..."
@@ -1452,7 +1790,8 @@ async function loadChatHistory() {
 function connectChat() {
 
     if (
-        location.protocol === "file:"
+        location.protocol ===
+        "file:"
     ) {
 
         updateChatStatus(
@@ -1515,16 +1854,21 @@ function connectChat() {
                 try {
 
                     const data =
-
                         JSON.parse(
                             event.data
                         );
 
-                    if (data.type === "error") {
+
+                    if (
+                        data.type ===
+                        "error"
+                    ) {
+
                         alert(
                             data.message ||
                             "부적절한 내용이 포함되어 있습니다."
                         );
+
                         return;
                     }
 
@@ -1535,6 +1879,7 @@ function connectChat() {
                     ) {
 
                         addChatMessage(
+
                             data.nickname ||
                             data.username ||
                             "여행자",
@@ -1547,7 +1892,10 @@ function connectChat() {
                             getUsername()
                         );
 
-                        // 채팅창이 닫혀 있을 때 읽지 않은 메시지 증가
+
+                        // 채팅창이 닫혀 있을 때
+                        // 읽지 않은 메시지 증가
+
                         if (
                             !document
                                 .getElementById(
@@ -1686,8 +2034,12 @@ function addChatMessage(
 
     box.appendChild(div);
 
+
     setTimeout(() => {
-        box.scrollTop = box.scrollHeight;
+
+        box.scrollTop =
+            box.scrollHeight;
+
     }, 0);
 }
 
@@ -1840,120 +2192,238 @@ document.addEventListener(
     }
 );
 
+
 function checkPostOwner() {
-    const user = getCurrentUser();
 
-    const editBtn = document.getElementById("detail-edit-btn");
-    const deleteBtn = document.getElementById("detail-delete-btn");
+    const user =
+        getCurrentUser();
 
-    if (!currentPost || !user) {
-        editBtn.style.display = "none";
-        deleteBtn.style.display = "none";
+
+    const editBtn =
+        document.getElementById(
+            "detail-edit-btn"
+        );
+
+
+    const deleteBtn =
+        document.getElementById(
+            "detail-delete-btn"
+        );
+
+
+    if (
+        !currentPost ||
+        !user
+    ) {
+
+        editBtn.style.display =
+            "none";
+
+        deleteBtn.style.display =
+            "none";
+
         return;
     }
 
-    const username = getUsername();
 
-    // 게시글 작성자의 username과 현재 로그인한 username 비교
-    if ((currentPost.username || currentPost.author) === username) {
-        editBtn.style.display = "inline-block";
-        deleteBtn.style.display = "inline-block";
+    const username =
+        getUsername();
+
+
+    // 게시글 작성자의 username과
+    // 현재 로그인한 username 비교
+
+    if (
+        (
+            currentPost.username ||
+            currentPost.author
+        ) === username
+    ) {
+
+        editBtn.style.display =
+            "inline-block";
+
+        deleteBtn.style.display =
+            "inline-block";
+
     } else {
-        editBtn.style.display = "none";
-        deleteBtn.style.display = "none";
+
+        editBtn.style.display =
+            "none";
+
+        deleteBtn.style.display =
+            "none";
     }
 }
 
+
 async function deleteCurrentPost() {
+
     if (!currentPost) {
         return;
     }
 
-    const ok = confirm("이 게시글을 삭제하시겠습니까?\n답글도 모두 삭제됩니다.");
+
+    const ok =
+        confirm(
+            "이 게시글을 삭제하시겠습니까?\n답글도 모두 삭제됩니다."
+        );
+
 
     if (!ok) {
         return;
     }
 
+
     try {
-        const response = await fetch(
-            `/api/community/${currentPost.id}`,
-            {
-                method: "DELETE"
-            }
-        );
+
+        const response =
+            await fetch(
+                `/api/community/${currentPost.id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
 
         if (!response.ok) {
-            throw new Error("게시글 삭제 실패");
+
+            throw new Error(
+                "게시글 삭제 실패"
+            );
         }
 
-        alert("게시글이 삭제되었습니다.");
+
+        alert(
+            "게시글이 삭제되었습니다."
+        );
+
 
         // 상세 화면 닫기
+
         closeDetailModal();
 
+
         // 게시글 목록 다시 불러오기
+
         loadPosts();
 
     } catch (error) {
+
         console.error(error);
-        alert("게시글 삭제 중 오류가 발생했습니다.");
+
+        alert(
+            "게시글 삭제 중 오류가 발생했습니다."
+        );
     }
 }
 
+
 async function editCurrentPost() {
+
     if (!currentPost) {
         return;
     }
 
-    const title = prompt("게시글 제목을 입력하세요.", currentPost.title);
+
+    const title =
+        prompt(
+            "게시글 제목을 입력하세요.",
+            currentPost.title
+        );
+
 
     if (title === null) {
         return;
     }
 
-    const content = prompt("게시글 내용을 입력하세요.", currentPost.content);
+
+    const content =
+        prompt(
+            "게시글 내용을 입력하세요.",
+            currentPost.content
+        );
+
 
     if (content === null) {
         return;
     }
 
-    if (title.trim() === "" || content.trim() === "") {
-        alert("제목과 내용을 입력해주세요.");
+
+    if (
+        title.trim() === "" ||
+        content.trim() === ""
+    ) {
+
+        alert(
+            "제목과 내용을 입력해주세요."
+        );
+
         return;
     }
 
+
     try {
-        const response = await fetch(
-            `/api/community/${currentPost.id}`,
-            {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    title: title,
-                    content: content,
-                    category: currentPost.category
-                })
-            }
-        );
+
+        const response =
+            await fetch(
+                `/api/community/${currentPost.id}`,
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            title:
+                                title,
+
+                            content:
+                                content,
+
+                            category:
+                                currentPost.category
+
+                        })
+                }
+            );
+
 
         if (!response.ok) {
-            throw new Error("게시글 수정 실패");
+
+            throw new Error(
+                "게시글 수정 실패"
+            );
         }
 
-        const updatedPost = await response.json();
 
-        currentPost = updatedPost;
+        const updatedPost =
+            await response.json();
 
-        alert("게시글이 수정되었습니다.");
+
+        currentPost =
+            updatedPost;
+
+
+        alert(
+            "게시글이 수정되었습니다."
+        );
+
 
         // 목록 새로고침
+
         loadPosts();
 
     } catch (error) {
+
         console.error(error);
-        alert("게시글 수정 중 오류가 발생했습니다.");
+
+        alert(
+            "게시글 수정 중 오류가 발생했습니다."
+        );
     }
 }
