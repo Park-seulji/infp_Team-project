@@ -1,4 +1,4 @@
-package com.yse.dev.member.Controller;
+package com.yse.dev.Member;
 
 import java.util.Map;
 
@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.yse.dev.member.DTO.MemberDTO;
-import com.yse.dev.member.Entity.Member;
-import com.yse.dev.member.Service.MemberService;
+import com.yse.dev.Member.MemberDTO;
+import com.yse.dev.Member.Member;
+import com.yse.dev.Member.MemberService;
 
 import lombok.RequiredArgsConstructor;
 
