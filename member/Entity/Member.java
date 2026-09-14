@@ -1,4 +1,4 @@
-package com.yse.dev.member.Entity;
+package com.yse.dev.Member;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,7 +43,7 @@ public class Member {
     @Column
     private String profileImageType;
 
-     // 회원 탈퇴 여부
+    // 회원 탈퇴 여부
     @Column(nullable = false)
-    private boolean withdrawn = false;    
+    private boolean withdrawn = false;
 }
