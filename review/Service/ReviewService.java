@@ -1,4 +1,4 @@
-package com.yse.dev.review.Service;
+package com.yse.dev.review;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -13,9 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import com.yse.dev.member.Entity.MemberRepository; // 1. 회원 검증용 리포지토리 추가
-import com.yse.dev.review.Entity.Review;
-import com.yse.dev.review.Entity.ReviewRepository;
+import com.yse.dev.Member.MemberRepository; // 1. 회원 검증용 리포지토리 추가
+import com.yse.dev.review.Review;
+import com.yse.dev.review.ReviewRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -208,9 +208,15 @@ public class ReviewService {
     public List<Review> findAll() {
         List<Review> reviews = reviewRepository.findAll();
         reviews.forEach(review -> {
-            if (!memberRepository.existsByUsername(review.getUsername())) {
-                review.setUsername("탈퇴한 회원");
-            }
+            memberRepository.findByUsername(review.getUsername())
+                    .ifPresentOrElse(
+                            member -> {
+                                if (member.isWithdrawn()) {
+                                    review.setUsername("탈퇴한 회원");
+                                }
+                            },
+                            () -> review.setUsername("탈퇴한 회원")
+                    );
         });
         return reviews;
     }
@@ -226,10 +232,15 @@ public class ReviewService {
 
         // 작성자가 member 테이블에 없으면 화면에 "탈퇴한 회원"으로 출력
         reviews.forEach(review -> {
-            boolean isMemberExists = memberRepository.existsByUsername(review.getUsername());
-            if (!isMemberExists) {
-                review.setUsername("탈퇴한 회원");
-            }
+            memberRepository.findByUsername(review.getUsername())
+                    .ifPresentOrElse(
+                            member -> {
+                                if (member.isWithdrawn()) {
+                                    review.setUsername("탈퇴한 회원");
+                                }
+                            },
+                            () -> review.setUsername("탈퇴한 회원")
+                    );
         });
 
         return reviews;
