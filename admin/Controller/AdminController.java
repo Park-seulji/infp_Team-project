@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.yse.dev.Member.Member;
+import com.yse.dev.TourReview.Entity.TourReview;
 import com.yse.dev.admin.service.AdminService;
 import com.yse.dev.review.Review;
 
@@ -36,11 +37,17 @@ public class AdminController {
     @GetMapping("/dashboard")
     public String dashboardPage(Model model) {
 
-        // 회원/리뷰 통계
-        model.addAttribute("memberCount", adminService.getMemberCount());
-        model.addAttribute("reviewCount", adminService.getReviewCount());
-        model.addAttribute("withdrawnMemberCount",
-                adminService.getWithdrawnMemberCount());
+    	// 회원/리뷰 통계
+    	model.addAttribute("memberCount", adminService.getMemberCount());
+
+    	model.addAttribute("restaurantReviewCount",
+    	        adminService.getRestaurantReviewCount());
+
+    	model.addAttribute("tourReviewCount",
+    	        adminService.getTourReviewCount());
+
+    	model.addAttribute("withdrawnMemberCount",
+    	        adminService.getWithdrawnMemberCount());
 
         // 맛집 좋아요/싫어요
         model.addAttribute("likeCount", adminService.getLikeCount());
@@ -59,8 +66,10 @@ public class AdminController {
     public String reviewsPage(Model model) {
 
         List<Review> reviews = adminService.findAllReviews();
+        List<TourReview> tourReviews = adminService.findAllTourReviews();
 
         model.addAttribute("reviews", reviews);
+        model.addAttribute("tourReviews", tourReviews);
 
         return "admin/reviews";
     }
@@ -151,6 +160,16 @@ public class AdminController {
 
         adminService.deleteReview(id);
 
-        return ResponseEntity.ok("리뷰 삭제 성공");
+        return ResponseEntity.ok("맛집 리뷰 삭제 성공");
+    }
+    
+    @DeleteMapping("/tour-reviews/{id}")
+    @ResponseBody
+    public ResponseEntity<String> deleteTourReview(
+            @PathVariable("id") Long id) {
+
+        adminService.deleteTourReview(id);
+
+        return ResponseEntity.ok("관광지 리뷰 삭제 성공");
     }
 }
