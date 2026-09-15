@@ -250,6 +250,8 @@ public class ReviewService {
     public List<Review> getReviewsByplaceId(String placeId) {
         List<Review> reviews = reviewRepository.findByPlaceId(placeId);
 
+        reviews.removeIf(review -> "HIDDEN".equals(review.getStatus()));        
+
         // 작성자가 member 테이블에 없으면 화면에 "탈퇴한 회원"으로 출력
         reviews.forEach(review -> {
             memberRepository.findByUsername(review.getUsername())
