@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -153,6 +154,25 @@ public class AdminController {
         return ResponseEntity.ok("관리자 로그인 성공");
     }
     
+    @PutMapping("/reviews/{id}/status")
+    @ResponseBody
+    public ResponseEntity<String> updateReviewStatus(
+            @PathVariable("id") Long id,
+            @RequestBody Map<String, String> request) {
+
+        String status = request.get("status");
+
+        try {
+            adminService.updateReviewStatus(id, status);
+            return ResponseEntity.ok("리뷰 상태 변경 성공");
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(e.getMessage());
+        }
+    }
+    
+    
     @DeleteMapping("/reviews/{id}")
     @ResponseBody
     public ResponseEntity<String> deleteReview(
@@ -161,6 +181,24 @@ public class AdminController {
         adminService.deleteReview(id);
 
         return ResponseEntity.ok("맛집 리뷰 삭제 성공");
+    }
+    
+    @PutMapping("/tour-reviews/{id}/status")
+    @ResponseBody
+    public ResponseEntity<String> updateTourReviewStatus(
+            @PathVariable("id") Long id,
+            @RequestBody Map<String, String> request) {
+
+        String status = request.get("status");
+
+        try {
+            adminService.updateTourReviewStatus(id, status);
+            return ResponseEntity.ok("관광지 리뷰 상태 변경 성공");
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(e.getMessage());
+        }
     }
     
     @DeleteMapping("/tour-reviews/{id}")
