@@ -2218,3 +2218,28 @@ document.addEventListener(
 
     }
 );
+function updatePlaylistPosition() {
+    const playlistWidget = document.getElementById("travel-playlist-widget");
+    const footer = document.querySelector("footer");
+
+    if (!playlistWidget || !footer) return;
+
+    // 901~1100px 화면에서만 플리 버튼 위치를 조절
+    if (window.innerWidth >= 901 && window.innerWidth <= 1100) {
+        const footerRect = footer.getBoundingClientRect();
+
+        // 푸터가 화면에 보이면 위로 올림
+        if (footerRect.top < window.innerHeight) {
+            playlistWidget.style.bottom = "180px";
+        } else {
+            playlistWidget.style.bottom = "25px";
+        }
+    } else {
+        // 전체 화면 / 모바일에서는 JS가 위치를 건드리지 않음
+        playlistWidget.style.removeProperty("bottom");
+    }
+}
+
+window.addEventListener("scroll", updatePlaylistPosition);
+window.addEventListener("resize", updatePlaylistPosition);
+window.addEventListener("load", updatePlaylistPosition);
