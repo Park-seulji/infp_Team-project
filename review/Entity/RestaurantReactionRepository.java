@@ -1,4 +1,4 @@
-package com.yse.dev.review.Entity;
+package com.yse.dev.review.Restaurant;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,6 +17,8 @@ public interface RestaurantReactionRepository
     long countByPlaceIdAndReactionType(
             String placeId,
             String reactionType);
+    
+    long countByReactionType(String reactionType);
 
     void deleteByPlaceId(String placeId);
 
