@@ -183,11 +183,22 @@
             <div class="stat-number" th:text="${memberCount}">0</div>
         </div>
 
-        <div class="stat-card">
-            <h3>📝 전체 리뷰 수</h3>
-            <div class="stat-number" th:text="${reviewCount}">0</div>
-        </div>
+		<div class="stat-card">
 
+		    <h3>🍽️ 맛집 리뷰 수</h3>
+
+		    <div class="stat-number" th:text="${restaurantReviewCount}">0</div>
+
+		</div>
+
+		<div class="stat-card">
+
+		    <h3>🏞️ 관광지 리뷰 수</h3>
+
+		    <div class="stat-number" th:text="${tourReviewCount}">0</div>
+
+		</div>
+		
         <div class="stat-card">
             <h3>🗑️ 탈퇴 회원 수</h3>
             <div class="stat-number" th:text="${withdrawnMemberCount}">0</div>
