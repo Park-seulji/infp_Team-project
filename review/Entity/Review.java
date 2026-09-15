@@ -1,4 +1,8 @@
-package com.yse.dev.review.Entity;
+package com.yse.dev.review;
+
+import java.time.LocalDateTime;
+
+import org.hibernate.annotations.CreationTimestamp;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -46,4 +50,12 @@ public class Review {
     // 카카오맵 URL
     @Column(nullable = true)
     private String restaurantUrl;
+    
+    @CreationTimestamp
+    @Column(nullable = true, updatable = false)
+    private LocalDateTime createdAt;
+    
+    @Column(nullable = false)
+    @Builder.Default
+    private String status = "NORMAL";
 }
