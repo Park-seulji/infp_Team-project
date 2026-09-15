@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.yse.dev.Member.Member;
 import com.yse.dev.Member.MemberRepository;
 import com.yse.dev.TourReview.Entity.TourReviewRepository;
+import com.yse.dev.TourReview.Reaction.TourReactionRepository;
 import com.yse.dev.admin.Entity.Admin;
 import com.yse.dev.admin.Entity.AdminRepository;
 import com.yse.dev.review.Review;
@@ -27,6 +28,7 @@ public class AdminService {
 	private final ReviewService reviewService;
 	private final RestaurantReactionRepository restaurantReactionRepository;
 	private final TourReviewRepository tourReviewRepository;
+	private final TourReactionRepository tourReactionRepository;
 	
 public boolean login(String username, String password) {
 
@@ -111,14 +113,14 @@ public boolean login(String username, String password) {
 	    return restaurantReactionRepository.countByReactionType("DISLIKE");
 	}
 
-	// 관광지 리뷰 좋아요 수
+	// 관광지 좋아요 수
 	public long getTourLikeCount() {
-	    return tourReviewRepository.getTotalLikeCount();
+	    return tourReactionRepository.countByReactionType("LIKE");
 	}
 
-	// 관광지 리뷰 싫어요 수
+	// 관광지 싫어요 수
 	public long getTourDislikeCount() {
-	    return tourReviewRepository.getTotalDislikeCount();
+	    return tourReactionRepository.countByReactionType("DISLIKE");
 	}
 	
 	// 전체 회원 수
