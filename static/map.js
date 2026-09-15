@@ -754,10 +754,10 @@ function renderModalTourList(tours) {
 		           
 					<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
 					                <div class="reaction-wrap">
-					                    <button class="reaction-btn like-btn" id="like-btn-${tour.id}" onclick='toggleReaction(event, "${tour.id}", "LIKE")'>
+					                    <button class="reaction-btn like-btn" id="like-btn-${tour.id}" onclick='toggleTourReaction(event, "${tour.id}", "LIKE")'>
 					                        👍 <span id="like-count-${tour.id}" class="reaction-count">0</span>
 					                    </button>
-					                    <button class="reaction-btn dislike-btn" id="dislike-btn-${tour.id}" onclick='toggleReaction(event, "${tour.id}", "DISLIKE")'>
+					                    <button class="reaction-btn dislike-btn" id="dislike-btn-${tour.id}" onclick='toggleTourReaction(event, "${tour.id}", "DISLIKE")'>
 					                        👎 <span id="dislike-count-${tour.id}" class="reaction-count">0</span>
 					                    </button>
 					                </div>
@@ -770,9 +770,7 @@ function renderModalTourList(tours) {
 		        `;
 
 
-        if (typeof loadReactions === 'function') {
-            loadReactions(tour.id);
-        }
+loadTourReactions(tour.id);
 
         card.onclick = () => {
             modalMap.panTo(tourPos);
@@ -785,6 +783,137 @@ function renderModalTourList(tours) {
         };
         listEl.appendChild(card);
     });
+}
+
+function toggleTourReaction(event, spotId, reactionType) {
+    if (event) event.stopPropagation();
+
+    if (!currentLoggedInUser) {
+        alert("좋아요/싫어요 기능은 로그인 후 이용할 수 있습니다.");
+        return;
+    }
+
+    let tour = null;
+
+    if (typeof currentTourPlaces !== 'undefined' && currentTourPlaces) {
+        tour = currentTourPlaces.find(
+            p => String(p.id) === String(spotId)
+        );
+    }
+
+    if (!tour && currentSelectedTourSpot &&
+        String(currentSelectedTourSpot.id) === String(spotId)) {
+        tour = currentSelectedTourSpot;
+    }
+
+    if (!tour) {
+        alert("관광지 정보를 찾을 수 없습니다.");
+        return;
+    }
+
+    const payload = {
+        spotId: tour.id || spotId,
+        username: currentLoggedInUser.username,
+        reactionType: reactionType,
+        spotName: tour.place_name || ""
+    };
+
+    fetch("/api/tour-reactions", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(async res => {
+        if (!res.ok) {
+            const message = await res.text();
+            throw new Error(
+                message || "관광지 반응 처리에 실패했습니다."
+            );
+        }
+
+        return res.json();
+    })
+    .then(() => {
+        loadTourReactions(spotId);
+    })
+    .catch(err => {
+        console.error("관광지 좋아요/싫어요 오류:", err);
+        alert(
+            err.message ||
+            "좋아요/싫어요 처리 중 오류가 발생했습니다."
+        );
+    });
+}
+
+function loadTourReactions(spotId) {
+    const username = currentLoggedInUser
+        ? currentLoggedInUser.username
+        : "";
+
+    let url =
+        "/api/tour-reactions/" +
+        encodeURIComponent(spotId);
+
+    if (username) {
+        url += "?username=" +
+            encodeURIComponent(username);
+    }
+
+    fetch(url)
+        .then(res => {
+            if (!res.ok) {
+                throw new Error(
+                    "관광지 반응 정보를 불러오지 못했습니다."
+                );
+            }
+
+            return res.json();
+        })
+        .then(data => {
+            const likeCount =
+                document.getElementById(`like-count-${spotId}`);
+
+            const dislikeCount =
+                document.getElementById(`dislike-count-${spotId}`);
+
+            const likeBtn =
+                document.getElementById(`like-btn-${spotId}`);
+
+            const dislikeBtn =
+                document.getElementById(`dislike-btn-${spotId}`);
+
+            if (likeCount) {
+                likeCount.innerText = data.likeCount || 0;
+            }
+
+            if (dislikeCount) {
+                dislikeCount.innerText = data.dislikeCount || 0;
+            }
+
+            if (likeBtn) {
+                likeBtn.classList.remove("active");
+            }
+
+            if (dislikeBtn) {
+                dislikeBtn.classList.remove("active");
+            }
+
+            if (data.myReaction === "LIKE" && likeBtn) {
+                likeBtn.classList.add("active");
+            }
+
+            if (data.myReaction === "DISLIKE" && dislikeBtn) {
+                dislikeBtn.classList.add("active");
+            }
+        })
+        .catch(err => {
+            console.error(
+                "관광지 좋아요/싫어요 조회 오류:",
+                err
+            );
+        });
 }
 
 function clearMarkers(markerArr) {
