@@ -121,6 +121,26 @@ public class ReviewService {
 
         return "리뷰가 삭제되었습니다.";
     }
+    
+ // 관리자 리뷰 상태 변경
+    public void updateReviewStatus(Long reviewId, String status) {
+
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("리뷰를 찾을 수 없습니다."));
+
+        if (!status.equals("NORMAL")
+                && !status.equals("PENDING")
+                && !status.equals("HIDDEN")) {
+
+            throw new IllegalArgumentException("잘못된 리뷰 상태입니다.");
+        }
+
+        review.setStatus(status);
+
+        reviewRepository.save(review);
+    }
+    
 
     private void checkForbiddenWords(String content) {
         String cleanedContent =
