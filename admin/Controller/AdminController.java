@@ -34,7 +34,24 @@ public class AdminController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboardPage() {
+    public String dashboardPage(Model model) {
+
+        // 회원/리뷰 통계
+        model.addAttribute("memberCount", adminService.getMemberCount());
+        model.addAttribute("reviewCount", adminService.getReviewCount());
+        model.addAttribute("withdrawnMemberCount",
+                adminService.getWithdrawnMemberCount());
+
+        // 맛집 좋아요/싫어요
+        model.addAttribute("likeCount", adminService.getLikeCount());
+        model.addAttribute("dislikeCount", adminService.getDislikeCount());
+
+        // 관광지 리뷰 좋아요/싫어요
+        model.addAttribute("tourLikeCount",
+                adminService.getTourLikeCount());
+        model.addAttribute("tourDislikeCount",
+                adminService.getTourDislikeCount());
+
         return "admin/dashboard";
     }
     
@@ -92,6 +109,21 @@ public class AdminController {
         model.addAttribute("members", members);
 
         return "admin/withdrawn_members";
+    }
+    
+    @PostMapping("/members/{id}/restore")
+    @ResponseBody
+    public ResponseEntity<String> restoreMember(
+            @PathVariable("id") Long id) {
+
+        boolean success = adminService.restoreMember(id);
+
+        if (success) {
+            return ResponseEntity.ok("회원 복구 성공");
+        }
+
+        return ResponseEntity.badRequest()
+                .body("회원 복구에 실패했습니다.");
     }
 
     @PostMapping("/login")
