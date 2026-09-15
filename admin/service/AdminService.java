@@ -109,9 +109,38 @@ public boolean login(String username, String password) {
 	    reviewRepository.deleteById(id);
 	}
 	
+	public void updateReviewStatus(Long id, String status) {
+
+	    Review review = reviewRepository.findById(id)
+	            .orElseThrow(() ->
+	                    new IllegalArgumentException("리뷰를 찾을 수 없습니다."));
+
+	    review.setStatus(status);
+
+	    reviewRepository.save(review);
+	}
+	
 	// 관광지 리뷰 삭제
 	public void deleteTourReview(Long id) {
 	    tourReviewRepository.deleteById(id);
+	}
+	
+	public void updateTourReviewStatus(Long id, String status) {
+
+	    TourReview review = tourReviewRepository.findById(id)
+	            .orElseThrow(() ->
+	                    new IllegalArgumentException("관광지 리뷰를 찾을 수 없습니다."));
+
+	    if (!status.equals("NORMAL")
+	            && !status.equals("PENDING")
+	            && !status.equals("HIDDEN")) {
+
+	        throw new IllegalArgumentException("잘못된 리뷰 상태입니다.");
+	    }
+
+	    review.setStatus(status);
+
+	    tourReviewRepository.save(review);
 	}
 
 	// 맛집 좋아요 수
