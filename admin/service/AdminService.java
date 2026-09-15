@@ -7,11 +7,13 @@ import org.springframework.stereotype.Service;
 
 import com.yse.dev.Member.Member;
 import com.yse.dev.Member.MemberRepository;
+import com.yse.dev.TourReview.Entity.TourReviewRepository;
 import com.yse.dev.admin.Entity.Admin;
 import com.yse.dev.admin.Entity.AdminRepository;
 import com.yse.dev.review.Review;
 import com.yse.dev.review.ReviewRepository;
 import com.yse.dev.review.ReviewService;
+import com.yse.dev.review.Restaurant.RestaurantReactionRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,7 +25,9 @@ public class AdminService {
 	private final MemberRepository memberRepository;
 	private final ReviewRepository reviewRepository;
 	private final ReviewService reviewService;
-
+	private final RestaurantReactionRepository restaurantReactionRepository;
+	private final TourReviewRepository tourReviewRepository;
+	
 public boolean login(String username, String password) {
 
     if (username == null || username.isBlank()) {
@@ -63,6 +67,30 @@ public boolean login(String username, String password) {
 		memberRepository.deleteById(id);
 	}
 	
+	// 탈퇴 회원 복구
+	public boolean restoreMember(Long id) {
+
+	    Optional<Member> memberOpt = memberRepository.findById(id);
+
+	    if (memberOpt.isEmpty()) {
+	        return false;
+	    }
+
+	    Member member = memberOpt.get();
+
+	    // 이미 정상 회원이면 복구할 필요 없음
+	    if (!member.isWithdrawn()) {
+	        return false;
+	    }
+
+	    // 탈퇴 상태 해제
+	    member.setWithdrawn(false);
+
+	    memberRepository.save(member);
+
+	    return true;
+	}
+	
 	// 전체 리뷰 조회
 	public List<Review> findAllReviews() {
 	    return reviewService.findAll();
@@ -71,6 +99,41 @@ public boolean login(String username, String password) {
 	// 리뷰 삭제
 	public void deleteReview(Long id) {
 	    reviewRepository.deleteById(id);
+	}
+
+	// 맛집 좋아요 수
+	public long getLikeCount() {
+	    return restaurantReactionRepository.countByReactionType("LIKE");
+	}
+
+	// 맛집 싫어요 수
+	public long getDislikeCount() {
+	    return restaurantReactionRepository.countByReactionType("DISLIKE");
+	}
+
+	// 관광지 리뷰 좋아요 수
+	public long getTourLikeCount() {
+	    return tourReviewRepository.getTotalLikeCount();
+	}
+
+	// 관광지 리뷰 싫어요 수
+	public long getTourDislikeCount() {
+	    return tourReviewRepository.getTotalDislikeCount();
+	}
+	
+	// 전체 회원 수
+	public long getMemberCount() {
+	    return memberRepository.count();
+	}
+
+	// 전체 리뷰 수
+	public long getReviewCount() {
+	    return reviewRepository.count();
+	}
+
+	// 탈퇴 회원 수
+	public long getWithdrawnMemberCount() {
+	    return memberRepository.findByWithdrawnTrue().size();
 	}
 
 }
