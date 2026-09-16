@@ -1420,30 +1420,78 @@ function loadRestaurantReviews() {
         })
         .then(data => {
             container.innerHTML = "";
+
             if (!data || data.length === 0) {
                 container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
                 return;
             }
 
             data.slice().reverse().forEach(rev => {
+
+                // ★ 이 부분은 기존 삭제회원 처리 그대로 유지
                 const isDeletedUser = rev.username === "탈퇴한 회원";
-                const userDisplayName = isDeletedUser ? "(탈퇴한 회원)" : rev.username;
+
+                // 일반 회원은 닉네임 표시
+                const userDisplayName = isDeletedUser ? "(탈퇴한 회원)" : rev.nickname;
+
                 const userColor = isDeletedUser ? "#94a3b8" : "#1e293b";
 
+                // 리뷰 작성 시간
+                let dateDisplay = "";
+
+                if (rev.createdAt) {
+                    if (Array.isArray(rev.createdAt)) {
+                        dateDisplay =
+                            `${rev.createdAt[0]}.` +
+                            `${String(rev.createdAt[1]).padStart(2, '0')}.` +
+                            `${String(rev.createdAt[2]).padStart(2, '0')} ` +
+                            `${String(rev.createdAt[3] || 0).padStart(2, '0')}:` +
+                            `${String(rev.createdAt[4] || 0).padStart(2, '0')}`;
+                    } else {
+                        dateDisplay =
+                            String(rev.createdAt)
+                                .replace('T', ' ')
+                                .substring(0, 16);
+                    }
+                }
+
                 const div = document.createElement("div");
-                div.style.cssText = "background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; color: #334155; line-height: 1.4; margin-bottom: 6px;";
+
+                div.style.cssText =
+                    "background: #f1f5f9; " +
+                    "padding: 10px 14px; " +
+                    "border-radius: 8px; " +
+                    "font-size: 0.88rem; " +
+                    "color: #334155; " +
+                    "line-height: 1.4; " +
+                    "margin-bottom: 6px;";
+
                 div.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <strong style="color: ${userColor}; font-weight: ${isDeletedUser ? 'normal' : 'bold'};">💬 ${userDisplayName}</strong>
+                        <strong style="color: ${userColor}; font-weight: ${isDeletedUser ? 'normal' : 'bold'};">
+                            💬 ${userDisplayName}
+                        </strong>
+
+                        <span style="font-size: 0.75rem; color: #94a3b8;">
+                            ${dateDisplay}
+                        </span>
                     </div>
-                    <p style="margin: 0; color: #475569;">${rev.content}</p>
+
+                    <p style="margin: 0; color: #475569;">
+                        ${rev.content}
+                    </p>
                 `;
+
                 container.appendChild(div);
             });
         })
         .catch(err => {
             console.error("맛집 리뷰 조회 오류:", err);
-            container.innerHTML = `<p style="text-align: center; color: red; font-size: 0.85rem;">리뷰를 불러오지 못했습니다.</p>`;
+
+            container.innerHTML =
+                `<p style="text-align: center; color: red; font-size: 0.85rem;">
+                    리뷰를 불러오지 못했습니다.
+                </p>`;
         });
 }
 
@@ -2371,4 +2419,4 @@ function updatePlaylistPosition() {
 
 window.addEventListener("scroll", updatePlaylistPosition);
 window.addEventListener("resize", updatePlaylistPosition);
-window.addEventListener("load", updatePlaylistPosition);
+window.addEventListener("load", updatePlaylistPosition);ㄴ
