@@ -1,4 +1,4 @@
-package com.yse.dev.review;
+package com.yse.dev.review.Service;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -13,9 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import com.yse.dev.Member.MemberRepository; // 1. 회원 검증용 리포지토리 추가
-import com.yse.dev.review.Review;
-import com.yse.dev.review.ReviewRepository;
+import com.yse.dev.member.Entity.MemberRepository;
+import com.yse.dev.review.Entity.Review;
+import com.yse.dev.review.Entity.ReviewRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class ReviewService {
 
     private final ReviewRepository reviewRepository;
-    private final MemberRepository memberRepository; // 2. 회원 탈퇴 여부 체크용 주입
+    private final MemberRepository memberRepository;
 
     @Value("${gemini.api.key}")
     private String apikey;
@@ -56,10 +56,16 @@ public class ReviewService {
                     "부적절한 내용이 포함되어있어 리뷰를 등록할 수 없습니다.");
         }
 
+        // username을 이용해서 회원의 닉네임 가져오기
+        String nickname = memberRepository.findByUsername(username)
+                .map(member -> member.getNickname())
+                .orElse(null);
+
         Review review = Review.builder()
                 .placeId(placeId)
                 .content(content.trim())
                 .username(username)
+                .nickname(nickname)
                 .restaurantName(restaurantName)
                 .restaurantAddress(restaurantAddress)
                 .restaurantUrl(restaurantUrl)
@@ -121,8 +127,8 @@ public class ReviewService {
 
         return "리뷰가 삭제되었습니다.";
     }
-    
- // 관리자 리뷰 상태 변경
+
+    // 관리자 리뷰 상태 변경
     public void updateReviewStatus(Long reviewId, String status) {
 
         Review review = reviewRepository.findById(reviewId)
@@ -140,7 +146,6 @@ public class ReviewService {
 
         reviewRepository.save(review);
     }
-    
 
     private void checkForbiddenWords(String content) {
         String cleanedContent =
@@ -227,10 +232,13 @@ public class ReviewService {
     // 4. 전체 리뷰 조회 (탈퇴 회원 마스킹 적용)
     public List<Review> findAll() {
         List<Review> reviews = reviewRepository.findAll();
+
         reviews.forEach(review -> {
             memberRepository.findByUsername(review.getUsername())
                     .ifPresentOrElse(
                             member -> {
+                                review.setNickname(member.getNickname());
+
                                 if (member.isWithdrawn()) {
                                     review.setUsername("탈퇴한 회원");
                                 }
@@ -238,25 +246,39 @@ public class ReviewService {
                             () -> review.setUsername("탈퇴한 회원")
                     );
         });
+
         return reviews;
     }
 
     // 5. 특정 사용자의 리뷰 조회
     public List<Review> findMyReviews(String username) {
-        return reviewRepository.findByUsername(username);
+        List<Review> reviews =
+                reviewRepository.findByUsername(username);
+
+        reviews.forEach(review -> {
+            memberRepository.findByUsername(review.getUsername())
+                    .ifPresent(member ->
+                            review.setNickname(member.getNickname()));
+        });
+
+        return reviews;
     }
 
     // 6. 특정 맛집의 리뷰 목록 조회 (탈퇴 회원 마스킹 적용 핵심)
     public List<Review> getReviewsByplaceId(String placeId) {
-        List<Review> reviews = reviewRepository.findByPlaceId(placeId);
+        List<Review> reviews =
+                reviewRepository.findByPlaceId(placeId);
 
-        reviews.removeIf(review -> "HIDDEN".equals(review.getStatus()));        
+        reviews.removeIf(review ->
+                "HIDDEN".equals(review.getStatus()));
 
         // 작성자가 member 테이블에 없으면 화면에 "탈퇴한 회원"으로 출력
         reviews.forEach(review -> {
             memberRepository.findByUsername(review.getUsername())
                     .ifPresentOrElse(
                             member -> {
+                                review.setNickname(member.getNickname());
+
                                 if (member.isWithdrawn()) {
                                     review.setUsername("탈퇴한 회원");
                                 }
