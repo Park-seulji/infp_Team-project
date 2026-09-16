@@ -1,21 +1,21 @@
-package com.yse.dev.admin.service;
+package com.yse.dev.admin.Service;
 
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.yse.dev.Member.Member;
-import com.yse.dev.Member.MemberRepository;
 import com.yse.dev.TourReview.Entity.TourReview;
 import com.yse.dev.TourReview.Entity.TourReviewRepository;
 import com.yse.dev.TourReview.Reaction.TourReactionRepository;
 import com.yse.dev.admin.Entity.Admin;
 import com.yse.dev.admin.Entity.AdminRepository;
-import com.yse.dev.review.Review;
-import com.yse.dev.review.ReviewRepository;
-import com.yse.dev.review.ReviewService;
-import com.yse.dev.review.Restaurant.RestaurantReactionRepository;
+import com.yse.dev.member.Entity.Member;
+import com.yse.dev.member.Entity.MemberRepository;
+import com.yse.dev.review.Entity.RestaurantReactionRepository;
+import com.yse.dev.review.Entity.Review;
+import com.yse.dev.review.Entity.ReviewRepository;
+import com.yse.dev.review.Service.ReviewService;
 
 import lombok.RequiredArgsConstructor;
 
