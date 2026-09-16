@@ -770,7 +770,7 @@ function renderModalTourList(tours) {
 		        `;
 
 
-loadTourReactions(tour.id);
+        loadTourReactions(tour.id);
 
         card.onclick = () => {
             modalMap.panTo(tourPos);
@@ -825,26 +825,26 @@ function toggleTourReaction(event, spotId, reactionType) {
         },
         body: JSON.stringify(payload)
     })
-    .then(async res => {
-        if (!res.ok) {
-            const message = await res.text();
-            throw new Error(
-                message || "관광지 반응 처리에 실패했습니다."
-            );
-        }
+        .then(async res => {
+            if (!res.ok) {
+                const message = await res.text();
+                throw new Error(
+                    message || "관광지 반응 처리에 실패했습니다."
+                );
+            }
 
-        return res.json();
-    })
-    .then(() => {
-        loadTourReactions(spotId);
-    })
-    .catch(err => {
-        console.error("관광지 좋아요/싫어요 오류:", err);
-        alert(
-            err.message ||
-            "좋아요/싫어요 처리 중 오류가 발생했습니다."
-        );
-    });
+            return res.json();
+        })
+        .then(() => {
+            loadTourReactions(spotId);
+        })
+        .catch(err => {
+            console.error("관광지 좋아요/싫어요 오류:", err);
+            alert(
+                err.message ||
+                "좋아요/싫어요 처리 중 오류가 발생했습니다."
+            );
+        });
 }
 
 function loadTourReactions(spotId) {
@@ -1520,8 +1520,8 @@ function submitRestaurantReview() {
             if (!res.ok) throw new Error(await res.text());
             return res.text();
         })
-        .then(() => {
-            alert("리뷰가 정상적으로 등록되었습니다!");
+        .then(msg => {
+            alert(msg); // 백엔드에서 보낸 상태별 메시지 출력
             input.value = "";
             loadRestaurantReviews();
         })
@@ -2419,4 +2419,4 @@ function updatePlaylistPosition() {
 
 window.addEventListener("scroll", updatePlaylistPosition);
 window.addEventListener("resize", updatePlaylistPosition);
-window.addEventListener("load", updatePlaylistPosition);ㄴ
+window.addEventListener("load", updatePlaylistPosition); ㄴ
