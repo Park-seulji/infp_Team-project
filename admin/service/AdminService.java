@@ -12,12 +12,15 @@ import com.yse.dev.Member.Member;
 import com.yse.dev.Member.MemberRepository;
 import com.yse.dev.TourReview.Entity.TourReview;
 import com.yse.dev.TourReview.Entity.TourReviewRepository;
+import com.yse.dev.TourReview.Reaction.TourReaction;
 import com.yse.dev.TourReview.Reaction.TourReactionRepository;
 import com.yse.dev.admin.Entity.Admin;
 import com.yse.dev.admin.Entity.AdminRepository;
+import com.yse.dev.admin.ReactionStats.ReactionStats;
 import com.yse.dev.review.Review;
 import com.yse.dev.review.ReviewRepository;
 import com.yse.dev.review.ReviewService;
+import com.yse.dev.review.Restaurant.RestaurantReaction;
 import com.yse.dev.review.Restaurant.RestaurantReactionRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -269,7 +272,142 @@ public class AdminService {
         return tourReactionRepository.countByReactionType("DISLIKE");
     }
 
+ // 맛집별 좋아요 통계
+    public List<ReactionStats> getRestaurantLikeStats() {
 
+        return restaurantReactionRepository.findAll()
+            .stream()
+            .filter(r -> "LIKE".equals(r.getReactionType()))
+            .filter(r -> r.getRestaurantName() != null
+                    && !r.getRestaurantName().isBlank())
+            .collect(
+                java.util.stream.Collectors.groupingBy(
+                    RestaurantReaction::getPlaceId,
+                    java.util.stream.Collectors.toList()
+                )
+            )
+            .entrySet()
+            .stream()
+            .map(entry -> {
+
+                RestaurantReaction reaction = entry.getValue().get(0);
+
+                return new ReactionStats(
+                    entry.getKey(),
+                    reaction.getRestaurantName(),
+                    entry.getValue().size()
+                );
+            })
+            .sorted(
+                java.util.Comparator.comparingLong(
+                    ReactionStats::getCount
+                ).reversed()
+            )
+            .toList();
+    }
+    
+ // 관광지별 좋아요 통계
+    public List<ReactionStats> getTourLikeStats() {
+
+        return tourReactionRepository.findAll()
+            .stream()
+            .filter(r -> "LIKE".equals(r.getReactionType()))
+            .filter(r -> r.getSpotName() != null
+                    && !r.getSpotName().isBlank())
+            .collect(
+                java.util.stream.Collectors.groupingBy(
+                    TourReaction::getSpotId,
+                    java.util.stream.Collectors.toList()
+                )
+            )
+            .entrySet()
+            .stream()
+            .map(entry -> {
+
+                TourReaction reaction = entry.getValue().get(0);
+
+                return new ReactionStats(
+                    entry.getKey(),
+                    reaction.getSpotName(),
+                    entry.getValue().size()
+                );
+            })
+            .sorted(
+                java.util.Comparator.comparingLong(
+                    ReactionStats::getCount
+                ).reversed()
+            )
+            .toList();
+    }
+    
+ // 맛집별 싫어요 통계
+    public List<ReactionStats> getRestaurantDislikeStats() {
+
+        return restaurantReactionRepository.findAll()
+            .stream()
+            .filter(r -> "DISLIKE".equals(r.getReactionType()))
+            .filter(r -> r.getRestaurantName() != null
+                    && !r.getRestaurantName().isBlank())
+            .collect(
+                java.util.stream.Collectors.groupingBy(
+                    RestaurantReaction::getPlaceId,
+                    java.util.stream.Collectors.toList()
+                )
+            )
+            .entrySet()
+            .stream()
+            .map(entry -> {
+
+                RestaurantReaction reaction = entry.getValue().get(0);
+
+                return new ReactionStats(
+                    entry.getKey(),
+                    reaction.getRestaurantName(),
+                    entry.getValue().size()
+                );
+            })
+            .sorted(
+                java.util.Comparator.comparingLong(
+                    ReactionStats::getCount
+                ).reversed()
+            )
+            .toList();
+    }
+
+ // 관광지별 싫어요 통계
+    public List<ReactionStats> getTourDislikeStats() {
+
+        return tourReactionRepository.findAll()
+            .stream()
+            .filter(r -> "DISLIKE".equals(r.getReactionType()))
+            .filter(r -> r.getSpotName() != null
+                    && !r.getSpotName().isBlank())
+            .collect(
+                java.util.stream.Collectors.groupingBy(
+                    TourReaction::getSpotId,
+                    java.util.stream.Collectors.toList()
+                )
+            )
+            .entrySet()
+            .stream()
+            .map(entry -> {
+
+                TourReaction reaction = entry.getValue().get(0);
+
+                return new ReactionStats(
+                    entry.getKey(),
+                    reaction.getSpotName(),
+                    entry.getValue().size()
+                );
+            })
+            .sorted(
+                java.util.Comparator.comparingLong(
+                    ReactionStats::getCount
+                ).reversed()
+            )
+            .toList();
+    }
+    
     // =========================
     // 관리자 대시보드 통계
     // =========================
