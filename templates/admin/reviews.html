@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <head>
 
 <meta charset="UTF-8">
+
 <title>리뷰 관리</title>
 
 <style>
@@ -61,13 +61,13 @@
        테이블 기본
        ================================ */
 
-	   table {
-	       width: 100%;
-	       min-width: 1000px;
-	       table-layout: fixed;
-	       border-collapse: collapse;
-	       background-color: white;
-	   }
+    table {
+        width: 100%;
+        min-width: 1000px;
+        table-layout: fixed;
+        border-collapse: collapse;
+        background-color: white;
+    }
 
     th,
     td {
@@ -197,6 +197,17 @@
         border-radius: 5px;
         background-color: white;
         cursor: pointer;
+    }
+
+    /* ================================
+       숨김 사유
+       ================================ */
+
+    .hidden-reason {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #d9534f;
+        word-break: break-word;
     }
 
     /* ================================
@@ -351,12 +362,12 @@
         line-height: 1.6;
     }
 
-	.table-scroll {
-	    width: 100%;
-	    overflow-x: auto;
-	    overflow-y: hidden;
-	}
-	
+    .table-scroll {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
 </style>
 
 </head>
@@ -364,7 +375,6 @@
 <body>
 
 <div class="container">
-
 
 <!-- ================================
      상단
@@ -390,7 +400,9 @@
 
     <button class="back-btn"
             onclick="goToDashboard()">
+
         관리자 대시보드
+
     </button>
 
 </div>
@@ -413,11 +425,13 @@
 </div>
 
 <div class="table-scroll">
+
 <table th:if="${!#lists.isEmpty(reviews)}">
 
     <thead>
 
     <tr>
+
         <th>번호</th>
         <th>작성자</th>
         <th>식당명</th>
@@ -425,6 +439,7 @@
         <th>리뷰 내용</th>
         <th>상태</th>
         <th>관리</th>
+
     </tr>
 
     </thead>
@@ -472,6 +487,9 @@
 
         </td>
 
+
+        <!-- 맛집 리뷰 상태 -->
+
         <td>
 
             <select class="review-status"
@@ -495,7 +513,17 @@
 
             </select>
 
+            <!-- 숨김 사유 -->
+
+            <div class="hidden-reason"
+                 th:if="${review.status == 'HIDDEN' && review.hiddenReason != null}"
+                 th:text="'사유: ' + ${review.hiddenReason}">
+            </div>
+
         </td>
+
+
+        <!-- 삭제 -->
 
         <td>
 
@@ -511,15 +539,19 @@
     </tbody>
 
 </table>
-</div>
 
+</div>
 
 
 <div class="empty"
      th:if="${#lists.isEmpty(reviews)}">
+
     등록된 맛집 리뷰가 없습니다.
+
 </div>
 
+
+<!-- 맛집 페이지네이션 -->
 
 <div id="restaurant-pagination"
      class="pagination">
@@ -543,12 +575,14 @@
 </div>
 
 <div class="table-scroll">
+
 <table class="tour-table"
        th:if="${!#lists.isEmpty(tourReviews)}">
 
     <thead>
 
     <tr>
+
         <th>번호</th>
         <th>작성자</th>
         <th>관광지명</th>
@@ -556,6 +590,7 @@
         <th>리뷰 내용</th>
         <th>상태</th>
         <th>관리</th>
+
     </tr>
 
     </thead>
@@ -603,6 +638,9 @@
 
         </td>
 
+
+        <!-- 관광지 리뷰 상태 -->
+
         <td>
 
             <select class="review-status"
@@ -628,10 +666,13 @@
 
         </td>
 
+
+        <!-- 삭제 -->
+
         <td>
 
             <button class="delete-btn"
-                    th:onclick="'deleteTourReview(' + ${review.id} + ')'">
+                    th:onclick="'deleteTourReview(' + ${review.id} ')'">
                 삭제
             </button>
 
@@ -642,20 +683,27 @@
     </tbody>
 
 </table>
+
 </div>
 
 
 <div class="empty"
      th:if="${#lists.isEmpty(tourReviews)}">
+
     등록된 관광지 리뷰가 없습니다.
+
 </div>
 
+
+<!-- 관광지 페이지네이션 -->
 
 <div id="tour-pagination"
      class="pagination">
 </div>
 
+
 </div>
+
 
 <!-- ================================
      리뷰 상세 모달
@@ -664,140 +712,88 @@
 <div id="reviewModal"
      class="review-modal">
 
-<div class="review-modal-content">
+    <div class="review-modal-content">
 
-    <div class="review-modal-header">
+        <div class="review-modal-header">
 
-        <h3 id="reviewModalTitle">
-            리뷰 상세
-        </h3>
+            <h3 id="reviewModalTitle">
+                리뷰 상세
+            </h3>
 
-        <button class="modal-close"
-                type="button"
-                onclick="closeReviewModal()">
-            ×
-        </button>
+            <button class="modal-close"
+                    type="button"
+                    onclick="closeReviewModal()">
+                ×
+            </button>
 
-    </div>
+        </div>
 
-    <div id="reviewModalBody"
-         class="review-modal-body">
+        <div id="reviewModalBody"
+             class="review-modal-body">
+        </div>
+
     </div>
 
 </div>
 
-</div>
 
 <script>
 
-    // ================================
-    // 한 페이지에 표시할 리뷰 수
-    // ================================
+// ================================
+// 한 페이지에 표시할 리뷰 수
+// ================================
 
-    const REVIEWS_PER_PAGE = 10;
-
-
-    // ================================
-    // 현재 페이지
-    // ================================
-
-    let restaurantCurrentPage = 1;
-    let tourCurrentPage = 1;
+const REVIEWS_PER_PAGE = 10;
 
 
-    // ================================
-    // 대시보드 이동
-    // ================================
+// ================================
+// 현재 페이지
+// ================================
 
-    function goToDashboard() {
+let restaurantCurrentPage = 1;
+let tourCurrentPage = 1;
 
-        location.href = "/api/admin/dashboard";
 
+// ================================
+// 대시보드 이동
+// ================================
+
+function goToDashboard() {
+
+    location.href = "/api/admin/dashboard";
+
+}
+
+
+// ================================
+// 맛집 리뷰 페이지네이션
+// ================================
+
+function setupRestaurantPagination() {
+
+    const tbody =
+        document.getElementById("restaurant-review-body");
+
+    const pagination =
+        document.getElementById("restaurant-pagination");
+
+    if (!tbody || !pagination) {
+        return;
     }
 
+    const rows =
+        Array.from(tbody.querySelectorAll("tr"));
 
-    // ================================
-    // 맛집 리뷰 페이지네이션
-    // ================================
-
-    function setupRestaurantPagination() {
-
-        const tbody =
-            document.getElementById("restaurant-review-body");
-
-        const pagination =
-            document.getElementById("restaurant-pagination");
-
-        if (!tbody || !pagination) {
-            return;
-        }
-
-        const rows =
-            Array.from(tbody.querySelectorAll("tr"));
-
-        const totalPages =
-            Math.ceil(rows.length / REVIEWS_PER_PAGE);
-
-        if (totalPages <= 1) {
-
-            pagination.innerHTML = "";
-
-            rows.forEach(row => {
-                row.style.display = "";
-            });
-
-            rows.forEach((row, index) => {
-
-                const numberCell =
-                    row.querySelector(".review-number");
-
-                if (numberCell) {
-                    numberCell.textContent = index + 1;
-                }
-
-            });
-
-            return;
-        }
-
-        renderRestaurantPage(1);
-    }
+    const totalPages =
+        Math.ceil(rows.length / REVIEWS_PER_PAGE);
 
 
-    function renderRestaurantPage(page) {
+    // 리뷰가 10개 이하이면 전부 표시
+    if (totalPages <= 1) {
 
-        const tbody =
-            document.getElementById("restaurant-review-body");
+        pagination.innerHTML = "";
 
-        const pagination =
-            document.getElementById("restaurant-pagination");
-
-        if (!tbody || !pagination) {
-            return;
-        }
-
-        const rows =
-            Array.from(tbody.querySelectorAll("tr"));
-
-        const totalPages =
-            Math.ceil(rows.length / REVIEWS_PER_PAGE);
-
-        restaurantCurrentPage = page;
-
-
-        rows.forEach(row => {
-            row.style.display = "none";
-        });
-
-
-        const start =
-            (page - 1) * REVIEWS_PER_PAGE;
-
-        const end =
-            start + REVIEWS_PER_PAGE;
-
-
-        rows.slice(start, end).forEach((row, index) => {
+        rows.forEach((row, index) => {
 
             row.style.display = "";
 
@@ -807,168 +803,204 @@
             if (numberCell) {
 
                 numberCell.textContent =
-                    start + index + 1;
+                    index + 1;
 
             }
 
         });
 
+        return;
+    }
+
+
+    renderRestaurantPage(1);
+
+}
+
+
+// ================================
+// 맛집 리뷰 페이지 표시
+// ================================
+
+function renderRestaurantPage(page) {
+
+    const tbody =
+        document.getElementById("restaurant-review-body");
+
+    const pagination =
+        document.getElementById("restaurant-pagination");
+
+    if (!tbody || !pagination) {
+        return;
+    }
+
+    const rows =
+        Array.from(tbody.querySelectorAll("tr"));
+
+    const totalPages =
+        Math.ceil(rows.length / REVIEWS_PER_PAGE);
+
+
+    if (totalPages === 0) {
+        pagination.innerHTML = "";
+        return;
+    }
+
+
+    if (page < 1) {
+        page = 1;
+    }
+
+    if (page > totalPages) {
+        page = totalPages;
+    }
+
+
+    restaurantCurrentPage = page;
+
+
+    // 전체 숨기기
+
+    rows.forEach(row => {
+
+        row.style.display = "none";
+
+    });
+
+
+    // 현재 페이지 계산
+
+    const start =
+        (page - 1) * REVIEWS_PER_PAGE;
+
+    const end =
+        start + REVIEWS_PER_PAGE;
+
+
+    // 현재 페이지 리뷰만 표시
+
+    rows.slice(start, end).forEach((row, index) => {
+
+        row.style.display = "";
+
+        const numberCell =
+            row.querySelector(".review-number");
+
+        if (numberCell) {
+
+            numberCell.textContent =
+                start + index + 1;
+
+        }
+
+    });
+
+
+    // 페이지 버튼 초기화
+
+    pagination.innerHTML = "";
+
+
+    // 이전 버튼
+
+    const prevButton =
+        document.createElement("button");
+
+    prevButton.textContent = "‹";
+
+    prevButton.disabled =
+        page === 1;
+
+    prevButton.onclick = function() {
+
+        renderRestaurantPage(
+            restaurantCurrentPage - 1
+        );
+
+    };
+
+    pagination.appendChild(prevButton);
+
+
+    // 숫자 버튼
+
+    for (let i = 1; i <= totalPages; i++) {
+
+        const button =
+            document.createElement("button");
+
+        button.textContent = i;
+
+        if (i === page) {
+
+            button.classList.add("active");
+
+        }
+
+        button.onclick = function() {
+
+            renderRestaurantPage(i);
+
+        };
+
+        pagination.appendChild(button);
+
+    }
+
+
+    // 다음 버튼
+
+    const nextButton =
+        document.createElement("button");
+
+    nextButton.textContent = "›";
+
+    nextButton.disabled =
+        page === totalPages;
+
+    nextButton.onclick = function() {
+
+        renderRestaurantPage(
+            restaurantCurrentPage + 1
+        );
+
+    };
+
+    pagination.appendChild(nextButton);
+
+}
+
+
+// ================================
+// 관광지 리뷰 페이지네이션
+// ================================
+
+function setupTourPagination() {
+
+    const tbody =
+        document.getElementById("tour-review-body");
+
+    const pagination =
+        document.getElementById("tour-pagination");
+
+    if (!tbody || !pagination) {
+        return;
+    }
+
+    const rows =
+        Array.from(tbody.querySelectorAll("tr"));
+
+    const totalPages =
+        Math.ceil(rows.length / REVIEWS_PER_PAGE);
+
+
+    // 리뷰가 10개 이하이면 전부 표시
+
+    if (totalPages <= 1) {
 
         pagination.innerHTML = "";
 
-
-        const prevButton =
-            document.createElement("button");
-
-        prevButton.textContent = "‹";
-
-        prevButton.disabled =
-            page === 1;
-
-        prevButton.onclick = function() {
-
-            if (restaurantCurrentPage > 1) {
-
-                renderRestaurantPage(
-                    restaurantCurrentPage - 1
-                );
-
-            }
-
-        };
-
-        pagination.appendChild(prevButton);
-
-
-        for (let i = 1; i <= totalPages; i++) {
-
-            const button =
-                document.createElement("button");
-
-            button.textContent = i;
-
-            if (i === page) {
-                button.classList.add("active");
-            }
-
-            button.onclick = function() {
-
-                renderRestaurantPage(i);
-
-            };
-
-            pagination.appendChild(button);
-
-        }
-
-
-        const nextButton =
-            document.createElement("button");
-
-        nextButton.textContent = "›";
-
-        nextButton.disabled =
-            page === totalPages;
-
-        nextButton.onclick = function() {
-
-            if (restaurantCurrentPage < totalPages) {
-
-                renderRestaurantPage(
-                    restaurantCurrentPage + 1
-                );
-
-            }
-
-        };
-
-        pagination.appendChild(nextButton);
-
-    }
-
-
-    // ================================
-    // 관광지 리뷰 페이지네이션
-    // ================================
-
-    function setupTourPagination() {
-
-        const tbody =
-            document.getElementById("tour-review-body");
-
-        const pagination =
-            document.getElementById("tour-pagination");
-
-        if (!tbody || !pagination) {
-            return;
-        }
-
-        const rows =
-            Array.from(tbody.querySelectorAll("tr"));
-
-        const totalPages =
-            Math.ceil(rows.length / REVIEWS_PER_PAGE);
-
-        if (totalPages <= 1) {
-
-            pagination.innerHTML = "";
-
-            rows.forEach(row => {
-                row.style.display = "";
-            });
-
-            rows.forEach((row, index) => {
-
-                const numberCell =
-                    row.querySelector(".review-number");
-
-                if (numberCell) {
-                    numberCell.textContent = index + 1;
-                }
-
-            });
-
-            return;
-        }
-
-        renderTourPage(1);
-    }
-
-
-    function renderTourPage(page) {
-
-        const tbody =
-            document.getElementById("tour-review-body");
-
-        const pagination =
-            document.getElementById("tour-pagination");
-
-        if (!tbody || !pagination) {
-            return;
-        }
-
-        const rows =
-            Array.from(tbody.querySelectorAll("tr"));
-
-        const totalPages =
-            Math.ceil(rows.length / REVIEWS_PER_PAGE);
-
-        tourCurrentPage = page;
-
-
-        rows.forEach(row => {
-            row.style.display = "none";
-        });
-
-
-        const start =
-            (page - 1) * REVIEWS_PER_PAGE;
-
-        const end =
-            start + REVIEWS_PER_PAGE;
-
-
-        rows.slice(start, end).forEach((row, index) => {
+        rows.forEach((row, index) => {
 
             row.style.display = "";
 
@@ -978,417 +1010,520 @@
             if (numberCell) {
 
                 numberCell.textContent =
-                    start + index + 1;
+                    index + 1;
 
             }
 
         });
 
+        return;
+    }
 
+
+    renderTourPage(1);
+
+}
+
+
+// ================================
+// 관광지 리뷰 페이지 표시
+// ================================
+
+function renderTourPage(page) {
+
+    const tbody =
+        document.getElementById("tour-review-body");
+
+    const pagination =
+        document.getElementById("tour-pagination");
+
+    if (!tbody || !pagination) {
+        return;
+    }
+
+    const rows =
+        Array.from(tbody.querySelectorAll("tr"));
+
+    const totalPages =
+        Math.ceil(rows.length / REVIEWS_PER_PAGE);
+
+
+    if (totalPages === 0) {
         pagination.innerHTML = "";
+        return;
+    }
 
 
-        const prevButton =
+    if (page < 1) {
+        page = 1;
+    }
+
+    if (page > totalPages) {
+        page = totalPages;
+    }
+
+
+    tourCurrentPage = page;
+
+
+    // 전체 숨기기
+
+    rows.forEach(row => {
+
+        row.style.display = "none";
+
+    });
+
+
+    const start =
+        (page - 1) * REVIEWS_PER_PAGE;
+
+    const end =
+        start + REVIEWS_PER_PAGE;
+
+
+    // 현재 페이지 리뷰만 표시
+
+    rows.slice(start, end).forEach((row, index) => {
+
+        row.style.display = "";
+
+        const numberCell =
+            row.querySelector(".review-number");
+
+        if (numberCell) {
+
+            numberCell.textContent =
+                start + index + 1;
+
+        }
+
+    });
+
+
+    // 페이지 버튼 초기화
+
+    pagination.innerHTML = "";
+
+
+    // 이전 버튼
+
+    const prevButton =
+        document.createElement("button");
+
+    prevButton.textContent = "‹";
+
+    prevButton.disabled =
+        page === 1;
+
+    prevButton.onclick = function() {
+
+        renderTourPage(
+            tourCurrentPage - 1
+        );
+
+    };
+
+    pagination.appendChild(prevButton);
+
+
+    // 숫자 버튼
+
+    for (let i = 1; i <= totalPages; i++) {
+
+        const button =
             document.createElement("button");
 
-        prevButton.textContent = "‹";
+        button.textContent = i;
 
-        prevButton.disabled =
-            page === 1;
+        if (i === page) {
 
-        prevButton.onclick = function() {
+            button.classList.add("active");
 
-            if (tourCurrentPage > 1) {
+        }
 
-                renderTourPage(
-                    tourCurrentPage - 1
-                );
+        button.onclick = function() {
 
-            }
+            renderTourPage(i);
 
         };
 
-        pagination.appendChild(prevButton);
-
-
-        for (let i = 1; i <= totalPages; i++) {
-
-            const button =
-                document.createElement("button");
-
-            button.textContent = i;
-
-            if (i === page) {
-                button.classList.add("active");
-            }
-
-            button.onclick = function() {
-
-                renderTourPage(i);
-
-            };
-
-            pagination.appendChild(button);
-
-        }
-
-
-        const nextButton =
-            document.createElement("button");
-
-        nextButton.textContent = "›";
-
-        nextButton.disabled =
-            page === totalPages;
-
-        nextButton.onclick = function() {
-
-            if (tourCurrentPage < totalPages) {
-
-                renderTourPage(
-                    tourCurrentPage + 1
-                );
-
-            }
-
-        };
-
-        pagination.appendChild(nextButton);
+        pagination.appendChild(button);
 
     }
 
 
-    // ================================
-    // 맛집 리뷰 상태 변경
-    // ================================
+    // 다음 버튼
 
-    async function updateReviewStatus(select) {
+    const nextButton =
+        document.createElement("button");
 
-        const reviewId =
-            select.dataset.id;
+    nextButton.textContent = "›";
 
-        const status =
-            select.value;
+    nextButton.disabled =
+        page === totalPages;
 
+    nextButton.onclick = function() {
 
-        try {
+        renderTourPage(
+            tourCurrentPage + 1
+        );
 
-            const response =
-                await fetch(
-                    `/api/admin/reviews/${reviewId}/status`,
-                    {
-                        method: "PUT",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            status: status
-                        })
-                    }
-                );
+    };
+
+    pagination.appendChild(nextButton);
+
+}
 
 
-            if (!response.ok) {
+// ================================
+// 맛집 리뷰 상태 변경
+// ================================
 
-                const message =
-                    await response.text();
+async function updateReviewStatus(select) {
 
-                throw new Error(message);
+    const reviewId =
+        select.dataset.id;
 
-            }
-
-
-            alert("맛집 리뷰 상태가 변경되었습니다.");
-
-
-        } catch (error) {
-
-            console.error(error);
-
-            alert("맛집 리뷰 상태 변경에 실패했습니다.");
-
-        }
-
-    }
+    const status =
+        select.value;
 
 
-    // ================================
-    // 관광지 리뷰 상태 변경
-    // ================================
+    try {
 
-    async function updateTourReviewStatus(select) {
+        const response =
+            await fetch(
+                `/api/admin/reviews/${reviewId}/status`,
+                {
+                    method: "PUT",
 
-        const reviewId =
-            select.dataset.id;
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
 
-        const status =
-            select.value;
-
-
-        try {
-
-            const response =
-                await fetch(
-                    `/api/admin/tour-reviews/${reviewId}/status`,
-                    {
-                        method: "PUT",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            status: status
-                        })
-                    }
-                );
-
-
-            if (!response.ok) {
-
-                const message =
-                    await response.text();
-
-                throw new Error(message);
-
-            }
-
-
-            alert("관광지 리뷰 상태가 변경되었습니다.");
-
-
-        } catch (error) {
-
-            console.error(error);
-
-            alert("관광지 리뷰 상태 변경에 실패했습니다.");
-
-        }
-
-    }
-
-
-    // ================================
-    // 리뷰 상세 보기
-    // ================================
-
-    function openReviewModal(title, content) {
-
-        const modal =
-            document.getElementById("reviewModal");
-
-        const modalTitle =
-            document.getElementById("reviewModalTitle");
-
-        const modalBody =
-            document.getElementById("reviewModalBody");
-
-
-        modalTitle.textContent =
-            title;
-
-        modalBody.textContent =
-            content;
-
-        modal.style.display =
-            "block";
-
-    }
-
-
-    function showReviewDetail(id) {
-
-        const contentElement =
-            document.getElementById(
-                "restaurant-review-content-" + id
+                    body: JSON.stringify({
+                        status: status
+                    })
+                }
             );
 
 
-        if (!contentElement) {
-            return;
+        if (!response.ok) {
+
+            const message =
+                await response.text();
+
+            throw new Error(message);
+
         }
 
 
-        openReviewModal(
-            "🍽️ 맛집 리뷰 상세",
-            contentElement.textContent.trim()
+        alert("맛집 리뷰 상태가 변경되었습니다.");
+
+        // 상태 변경 후 화면 갱신
+        location.reload();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "맛집 리뷰 상태 변경에 실패했습니다."
         );
 
     }
 
+}
 
-    function showTourReviewDetail(id) {
 
-        const contentElement =
-            document.getElementById(
-                "tour-review-content-" + id
+// ================================
+// 관광지 리뷰 상태 변경
+// ================================
+
+async function updateTourReviewStatus(select) {
+
+    const reviewId =
+        select.dataset.id;
+
+    const status =
+        select.value;
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/admin/tour-reviews/${reviewId}/status`,
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        status: status
+                    })
+                }
             );
 
 
-        if (!contentElement) {
-            return;
+        if (!response.ok) {
+
+            const message =
+                await response.text();
+
+            throw new Error(message);
+
         }
 
 
-        openReviewModal(
-            "🏞️ 관광지 리뷰 상세",
-            contentElement.textContent.trim()
+        alert("관광지 리뷰 상태가 변경되었습니다.");
+
+        // 상태 변경 후 화면 갱신
+        location.reload();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "관광지 리뷰 상태 변경에 실패했습니다."
         );
 
     }
 
+}
 
-    function closeReviewModal() {
+
+// ================================
+// 리뷰 상세 보기
+// ================================
+
+function openReviewModal(title, content) {
+
+    const modal =
+        document.getElementById("reviewModal");
+
+    const modalTitle =
+        document.getElementById("reviewModalTitle");
+
+    const modalBody =
+        document.getElementById("reviewModalBody");
+
+
+    modalTitle.textContent =
+        title;
+
+    modalBody.textContent =
+        content;
+
+    modal.style.display =
+        "block";
+
+}
+
+
+function showReviewDetail(id) {
+
+    const contentElement =
+        document.getElementById(
+            "restaurant-review-content-" + id
+        );
+
+
+    if (!contentElement) {
+        return;
+    }
+
+
+    openReviewModal(
+        "🍽️ 맛집 리뷰 상세",
+        contentElement.textContent.trim()
+    );
+
+}
+
+
+function showTourReviewDetail(id) {
+
+    const contentElement =
+        document.getElementById(
+            "tour-review-content-" + id
+        );
+
+
+    if (!contentElement) {
+        return;
+    }
+
+
+    openReviewModal(
+        "🏞️ 관광지 리뷰 상세",
+        contentElement.textContent.trim()
+    );
+
+}
+
+
+function closeReviewModal() {
+
+    const modal =
+        document.getElementById("reviewModal");
+
+    modal.style.display =
+        "none";
+
+}
+
+
+// ================================
+// 모달 바깥 영역 클릭 시 닫기
+// ================================
+
+window.addEventListener(
+    "click",
+    function(event) {
 
         const modal =
             document.getElementById("reviewModal");
 
-        modal.style.display =
-            "none";
+        if (event.target === modal) {
 
+            closeReviewModal();
+
+        }
+
+    }
+);
+
+
+// ================================
+// 맛집 리뷰 삭제
+// ================================
+
+function deleteReview(id) {
+
+    const confirmed =
+        confirm(
+            "정말 이 맛집 리뷰를 삭제하시겠습니까?"
+        );
+
+
+    if (!confirmed) {
+        return;
     }
 
 
-    // 모달 바깥 영역 클릭 시 닫기
-
-    window.addEventListener(
-        "click",
-        function(event) {
-
-            const modal =
-                document.getElementById("reviewModal");
-
-            if (event.target === modal) {
-
-                closeReviewModal();
-
-            }
-
+    fetch(
+        "/api/admin/reviews/" + id,
+        {
+            method: "DELETE"
         }
-    );
+    )
 
+    .then(response => {
 
-    // ================================
-    // 맛집 리뷰 삭제
-    // ================================
+        if (!response.ok) {
 
-    function deleteReview(id) {
-
-        const confirmed =
-            confirm(
-                "정말 이 맛집 리뷰를 삭제하시겠습니까?"
+            throw new Error(
+                "맛집 리뷰 삭제에 실패했습니다."
             );
 
-
-        if (!confirmed) {
-            return;
         }
 
+        return response.text();
 
-        fetch(
-            "/api/admin/reviews/" + id,
-            {
-                method: "DELETE"
-            }
-        )
+    })
 
-        .then(response => {
+    .then(message => {
 
-            if (!response.ok) {
+        alert(message);
 
-                throw new Error(
-                    "맛집 리뷰 삭제에 실패했습니다."
-                );
+        location.reload();
 
-            }
+    })
 
-            return response.text();
+    .catch(error => {
 
-        })
+        alert(error.message);
 
-        .then(message => {
+    });
 
-            alert(message);
+}
 
-            location.reload();
 
-        })
+// ================================
+// 관광지 리뷰 삭제
+// ================================
 
-        .catch(error => {
+function deleteTourReview(id) {
 
-            alert(error.message);
+    const confirmed =
+        confirm(
+            "정말 이 관광지 리뷰를 삭제하시겠습니까?"
+        );
 
-        });
 
+    if (!confirmed) {
+        return;
     }
 
 
-    // ================================
-    // 관광지 리뷰 삭제
-    // ================================
+    fetch(
+        "/api/admin/tour-reviews/" + id,
+        {
+            method: "DELETE"
+        }
+    )
 
-    function deleteTourReview(id) {
+    .then(response => {
 
-        const confirmed =
-            confirm(
-                "정말 이 관광지 리뷰를 삭제하시겠습니까?"
+        if (!response.ok) {
+
+            throw new Error(
+                "관광지 리뷰 삭제에 실패했습니다."
             );
 
-
-        if (!confirmed) {
-            return;
         }
 
+        return response.text();
 
-        fetch(
-            "/api/admin/tour-reviews/" + id,
-            {
-                method: "DELETE"
-            }
-        )
+    })
 
-        .then(response => {
+    .then(message => {
 
-            if (!response.ok) {
+        alert(message);
 
-                throw new Error(
-                    "관광지 리뷰 삭제에 실패했습니다."
-                );
+        location.reload();
 
-            }
+    })
 
-            return response.text();
+    .catch(error => {
 
-        })
+        alert(error.message);
 
-        .then(message => {
+    });
 
-            alert(message);
+}
 
-            location.reload();
 
-        })
+// ================================
+// 페이지 로딩 시 실행
+// ================================
 
-        .catch(error => {
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
 
-            alert(error.message);
+        setupRestaurantPagination();
 
-        });
+        setupTourPagination();
 
     }
-
-
-    // ================================
-    // 페이지 로딩 시 실행
-    // ================================
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        function() {
-
-            setupRestaurantPagination();
-            setupTourPagination();
-
-        }
-    );
+);
 
 </script>
 
