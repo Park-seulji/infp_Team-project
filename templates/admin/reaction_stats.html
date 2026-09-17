@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>반응 통계</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f6f8;
+            color: #333;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 50px auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .back-button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            background-color: #555;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back-button:hover {
+            opacity: 0.85;
+        }
+
+        .summary {
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .stats-table th,
+        .stats-table td {
+            padding: 16px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stats-table th {
+            background-color: #f0f1f3;
+            font-weight: bold;
+        }
+
+        .stats-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .rank {
+            width: 80px;
+            font-weight: bold;
+        }
+
+        .name {
+            text-align: left !important;
+        }
+
+        .count {
+            width: 150px;
+            font-weight: bold;
+        }
+
+        .empty {
+            background-color: white;
+            padding: 50px;
+            text-align: center;
+            border-radius: 10px;
+            color: #888;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 30px;
+        }
+
+        .pagination a,
+        .pagination span {
+            min-width: 38px;
+            padding: 9px 12px;
+            text-align: center;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .pagination a {
+            background-color: white;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .pagination a:hover {
+            background-color: #eee;
+        }
+
+        .pagination .current {
+            background-color: #333;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div class="title">
+
+            <!-- 맛집 -->
+            <span th:if="${target == 'restaurant' and reaction == 'LIKE'}">
+                🍴 맛집 좋아요 순위
+            </span>
+
+            <span th:if="${target == 'restaurant' and reaction == 'DISLIKE'}">
+                🍴 맛집 싫어요 순위
+            </span>
+
+            <!-- 관광지 -->
+            <span th:if="${target == 'tour' and reaction == 'LIKE'}">
+                🏞️ 관광지 좋아요 순위
+            </span>
+
+            <span th:if="${target == 'tour' and reaction == 'DISLIKE'}">
+                🏞️ 관광지 싫어요 순위
+            </span>
+
+        </div>
+
+        <a
+            th:href="@{/api/admin/dashboard}"
+            class="back-button">
+            대시보드로
+        </a>
+
+    </div>
+
+
+    <div class="summary">
+        총 <strong th:text="${totalCount}">0</strong>개
+    </div>
+
+
+    <!-- 데이터가 있을 때 -->
+    <table
+        class="stats-table"
+        th:if="${!stats.isEmpty()}">
+
+        <thead>
+        <tr>
+            <th class="rank">순위</th>
+            <th>이름</th>
+            <th class="count">반응 수</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="item, stat : ${stats}">
+
+            <td
+                class="rank"
+                th:text="${currentPage * 10 + stat.index + 1}">
+                1
+            </td>
+
+            <td
+                class="name"
+                th:text="${item.name}">
+                맛집 이름
+            </td>
+
+            <td
+                class="count"
+                th:text="${item.count}">
+                0
+            </td>
+
+        </tr>
+
+        </tbody>
+
+    </table>
+
+
+    <!-- 데이터가 없을 때 -->
+    <div
+        class="empty"
+        th:if="${stats.isEmpty()}">
+
+        아직 등록된 반응이 없습니다.
+
+    </div>
+
+
+    <!-- 페이지 이동 -->
+    <div
+        class="pagination"
+        th:if="${totalPages > 1}">
+
+        <!-- 이전 -->
+        <a
+            th:if="${currentPage > 0}"
+            th:href="@{/api/admin/reaction-stats/{target}/{reaction}
+                (target=${target}, reaction=${reaction}, page=${currentPage - 1})}">
+            이전
+        </a>
+
+
+        <!-- 페이지 번호 -->
+        <span
+            th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}"
+            th:classappend="${pageNumber == currentPage} ? 'current' : ''">
+
+            <a
+                th:if="${pageNumber != currentPage}"
+                th:href="@{/api/admin/reaction-stats/{target}/{reaction}
+                    (target=${target}, reaction=${reaction}, page=${pageNumber})}"
+                th:text="${pageNumber + 1}">
+                1
+            </a>
+
+            <span
+                th:if="${pageNumber == currentPage}"
+                th:text="${pageNumber + 1}">
+                1
+            </span>
+
+        </span>
+
+
+        <!-- 다음 -->
+        <a
+            th:if="${currentPage < totalPages - 1}"
+            th:href="@{/api/admin/reaction-stats/{target}/{reaction}
+                (target=${target}, reaction=${reaction}, page=${currentPage + 1})}">
+            다음
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
