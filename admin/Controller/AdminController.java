@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.yse.dev.Community.Service.CommunityService;
@@ -105,11 +106,47 @@ public class AdminController {
     }
 
     @GetMapping("/members")
-    public String membersPage(Model model) {
+    public String membersPage(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            Model model) {
 
         List<Member> members = adminService.findAllMembers();
 
-        model.addAttribute("members", members);
+        // 페이지당 회원 수
+        int pageSize = 10;
+
+        int totalCount = members.size();
+
+        // 전체 페이지 수
+        int totalPages = (int) Math.ceil(
+                (double) totalCount / pageSize
+        );
+
+        // 잘못된 페이지 번호 방지
+        if (page < 0) {
+            page = 0;
+        }
+
+        if (totalPages > 0 && page >= totalPages) {
+            page = totalPages - 1;
+        }
+
+        // 현재 페이지에 보여줄 회원 범위
+        int start = page * pageSize;
+        int end = Math.min(
+                start + pageSize,
+                totalCount
+        );
+
+        List<Member> pageMembers =
+                totalCount == 0
+                        ? List.of()
+                        : members.subList(start, end);
+
+        model.addAttribute("members", pageMembers);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("totalCount", totalCount);
 
         return "admin/members";
     }
