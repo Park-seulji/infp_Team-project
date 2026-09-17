@@ -1,23 +1,24 @@
 package com.yse.dev.admin.service;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
+import com.yse.dev.Member.Member;
+import com.yse.dev.Member.MemberRepository;
 import com.yse.dev.TourReview.Entity.TourReview;
 import com.yse.dev.TourReview.Entity.TourReviewRepository;
 import com.yse.dev.TourReview.Reaction.TourReactionRepository;
 import com.yse.dev.admin.Entity.Admin;
 import com.yse.dev.admin.Entity.AdminRepository;
-import com.yse.dev.Member.Member;
-import com.yse.dev.Member.MemberRepository;
-import com.yse.dev.review.Restaurant.RestaurantReactionRepository;
 import com.yse.dev.review.Review;
 import com.yse.dev.review.ReviewRepository;
 import com.yse.dev.review.ReviewService;
+import com.yse.dev.review.Restaurant.RestaurantReactionRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -113,72 +114,62 @@ public class AdminService {
 
         List<Review> reviews = reviewRepository.findAll();
 
-        /*
-         * 가장 먼저 등록된 리뷰가 정상 리뷰가 되도록
-         * id 기준 오름차순으로 정렬
-         */
+        // 먼저 등록된 리뷰가 첫 번째가 되도록 정렬
         reviews.sort(
             Comparator.comparing(
                 Review::getId,
-                Comparator.nullsLast(Comparator.naturalOrder())
+                Comparator.nullsLast(
+                    Comparator.naturalOrder()
+                )
             )
         );
 
         /*
-         * 중복 리뷰 자동 숨김
+         * 중복 리뷰 검사
          *
-         * 중복 기준:
-         * 1. 같은 username
-         * 2. 같은 placeId
-         * 3. 같은 content
+         * 같은
+         * ① username
+         * ② placeId
+         * ③ content
+         * 를 가진 리뷰가 중복이면
          *
-         * 가장 먼저 등록된 리뷰는 그대로 두고
-         * 이후 등록된 동일 리뷰만 HIDDEN 처리
+         * 가장 먼저 등록된 리뷰 = 정상
+         * 그 이후 리뷰 = 숨김
          */
-        for (int i = 0; i < reviews.size(); i++) {
+        Set<String> seenReviews = new HashSet<>();
 
-            Review current = reviews.get(i);
+        for (Review review : reviews) {
 
-            // 이미 숨김 처리된 리뷰는 다시 처리하지 않음
-            if ("HIDDEN".equals(current.getStatus())) {
+            String username = review.getUsername();
+            String placeId = review.getPlaceId();
+            String content = review.getContent();
+
+            // 비교할 정보가 하나라도 없으면 중복 검사하지 않음
+            if (username == null
+                    || placeId == null
+                    || content == null) {
                 continue;
             }
 
-            for (int j = 0; j < i; j++) {
+            String duplicateKey =
+                    username.trim()
+                    + "||"
+                    + placeId.trim()
+                    + "||"
+                    + content.trim();
 
-                Review previous = reviews.get(j);
+            // 이미 같은 리뷰가 있었다면 → 중복 리뷰
+            if (seenReviews.contains(duplicateKey)) {
 
-                // 이미 숨김된 이전 리뷰는 중복 기준에서 제외
-                if ("HIDDEN".equals(previous.getStatus())) {
-                    continue;
-                }
+                review.setStatus("HIDDEN");
+                review.setHiddenReason("중복 리뷰");
 
-                boolean sameUser =
-                    Objects.equals(
-                        previous.getUsername(),
-                        current.getUsername()
-                    );
+                reviewRepository.save(review);
 
-                boolean samePlace =
-                    Objects.equals(
-                        previous.getPlaceId(),
-                        current.getPlaceId()
-                    );
+            } else {
 
-                boolean sameContent =
-                    previous.getContent() != null
-                    && current.getContent() != null
-                    && previous.getContent().trim()
-                        .equals(current.getContent().trim());
-
-                if (sameUser && samePlace && sameContent) {
-
-                    current.setStatus("HIDDEN");
-
-                    reviewRepository.save(current);
-
-                    break;
-                }
+                // 처음 나온 리뷰 → 정상 원본으로 인정
+                seenReviews.add(duplicateKey);
             }
         }
 
