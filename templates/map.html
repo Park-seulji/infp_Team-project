@@ -323,142 +323,165 @@
 					<a href="javascript:void(0)" onclick="switchAuthTab('find-pw')"
 						style="color: #64748b; text-decoration: none;">비밀번호 찾기</a>
 				</div>
-			</div>
 
-			<!-- 2) 회원가입 폼 -->
-			<div class="auth-form-wrap" id="register-form-area" style="display: none;">
-				<!-- 닉네임 -->
-				<div class="auth-input-group">
-					<label for="reg-nickname">닉네임</label>
-					<input type="text" id="reg-nickname" placeholder="사용할 닉네임을 입력하세요"
-						oninput="checkNicknameDuplicate()">
-					<span id="reg-nickname-msg" class="auth-msg"></span>
+				<!-- ★ 여기서부터 새로 추가: 소셜 로그인 구분선 & 버튼 -->
+				<div class="social-auth-divider">
+					<span>또는 간편 로그인</span>
 				</div>
 
-				<!-- 아이디 -->
-				<div class="auth-input-group">
-					<label for="reg-id">아이디</label>
-					<input type="text" id="reg-id" placeholder="아이디를 입력하세요 (영문/숫자 4~12자)" oninput="checkIdDuplicate()">
-					<span id="reg-id-msg" class="auth-msg"></span>
-				</div>
+				<div class="social-login-list">
+					<!-- 카카오 -->
+					<a href="/oauth2/authorization/kakao" class="btn-social-item btn-kakao">
+						<i class="fa-solid fa-comment" style="margin-right: 8px;"></i> 카카오로 시작하기
+					</a>
 
-				<!-- 비밀번호 (8~16자, 특수문자 포함) -->
-				<div class="auth-input-group">
-					<label for="reg-pw">비밀번호</label>
-					<input type="password" id="reg-pw" placeholder="비밀번호 (영문/숫자/특수문자 포함 8~16자)"
-						oninput="validatePassword()">
-					<span id="reg-pw-msg" class="auth-msg"></span>
-				</div>
+					<!-- 네이버 -->
+					<a href="/oauth2/authorization/naver" class="btn-social-item btn-naver">
+						<strong style="margin-right: 8px; font-family: monospace; font-size: 15px;">N</strong> 네이버로 시작하기
+					</a>
 
-				<!-- 비밀번호 확인 (신규 추가) -->
-				<div class="auth-input-group">
-					<label for="reg-pw-confirm">비밀번호 확인</label>
-					<input type="password" id="reg-pw-confirm" placeholder="비밀번호를 한 번 더 입력하세요"
-						oninput="checkPasswordMatch()">
-					<span id="reg-pw-confirm-msg" class="auth-msg"></span>
+					<!-- 구글 -->
+					<a href="/oauth2/authorization/google" class="btn-social-item btn-google">
+						<i class="fa-brands fa-google" style="margin-right: 8px; color: #ea4335;"></i> 구글로 시작하기
+					</a>
 				</div>
-
-				<!-- 비밀번호 분실 질문 -->
-				<div class="auth-input-group">
-					<label for="reg-question">비밀번호 분실 질문</label>
-					<select id="reg-question"
-						style="width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;">
-						<option value="가장 기억에 남는 장소는?">가장 기억에 남는 장소는?</option>
-						<option value="가장 좋아하는 음식은?">가장 좋아하는 음식은?</option>
-						<option value="나의 어릴 적 별명은?">나의 어릴 적 별명은?</option>
-						<option value="나의 보물 1호는?">나의 보물 1호는?</option>
-					</select>
-				</div>
-
-				<!-- 답변 -->
-				<div class="auth-input-group">
-					<label for="reg-answer">답변</label>
-					<input type="text" id="reg-answer" placeholder="답변을 입력하세요"
-						onkeyup="if(event.key==='Enter') requestRegister()">
-				</div>
-
-				<button type="button" class="auth-submit-btn" onclick="requestRegister()">회원가입 완료</button>
-			</div>
-
-			<!-- 3) 아이디 찾기 폼 -->
-			<div class="auth-form-wrap" id="find-id-form-area" style="display: none;">
-				<div class="auth-input-group">
-					<label for="find-id-nickname">가입 시 등록한 닉네임</label>
-					<input type="text" id="find-id-nickname" placeholder="닉네임을 입력하세요">
-				</div>
-				<div class="auth-input-group">
-					<label for="find-id-question">보안 질문</label>
-					<select id="find-id-question"
-						style="width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;">
-						<option value="가장 기억에 남는 장소는?">가장 기억에 남는 장소는?</option>
-						<option value="가장 좋아하는 음식은?">가장 좋아하는 음식은?</option>
-						<option value="나의 어릴 적 별명은?">나의 어릴 적 별명은?</option>
-						<option value="나의 보물 1호는?">나의 보물 1호는?</option>
-					</select>
-				</div>
-				<div class="auth-input-group">
-					<label for="find-id-answer">답변</label>
-					<input type="text" id="find-id-answer" placeholder="등록한 답변을 입력하세요"
-						onkeyup="if(event.key==='Enter') requestFindId()">
-				</div>
-				<button type="button" class="auth-submit-btn" onclick="requestFindId()">아이디 찾기</button>
-				<button type="button"
-					style="background: none; border: none; color: #64748b; font-size: 13px; cursor: pointer; margin-top: 5px;"
-					onclick="switchAuthTab('login')">← 로그인으로 돌아가기</button>
-			</div>
-
-			<!-- 4) 비밀번호 찾기 폼 -->
-			<div class="auth-form-wrap" id="find-pw-form-area" style="display: none;">
-				<div class="auth-input-group">
-					<label for="find-pw-id">아이디</label>
-					<input type="text" id="find-pw-id" placeholder="아이디를 입력하세요">
-				</div>
-				<div class="auth-input-group">
-					<label for="find-pw-question">보안 질문</label>
-					<select id="find-pw-question"
-						style="width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;">
-						<option value="가장 기억에 남는 장소는?">가장 기억에 남는 장소는?</option>
-						<option value="가장 좋아하는 음식은?">가장 좋아하는 음식은?</option>
-						<option value="나의 어릴 적 별명은?">나의 어릴 적 별명은?</option>
-						<option value="나의 보물 1호는?">나의 보물 1호는?</option>
-					</select>
-				</div>
-				<div class="auth-input-group">
-					<label for="find-pw-answer">답변</label>
-					<input type="text" id="find-pw-answer" placeholder="등록한 답변을 입력하세요"
-						onkeyup="if(event.key==='Enter') requestFindPw()">
-				</div>
-				<button type="button" class="auth-submit-btn" onclick="requestFindPw()">비밀번호 찾기</button>
-				<button type="button"
-					style="background: none; border: none; color: #64748b; font-size: 13px; cursor: pointer; margin-top: 5px;"
-					onclick="switchAuthTab('login')">← 로그인으로 돌아가기</button>
-			</div>
-
-			<!-- 5) 비밀번호 재설정 폼 -->
-			<div class="auth-form-wrap" id="reset-pw-form-area" style="display: none;">
-				<div class="auth-input-group">
-					<label for="reset-pw-id">아이디</label>
-					<input type="text" id="reset-pw-id" readonly style="background-color: #f1f5f9; color: #64748b;">
-				</div>
-				<div class="auth-input-group">
-					<label for="reset-pw-current">현재 비밀번호</label>
-					<input type="password" id="reset-pw-current" placeholder="현재 비밀번호를 입력하세요">
-				</div>
-				<div class="auth-input-group">
-					<label for="reset-pw-new">새로운 비밀번호를 입력하세요</label>
-					<input type="password" id="reset-pw-new" placeholder="새 비밀번호를 입력하세요 (4~16자)">
-				</div>
-				<div class="auth-input-group">
-					<label for="reset-pw-confirm">새로운 비밀번호를 한 번 더 입력하세요</label>
-					<input type="password" id="reset-pw-confirm" placeholder="새 비밀번호를 한 번 더 입력하세요"
-						onkeyup="if(event.key==='Enter') requestDirectResetPw()">
-				</div>
-				<button type="button" class="auth-submit-btn" onclick="requestDirectResetPw()">비밀번호 변경하기</button>
-				<button type="button"
-					style="background: none; border: none; color: #64748b; font-size: 13px; cursor: pointer; margin-top: 5px;"
-					onclick="switchAuthTab('login')">← 로그인으로 돌아가기</button>
+				<!-- ★ 여기까지 추가 -->
 			</div>
 		</div>
+
+		<!-- 2) 회원가입 폼 -->
+		<div class="auth-form-wrap" id="register-form-area" style="display: none;">
+			<!-- 닉네임 -->
+			<div class="auth-input-group">
+				<label for="reg-nickname">닉네임</label>
+				<input type="text" id="reg-nickname" placeholder="사용할 닉네임을 입력하세요" oninput="checkNicknameDuplicate()">
+				<span id="reg-nickname-msg" class="auth-msg"></span>
+			</div>
+
+			<!-- 아이디 -->
+			<div class="auth-input-group">
+				<label for="reg-id">아이디</label>
+				<input type="text" id="reg-id" placeholder="아이디를 입력하세요 (영문/숫자 4~12자)" oninput="checkIdDuplicate()">
+				<span id="reg-id-msg" class="auth-msg"></span>
+			</div>
+
+			<!-- 비밀번호 (8~16자, 특수문자 포함) -->
+			<div class="auth-input-group">
+				<label for="reg-pw">비밀번호</label>
+				<input type="password" id="reg-pw" placeholder="비밀번호 (영문/숫자/특수문자 포함 8~16자)"
+					oninput="validatePassword()">
+				<span id="reg-pw-msg" class="auth-msg"></span>
+			</div>
+
+			<!-- 비밀번호 확인 (신규 추가) -->
+			<div class="auth-input-group">
+				<label for="reg-pw-confirm">비밀번호 확인</label>
+				<input type="password" id="reg-pw-confirm" placeholder="비밀번호를 한 번 더 입력하세요"
+					oninput="checkPasswordMatch()">
+				<span id="reg-pw-confirm-msg" class="auth-msg"></span>
+			</div>
+
+			<!-- 비밀번호 분실 질문 -->
+			<div class="auth-input-group">
+				<label for="reg-question">비밀번호 분실 질문</label>
+				<select id="reg-question"
+					style="width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;">
+					<option value="가장 기억에 남는 장소는?">가장 기억에 남는 장소는?</option>
+					<option value="가장 좋아하는 음식은?">가장 좋아하는 음식은?</option>
+					<option value="나의 어릴 적 별명은?">나의 어릴 적 별명은?</option>
+					<option value="나의 보물 1호는?">나의 보물 1호는?</option>
+				</select>
+			</div>
+
+			<!-- 답변 -->
+			<div class="auth-input-group">
+				<label for="reg-answer">답변</label>
+				<input type="text" id="reg-answer" placeholder="답변을 입력하세요"
+					onkeyup="if(event.key==='Enter') requestRegister()">
+			</div>
+
+			<button type="button" class="auth-submit-btn" onclick="requestRegister()">회원가입 완료</button>
+		</div>
+
+		<!-- 3) 아이디 찾기 폼 -->
+		<div class="auth-form-wrap" id="find-id-form-area" style="display: none;">
+			<div class="auth-input-group">
+				<label for="find-id-nickname">가입 시 등록한 닉네임</label>
+				<input type="text" id="find-id-nickname" placeholder="닉네임을 입력하세요">
+			</div>
+			<div class="auth-input-group">
+				<label for="find-id-question">보안 질문</label>
+				<select id="find-id-question"
+					style="width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;">
+					<option value="가장 기억에 남는 장소는?">가장 기억에 남는 장소는?</option>
+					<option value="가장 좋아하는 음식은?">가장 좋아하는 음식은?</option>
+					<option value="나의 어릴 적 별명은?">나의 어릴 적 별명은?</option>
+					<option value="나의 보물 1호는?">나의 보물 1호는?</option>
+				</select>
+			</div>
+			<div class="auth-input-group">
+				<label for="find-id-answer">답변</label>
+				<input type="text" id="find-id-answer" placeholder="등록한 답변을 입력하세요"
+					onkeyup="if(event.key==='Enter') requestFindId()">
+			</div>
+			<button type="button" class="auth-submit-btn" onclick="requestFindId()">아이디 찾기</button>
+			<button type="button"
+				style="background: none; border: none; color: #64748b; font-size: 13px; cursor: pointer; margin-top: 5px;"
+				onclick="switchAuthTab('login')">← 로그인으로 돌아가기</button>
+		</div>
+
+		<!-- 4) 비밀번호 찾기 폼 -->
+		<div class="auth-form-wrap" id="find-pw-form-area" style="display: none;">
+			<div class="auth-input-group">
+				<label for="find-pw-id">아이디</label>
+				<input type="text" id="find-pw-id" placeholder="아이디를 입력하세요">
+			</div>
+			<div class="auth-input-group">
+				<label for="find-pw-question">보안 질문</label>
+				<select id="find-pw-question"
+					style="width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;">
+					<option value="가장 기억에 남는 장소는?">가장 기억에 남는 장소는?</option>
+					<option value="가장 좋아하는 음식은?">가장 좋아하는 음식은?</option>
+					<option value="나의 어릴 적 별명은?">나의 어릴 적 별명은?</option>
+					<option value="나의 보물 1호는?">나의 보물 1호는?</option>
+				</select>
+			</div>
+			<div class="auth-input-group">
+				<label for="find-pw-answer">답변</label>
+				<input type="text" id="find-pw-answer" placeholder="등록한 답변을 입력하세요"
+					onkeyup="if(event.key==='Enter') requestFindPw()">
+			</div>
+			<button type="button" class="auth-submit-btn" onclick="requestFindPw()">비밀번호 찾기</button>
+			<button type="button"
+				style="background: none; border: none; color: #64748b; font-size: 13px; cursor: pointer; margin-top: 5px;"
+				onclick="switchAuthTab('login')">← 로그인으로 돌아가기</button>
+		</div>
+
+		<!-- 5) 비밀번호 재설정 폼 -->
+		<div class="auth-form-wrap" id="reset-pw-form-area" style="display: none;">
+			<div class="auth-input-group">
+				<label for="reset-pw-id">아이디</label>
+				<input type="text" id="reset-pw-id" readonly style="background-color: #f1f5f9; color: #64748b;">
+			</div>
+			<div class="auth-input-group">
+				<label for="reset-pw-current">현재 비밀번호</label>
+				<input type="password" id="reset-pw-current" placeholder="현재 비밀번호를 입력하세요">
+			</div>
+			<div class="auth-input-group">
+				<label for="reset-pw-new">새로운 비밀번호를 입력하세요</label>
+				<input type="password" id="reset-pw-new" placeholder="새 비밀번호를 입력하세요 (4~16자)">
+			</div>
+			<div class="auth-input-group">
+				<label for="reset-pw-confirm">새로운 비밀번호를 한 번 더 입력하세요</label>
+				<input type="password" id="reset-pw-confirm" placeholder="새 비밀번호를 한 번 더 입력하세요"
+					onkeyup="if(event.key==='Enter') requestDirectResetPw()">
+			</div>
+			<button type="button" class="auth-submit-btn" onclick="requestDirectResetPw()">비밀번호 변경하기</button>
+			<button type="button"
+				style="background: none; border: none; color: #64748b; font-size: 13px; cursor: pointer; margin-top: 5px;"
+				onclick="switchAuthTab('login')">← 로그인으로 돌아가기</button>
+		</div>
+	</div>
 	</div>
 
 	<!-- AI 챗봇 패널 -->
