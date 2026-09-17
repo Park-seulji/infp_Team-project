@@ -1,150 +1,935 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>회원 관리</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* =========================
+           전체 배경
+        ========================= */
+
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background: #f5f5f5;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #e8f6ff 0%,
+                    #d7efff 45%,
+                    #c6e6f9 100%
+                );
+
+            min-height: 100vh;
+            color: #425b78;
+            position: relative;
+            overflow-x: hidden;
         }
 
+        /* =========================
+           배경 구름
+        ========================= */
+
+        .bg-clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.60);
+            border-radius: 100px;
+            filter: blur(1px);
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: "";
+            position: absolute;
+            background: rgba(255, 255, 255, 0.60);
+            border-radius: 50%;
+        }
+
+        .cloud-one {
+            width: 330px;
+            height: 85px;
+            top: 11%;
+            left: -90px;
+        }
+
+        .cloud-one::before {
+            width: 125px;
+            height: 125px;
+            top: -62px;
+            left: 65px;
+        }
+
+        .cloud-one::after {
+            width: 150px;
+            height: 150px;
+            top: -75px;
+            left: 150px;
+        }
+
+        .cloud-two {
+            width: 380px;
+            height: 95px;
+            bottom: 8%;
+            right: -100px;
+        }
+
+        .cloud-two::before {
+            width: 140px;
+            height: 140px;
+            top: -70px;
+            left: 70px;
+        }
+
+        .cloud-two::after {
+            width: 165px;
+            height: 165px;
+            top: -82px;
+            left: 175px;
+        }
+
+        .cloud-three {
+            width: 180px;
+            height: 50px;
+            top: 20%;
+            right: 8%;
+            opacity: 0.50;
+            transform: scale(0.7);
+        }
+
+        /* =========================
+           전체 컨테이너
+        ========================= */
+
+        .container {
+            position: relative;
+            z-index: 2;
+
+            width: 92%;
+            max-width: 1100px;
+
+            margin: 42px auto 60px;
+        }
+
+        /* =========================
+           상단 헤더
+        ========================= */
+
         .header {
-            background: #333;
-            color: white;
-            padding: 20px 40px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+
+            margin-bottom: 22px;
         }
 
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 14px;
+
+            background: #eef7ff;
+            border: 1px solid #d2e7f5;
+
+            box-shadow:
+                0 6px 14px rgba(100, 150, 185, 0.10);
+        }
+
+        .brand-icon svg {
+            width: 24px;
+            height: 24px;
+
+            fill: none;
+            stroke: #91afd0;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .brand-text {
+            font-size: 21px;
+            font-weight: 600;
+            color: #425b78;
+            letter-spacing: -0.5px;
+        }
+
+        /* =========================
+           대시보드 버튼
+        ========================= */
 
         .back-btn {
-            padding: 8px 15px;
-            border: none;
-            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            padding: 10px 16px;
+
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+
+            background: rgba(255, 255, 255, 0.75);
+            color: #68829e;
+
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+
             cursor: pointer;
+
+            box-shadow:
+                0 5px 13px rgba(100, 150, 185, 0.10);
+
+            transition: all 0.2s ease;
         }
 
-        .container {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 20px;
+        .back-btn:hover {
+            background: #ffffff;
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 7px 16px rgba(100, 150, 185, 0.14);
         }
+
+        .back-btn svg {
+            width: 15px;
+            height: 15px;
+
+            fill: none;
+            stroke: #91afd0;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* =========================
+           메인 패널
+        ========================= */
+
+        .main-panel {
+            background: rgba(255, 255, 255, 0.89);
+
+            border: 1px solid rgba(255, 255, 255, 0.94);
+            border-radius: 26px;
+
+            padding: 29px 30px 32px;
+
+            box-shadow:
+                0 16px 38px rgba(83, 132, 170, 0.13);
+
+            backdrop-filter: blur(12px);
+        }
+
+        /* =========================
+           제목 영역
+        ========================= */
 
         .title {
-            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+
+            margin-bottom: 24px;
+        }
+
+        /* 회원 관리 = 연보라 */
+
+        .title-icon {
+            width: 45px;
+            height: 45px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 14px;
+
+            background: #eee9ff;
+            border: 1px solid #e0d9fa;
+        }
+
+        .title-icon svg {
+            width: 24px;
+            height: 24px;
+
+            fill: none;
+            stroke: #a08fc9;
+            stroke-width: 1.55;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .title h2 {
-            margin-bottom: 10px;
+            margin: 0;
+
+            color: #536b83;
+
+            font-size: 20px;
+            font-weight: 600;
+
+            letter-spacing: -0.4px;
         }
+
+        .title p {
+            margin: 5px 0 0;
+
+            color: #98a9b8;
+
+            font-size: 11px;
+        }
+
+        /* =========================
+           회원 테이블
+        ========================= */
 
         .member-table {
             width: 100%;
-            border-collapse: collapse;
-            background: white;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-            border-radius: 10px;
-            overflow: hidden;
+
+            border-collapse: separate;
+            border-spacing: 0 8px;
+
+            background: transparent;
         }
 
-        .member-table th,
-        .member-table td {
-            padding: 15px;
+        .member-table thead th {
+            padding: 0 15px 8px;
+
+            border: none;
+
+            color: #9aabba;
+
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .member-table tbody tr {
+            background: #ffffff;
+
+            box-shadow:
+                0 4px 12px rgba(90, 140, 175, 0.07);
+        }
+
+        .member-table tbody td {
+            padding: 14px 15px;
+
+            border-top: 1px solid #edf3f7;
+            border-bottom: 1px solid #edf3f7;
+
+            color: #5c7188;
+
+            font-size: 13px;
+
             text-align: center;
-            border-bottom: 1px solid #eee;
         }
 
-        .member-table th {
-            background: #f0f0f0;
+        .member-table tbody td:first-child {
+            border-left: 1px solid #edf3f7;
+            border-radius: 14px 0 0 14px;
         }
 
-        .member-table tr:last-child td {
-            border-bottom: none;
+        .member-table tbody td:last-child {
+            border-right: 1px solid #edf3f7;
+            border-radius: 0 14px 14px 0;
         }
+
+        /* =========================
+           번호
+        ========================= */
+
+        .number {
+            width: 80px;
+        }
+
+        .number-badge {
+            width: 27px;
+            height: 27px;
+
+            margin: 0 auto;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 50%;
+
+            background: #eef6fd;
+            color: #86a5c2;
+
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* =========================
+           아이디
+        ========================= */
+
+        .username {
+            color: #536b83 !important;
+            font-weight: 500;
+        }
+
+        /* =========================
+           닉네임
+        ========================= */
+
+        .nickname {
+            color: #71859a !important;
+        }
+
+        /* =========================
+           관리 버튼
+        ========================= */
+
+        .manage-btn {
+            display: inline-block;
+
+            padding: 7px 14px;
+
+            border: 1px solid #d8e9f5;
+            border-radius: 999px;
+
+            background: #eaf5fc;
+            color: #7898b3;
+
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+
+            text-decoration: none;
+
+            cursor: pointer;
+
+            transition: all 0.2s ease;
+        }
+
+        .manage-btn:hover {
+            background: #dceef9;
+            border-color: #c8dfef;
+
+            transform: translateY(-1px);
+        }
+
+        /* =========================
+           회원 없음
+        ========================= */
 
         .empty-message {
-            text-align: center;
-            padding: 40px;
-            color: #777;
+            padding: 55px 20px !important;
+
+            border: 1px solid #edf3f7 !important;
+            border-radius: 16px !important;
+
+            background: #ffffff;
+
+            color: #9aaaba !important;
+
+            font-size: 13px !important;
+        }
+
+        /* =========================
+           페이지네이션
+        ========================= */
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            gap: 6px;
+
+            margin-top: 24px;
+        }
+
+        .pagination a,
+        .pagination span {
+            min-width: 32px;
+            height: 32px;
+
+            padding: 0 10px;
+
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 10px;
+
+            font-size: 11px;
+            text-decoration: none;
+        }
+
+        .pagination a {
+            color: #7898b3;
+
+            background: #f4f9fd;
+            border: 1px solid #e0edf5;
+
+            transition: all 0.2s ease;
+        }
+
+        .pagination a:hover {
+            background: #e7f3fb;
+            border-color: #cfe3f0;
+
+            transform: translateY(-1px);
+        }
+
+        .pagination .current {
+            color: #ffffff;
+
+            background: #91afd0;
+            border: 1px solid #91afd0;
+
+            font-weight: 600;
+        }
+
+        .pagination .prev,
+        .pagination .next {
+            padding: 0 13px;
+            color: #7898b3;
+        }
+
+        /* =========================
+           반응형
+        ========================= */
+
+        @media (max-width: 700px) {
+
+            .container {
+                width: calc(100% - 24px);
+                margin-top: 25px;
+            }
+
+            .header {
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .brand-text {
+                font-size: 18px;
+            }
+
+            .back-btn {
+                padding: 9px 12px;
+                white-space: nowrap;
+            }
+
+            .main-panel {
+                padding: 22px 14px 25px;
+                border-radius: 22px;
+            }
+
+            .member-table thead th,
+            .member-table tbody td {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            .number {
+                width: 55px;
+            }
+
+            .username,
+            .nickname {
+                max-width: 130px;
+
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .manage-btn {
+                padding: 6px 11px;
+            }
+
+            .pagination {
+                gap: 4px;
+            }
+
+            .pagination a,
+            .pagination span {
+                min-width: 29px;
+                height: 29px;
+
+                padding: 0 7px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<header class="header">
+    <!-- =========================
+         배경 구름
+    ========================= -->
 
-    <h1>맛따라 여행따라 관리자</h1>
+    <div class="bg-clouds">
 
-    <button class="back-btn" onclick="goBack()">
-        대시보드로 돌아가기
-    </button>
+        <div class="cloud cloud-one"></div>
+        <div class="cloud cloud-two"></div>
+        <div class="cloud cloud-three"></div>
 
-</header>
-
-<div class="container">
-
-    <div class="title">
-        <h2>👥 회원 관리</h2>
-        <p>전체 회원 정보를 조회하고 관리합니다.</p>
     </div>
 
-    <table class="member-table">
 
-		<thead>
-		    <tr>
-		        <th>번호</th>
-		        <th>아이디</th>
-		        <th>닉네임</th>
-		        <th>관리</th>
-		    </tr>
-		</thead>
+    <!-- =========================
+         전체
+    ========================= -->
 
-		<tbody>
+    <div class="container">
 
-		    <tr th:if="${#lists.isEmpty(members)}">
-		        <td colspan="4" class="empty-message">
-		            등록된 회원이 없습니다.
-		        </td>
-		    </tr>
 
-		    <tr th:each="member, stat : ${members}">
-		        <td th:text="${stat.count}"></td>
-		        <td th:text="${member.username}"></td>
-		        <td th:text="${member.nickname}"></td>
-				<td>
-				    <button type="button"
-				            th:onclick="'location.href=\'/api/admin/members/' + ${member.id} + '\''">
-				        관리
-				    </button>
-				</td>
-		    </tr>
+        <!-- =========================
+             상단
+        ========================= -->
 
-		</tbody>
+        <div class="header">
 
-    </table>
+            <div class="brand">
 
-</div>
+                <div class="brand-icon">
 
-<script>
+                    <svg
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                    >
 
-    function goBack() {
-        location.href = "/api/admin/dashboard";
-    }
+                        <circle
+                            cx="9"
+                            cy="8"
+                            r="3"
+                        />
 
-</script>
+                        <path
+                            d="M3.5 20
+                               c.6-4
+                               2.4-6
+                               5.5-6
+                               s4.9 2
+                               5.5 6"
+                        />
+
+                        <path
+                            d="M15 11
+                               c2.2 0
+                               4 1.8
+                               4 4"
+                        />
+
+                        <path
+                            d="M15 7
+                               a2.5 2.5 0 0 1 0 5"
+                        />
+
+                    </svg>
+
+                </div>
+
+                <div class="brand-text">
+                    맛따라 여행따라 관리자
+                </div>
+
+            </div>
+
+
+            <!-- 대시보드 -->
+
+            <button
+                class="back-btn"
+                type="button"
+                onclick="goBack()"
+            >
+
+                <svg
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                >
+
+                    <path
+                        d="M15 18
+                           l-6-6
+                           6-6"
+                    />
+
+                    <path
+                        d="M9 12h11"
+                    />
+
+                </svg>
+
+                대시보드로
+
+            </button>
+
+        </div>
+
+
+        <!-- =========================
+             메인 패널
+        ========================= -->
+
+        <div class="main-panel">
+
+
+            <!-- 제목 -->
+
+            <div class="title">
+
+                <div class="title-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                    >
+
+                        <circle
+                            cx="9"
+                            cy="8"
+                            r="3"
+                        />
+
+                        <path
+                            d="M3.5 20
+                               c.6-4
+                               2.4-6
+                               5.5-6
+                               s4.9 2
+                               5.5 6"
+                        />
+
+                        <path
+                            d="M15 11
+                               c2.2 0
+                               4 1.8
+                               4 4"
+                        />
+
+                        <path
+                            d="M15 7
+                               a2.5 2.5 0 0 1 0 5"
+                        />
+
+                    </svg>
+
+                </div>
+
+
+                <div>
+
+                    <h2>
+                        회원 관리
+                    </h2>
+
+                    <p>
+                        전체 회원 정보를 조회하고 관리합니다.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 회원 목록
+            ========================= -->
+
+            <table class="member-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th class="number">
+                            번호
+                        </th>
+
+                        <th>
+                            아이디
+                        </th>
+
+                        <th>
+                            닉네임
+                        </th>
+
+                        <th>
+                            관리
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <!-- 회원이 없을 때 -->
+
+                    <tr th:if="${#lists.isEmpty(members)}">
+
+                        <td
+                            colspan="4"
+                            class="empty-message"
+                        >
+                            등록된 회원이 없습니다.
+                        </td>
+
+                    </tr>
+
+
+                    <!-- 회원 목록 -->
+
+                    <tr th:each="member, stat : ${members}">
+
+                        <td class="number">
+
+                            <div class="number-badge">
+
+                                <span
+                                    th:text="${currentPage * 10 + stat.index + 1}"
+                                >
+                                </span>
+
+                            </div>
+
+                        </td>
+
+
+                        <td
+                            class="username"
+                            th:text="${member.username}"
+                        >
+                        </td>
+
+
+                        <td
+                            class="nickname"
+                            th:text="${member.nickname}"
+                        >
+                        </td>
+
+
+                        <td>
+
+                            <!-- 관리 버튼 -->
+                            <a
+                                class="manage-btn"
+                                th:href="@{/api/admin/members/{id}(id=${member.id})}"
+                            >
+                                관리
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+
+            <!-- =========================
+                 페이지네이션
+            ========================= -->
+
+            <div
+                class="pagination"
+                th:if="${totalPages > 1}"
+            >
+
+                <!-- 이전 -->
+
+                <a
+                    class="prev"
+                    th:if="${currentPage > 0}"
+                    th:href="@{/api/admin/members(page=${currentPage - 1})}"
+                >
+                    이전
+                </a>
+
+
+                <!-- 페이지 번호 -->
+
+                <th:block
+                    th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}"
+                >
+
+                    <!-- 현재 페이지 -->
+
+                    <span
+                        class="current"
+                        th:if="${pageNumber == currentPage}"
+                        th:text="${pageNumber + 1}"
+                    >
+                    </span>
+
+
+                    <!-- 다른 페이지 -->
+
+                    <a
+                        th:if="${pageNumber != currentPage}"
+                        th:href="@{/api/admin/members(page=${pageNumber})}"
+                        th:text="${pageNumber + 1}"
+                    >
+                    </a>
+
+                </th:block>
+
+
+                <!-- 다음 -->
+
+                <a
+                    class="next"
+                    th:if="${currentPage < totalPages - 1}"
+                    th:href="@{/api/admin/members(page=${currentPage + 1})}"
+                >
+                    다음
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        function goBack() {
+            location.href = "/api/admin/dashboard";
+        }
+
+    </script>
 
 </body>
-
 </html>
