@@ -327,18 +327,38 @@
 
 			<!-- 2) 회원가입 폼 -->
 			<div class="auth-form-wrap" id="register-form-area" style="display: none;">
+				<!-- 닉네임 -->
 				<div class="auth-input-group">
 					<label for="reg-nickname">닉네임</label>
-					<input type="text" id="reg-nickname" placeholder="사용할 닉네임을 입력하세요">
+					<input type="text" id="reg-nickname" placeholder="사용할 닉네임을 입력하세요"
+						oninput="checkNicknameDuplicate()">
+					<span id="reg-nickname-msg" class="auth-msg"></span>
 				</div>
+
+				<!-- 아이디 -->
 				<div class="auth-input-group">
 					<label for="reg-id">아이디</label>
-					<input type="text" id="reg-id" placeholder="아이디를 입력하세요 (영문/숫자 4~12자)">
+					<input type="text" id="reg-id" placeholder="아이디를 입력하세요 (영문/숫자 4~12자)" oninput="checkIdDuplicate()">
+					<span id="reg-id-msg" class="auth-msg"></span>
 				</div>
+
+				<!-- 비밀번호 (8~16자, 특수문자 포함) -->
 				<div class="auth-input-group">
 					<label for="reg-pw">비밀번호</label>
-					<input type="password" id="reg-pw" placeholder="비밀번호를 입력하세요 (4~16자)">
+					<input type="password" id="reg-pw" placeholder="비밀번호 (영문/숫자/특수문자 포함 8~16자)"
+						oninput="validatePassword()">
+					<span id="reg-pw-msg" class="auth-msg"></span>
 				</div>
+
+				<!-- 비밀번호 확인 (신규 추가) -->
+				<div class="auth-input-group">
+					<label for="reg-pw-confirm">비밀번호 확인</label>
+					<input type="password" id="reg-pw-confirm" placeholder="비밀번호를 한 번 더 입력하세요"
+						oninput="checkPasswordMatch()">
+					<span id="reg-pw-confirm-msg" class="auth-msg"></span>
+				</div>
+
+				<!-- 비밀번호 분실 질문 -->
 				<div class="auth-input-group">
 					<label for="reg-question">비밀번호 분실 질문</label>
 					<select id="reg-question"
@@ -349,11 +369,14 @@
 						<option value="나의 보물 1호는?">나의 보물 1호는?</option>
 					</select>
 				</div>
+
+				<!-- 답변 -->
 				<div class="auth-input-group">
 					<label for="reg-answer">답변</label>
 					<input type="text" id="reg-answer" placeholder="답변을 입력하세요"
 						onkeyup="if(event.key==='Enter') requestRegister()">
 				</div>
+
 				<button type="button" class="auth-submit-btn" onclick="requestRegister()">회원가입 완료</button>
 			</div>
 
