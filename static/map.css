@@ -2102,3 +2102,67 @@ input.input-success {
 	padding-top: 20px;
 	padding-bottom: 20px;
 }
+/* =========================================================
+   ✈️ 상단 헤더 여행 느낌 추가
+   - 기존 헤더 구조/기능 유지
+   - 흰색 헤더에 입체감만 추가
+   ========================================================= */
+
+   header {
+       position: relative;
+       z-index: 100;
+
+       background: rgba(255, 255, 255, 0.96) !important;
+
+       border-bottom: none !important;
+
+       box-shadow: 0 3px 15px rgba(43, 166, 207, 0.10);
+
+       /* 아래쪽 양쪽만 둥글게 */
+       border-radius: 0 0 28px 28px !important;
+   }
+
+/* 헤더 아래쪽에 부드러운 하늘색 포인트 */
+header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    width: 100%;
+    height: 10px;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(43, 166, 207, 0.12)
+    );
+
+    pointer-events: none;
+}
+
+/* 로고가 살짝 떠 있는 느낌 */
+.brand-logo {
+    position: relative;
+    z-index: 2;
+}
+
+/* 메뉴에 마우스를 올렸을 때 여행 사이트 느낌 */
+.menu-item {
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.menu-item:hover {
+    transform: translateY(-2px);
+    color: #2ba6cf;
+}
+
+/* 로그인 버튼도 살짝 입체감 */
+#header-auth-btn {
+    box-shadow: 0 4px 10px rgba(43, 166, 207, 0.20);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#header-auth-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(43, 166, 207, 0.28);
+}
