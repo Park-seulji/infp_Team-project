@@ -166,7 +166,7 @@ public class CommunityController {
 
 		CommunityReply savedReply = replyRepository.save(reply);
 
-		// ⭐ 멘션 알림 전송 로직 (작성자 예외 방어 및 강제 발송)
+		// ⭐ 멘션 알림 + 일반 댓글 알림 통합 전송 로직
 		try {
 			String replyContent = (reply.getContent() != null) ? reply.getContent().trim() : "";
 			Member target = null;
@@ -181,15 +181,23 @@ public class CommunityController {
 							|| (m.getNickname() != null
 									&& replyContent.toLowerCase().contains("@" + m.getNickname().toLowerCase()))) {
 						target = m;
-						notiMessage = "새로운 멘션: \"" + replyContent + "\"";
+						notiMessage = member.getNickname() + "님이 회원님을 언급했습니다: \"" + replyContent + "\"";
 						break;
 					}
 				}
 			}
 
-			// 2. 발송 대상(헬로키티 등)이 확인되면 알림 테이블에 즉시 저장
+			// 2. ⭐ [추가]: 멘션이 없는 일반 댓글일 경우 원글 작성자를 target으로 지정
+			if (target == null) {
+				Community post = communityService.getPost(postId);
+				if (post != null && post.getUsername() != null) {
+					target = memberRepository.findByUsername(post.getUsername()).orElse(null);
+					notiMessage = member.getNickname() + "님이 회원님의 게시글에 댓글을 남겼습니다: \"" + replyContent + "\"";
+				}
+			}
+
+			// 3. 발송 대상이 확인되면 알림 테이블에 저장
 			if (target != null) {
-				// 발신자 ID는 member 객체가 있으면 사용, 없으면 임의 ID(1L) 대체
 				Long senderMemberId = (member != null) ? member.getId() : 1L;
 
 				notificationService.sendNotification(target.getId(), senderMemberId, "COMMENT", notiMessage,
