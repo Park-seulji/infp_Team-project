@@ -63,22 +63,36 @@ public class TourReviewService {
             throw new IllegalArgumentException("리뷰 내용을 입력해주세요.");
         }
 
+        String actualWriter =
+                writer != null ? writer : "익명 사용자";
+
+        // 같은 회원이 같은 관광지에 이미 리뷰가 있는지 확인
+        if (!"익명 사용자".equals(actualWriter)
+                && reviewRepository.existsBySpotIdAndWriter(
+                        spotId,
+                        actualWriter)) {
+
+            throw new IllegalArgumentException(
+                    "이미 이 관광지에 리뷰를 작성하셨습니다."
+            );
+        }
+
         String trimmedContent = content.trim();
 
         // Gemini AI로 리뷰 상태 판정
-        String initialStatus = determineReviewStatus(trimmedContent);
+        String initialStatus =
+                determineReviewStatus(trimmedContent);
 
         TourReview review = new TourReview();
 
         review.setSpotId(spotId);
         review.setSpotName(spotName);
         review.setContent(trimmedContent);
-        review.setWriter(writer != null ? writer : "익명 사용자");
+        review.setWriter(actualWriter);
         review.setStatus(initialStatus);
 
         return reviewRepository.save(review);
     }
-
 
     // 좋아요 / 싫어요 토글 및 카운트 증가
     @Transactional
