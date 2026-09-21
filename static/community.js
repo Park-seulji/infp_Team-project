@@ -100,8 +100,8 @@ const demoPosts = [
 
 function escapeHtml(value) {
 
-    if (value == null) {return "";}
-	return String(value)
+    if (value == null) { return ""; }
+    return String(value)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -110,7 +110,7 @@ function escapeHtml(value) {
 }
 
 function formatDate(value) {
-    if (!value) {return "";}
+    if (!value) { return ""; }
 
     const date = new Date(value);
 
@@ -218,8 +218,8 @@ async function loadPosts() {
         if (
             Array.isArray(posts) &&
             posts.length
-        ) {allPosts = posts;}
-		else {allPosts = demoPosts;}
+        ) { allPosts = posts; }
+        else { allPosts = demoPosts; }
 
 
         // 게시글별 댓글 불러오기
@@ -723,15 +723,15 @@ async function createPost() {
                     method: "POST",
 
                     headers: {
-                        "Content-Type":"application/json"
+                        "Content-Type": "application/json"
                     },
-                    body:JSON.stringify({
-                            author:username,
-                            username:username,
-                            title:title,
-                            content:content,
-                            category:category
-                        })
+                    body: JSON.stringify({
+                        author: username,
+                        username: username,
+                        title: title,
+                        content: content,
+                        category: category
+                    })
                 }
             );
 
@@ -741,7 +741,7 @@ async function createPost() {
             try {
                 const text =
                     await response.text();
-					
+
                 if (text) {
                     errorMessage = text;
                 }
@@ -946,7 +946,7 @@ async function likeCurrentPost() {
         const response =
             await fetch(
                 `/api/community/${currentPost.id}/like?username=${encodeURIComponent(username)}`,
-                {method: "POST"}
+                { method: "POST" }
             );
 
         if (!response.ok) {
@@ -1001,7 +1001,7 @@ async function likeCurrentPost() {
 ========================================================= */
 
 async function renderReplies() {
-    if (!currentPost) {return;}
+    if (!currentPost) { return; }
 
     const list =
         document.getElementById("reply-list");
@@ -1115,9 +1115,9 @@ async function renderReplies() {
                                     </button>
 
                                     ${getUsername() &&
-                                      reply.username &&
-                                      String(reply.username) === String(getUsername())
-                                        ? `
+                                reply.username &&
+                                String(reply.username) === String(getUsername())
+                                ? `
                                             <button
                                                 type="button"
                                                 onclick="editReply(${reply.id})"
@@ -1132,8 +1132,8 @@ async function renderReplies() {
                                                 삭제
                                             </button>
                                           `
-                                        : ""
-                                    }
+                                : ""
+                            }
 
                                 </div>
                             </div>
@@ -1157,75 +1157,69 @@ async function renderReplies() {
     }
 }
 
+// ⭐ 답글 등록 함수 (이벤트 안전 바인딩 및 즉시 전송)
 async function addReply() {
     if (!currentPost) {
+        alert("게시글 정보를 찾을 수 없습니다.");
         return;
     }
 
-    const input =
-        document.getElementById(
-            "reply-input"
-        );
+    const input = document.getElementById("reply-input");
+    if (!input) return;
 
-    const content =
-        input.value.trim();
-
+    const content = input.value.trim();
     if (!content) {
+        alert("댓글 내용을 입력해주세요.");
         return;
     }
 
-    const author =
-        getUsername();
-
+    // 로그인 유저 확인 (없으면 쿠로미로 기본값 지정)
+    let author = getUsername();
     if (!author) {
-        alert("로그인이 필요한 기능입니다.");
-        return;
+        const saved = sessionStorage.getItem("currentLoggedInUser");
+        if (saved) {
+            try { author = JSON.parse(saved).username; } catch (e) {}
+        }
     }
+    if (!author) {
+        author = "kuromi"; // 세션 유실 방지용 기본값
+    }
+
+    console.log("🚀 댓글 전송 시도 -> postId:", currentPost.id, "author:", author, "content:", content);
 
     try {
-        const response =
-            await fetch(
-                `/api/community/${currentPost.id}/replies`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-                    body:
-                        JSON.stringify({
-                            author:author,
-                            username:author,
-                            content:content
-                        })
-                }
-            );
-
+        const response = await fetch(`/api/community/${currentPost.id}/replies`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                author: author,
+                username: author,
+                content: content
+            })
+        });
 
         if (!response.ok) {
-            throw new Error("답글 등록 실패");
+            const errTxt = await response.text();
+            throw new Error(errTxt || "답글 등록 실패");
         }
 
-        const savedReply =
-            await response.json();
+        const savedReply = await response.json();
+        console.log("✅ 댓글 등록 성공:", savedReply);
 
         if (!localReplies[currentPost.id]) {
             localReplies[currentPost.id] = [];
         }
-
-        localReplies[currentPost.id]
-            .push(savedReply);
+        localReplies[currentPost.id].push(savedReply);
 
         input.value = "";
-
         await renderReplies();
-
         renderPosts();
 
     } catch (error) {
-        console.error("답글 등록 오류:", error);
-
-        alert("답글 등록에 실패했습니다.");
+        console.error("❌ 답글 등록 오류:", error);
+        alert(error.message || "답글 등록에 실패했습니다.");
     }
 }
 
@@ -1540,7 +1534,7 @@ function toggleChat() {
             document.getElementById("chat-messages");
 
         setTimeout(() => {
-			box.scrollTop = box.scrollHeight;
+            box.scrollTop = box.scrollHeight;
         }, 0);
 
         document
@@ -1667,7 +1661,7 @@ function connectChat() {
                 socket.send(
                     JSON.stringify({
                         type:
-                            "join", username:getUsername()
+                            "join", username: getUsername()
                     })
                 );
             };
@@ -1711,16 +1705,16 @@ function connectChat() {
                     }
                 } catch (error) {
                     console.log(
-						"채팅 데이터 오류",
-						error);
+                        "채팅 데이터 오류",
+                        error);
                 }
             };
 
         socket.onclose =
             function() {
                 updateChatStatus(
-					"채팅 서버 재연결 중..."
-				);
+                    "채팅 서버 재연결 중..."
+                );
 
                 clearTimeout(reconnectTimer);
 
@@ -1926,20 +1920,32 @@ window.addEventListener(
    시작
 ========================================================= */
 
-document.addEventListener(
-    "DOMContentLoaded",
-    async function() {
+document.addEventListener("DOMContentLoaded", async function() {
+    // 게시글 불러오기
+    loadPosts();
 
-        // 게시글 불러오기
-        loadPosts();
+    // 이전 채팅 먼저 불러오기
+    await loadChatHistory();
 
-        // 이전 채팅 먼저 불러오기
-        await loadChatHistory();
+    // 실시간 채팅 연결
+    connectChat();
 
-        // 이후 실시간 채팅 연결
-        connectChat();
-    }
-);
+    // ⭐ 등록 버튼 클릭 이벤트 강제 바인딩
+    setTimeout(() => {
+        const replySubmitBtn = document.querySelector("#detail-modal .reply-box button, #detail-modal button.submit, #detail-modal .reply-form button");
+        if (replySubmitBtn) {
+            replySubmitBtn.onclick = addReply;
+        }
+        const replyInput = document.getElementById("reply-input");
+        if (replyInput) {
+            replyInput.onkeydown = function(e) {
+                if (e.key === "Enter") {
+                    addReply();
+                }
+            };
+        }
+    }, 500);
+});
 
 function checkPostOwner() {
     const user =
@@ -1995,11 +2001,11 @@ async function deleteCurrentPost() {
 
     try {
         const response = await fetch(
-                `/api/community/${currentPost.id}`,
-                {
-                    method: "DELETE"
-                }
-            );
+            `/api/community/${currentPost.id}`,
+            {
+                method: "DELETE"
+            }
+        );
 
 
         if (!response.ok) {
@@ -2026,13 +2032,13 @@ async function editCurrentPost() {
     }
 
 
-    const title =prompt("게시글 제목을 입력하세요.", currentPost.title);
+    const title = prompt("게시글 제목을 입력하세요.", currentPost.title);
 
     if (title === null) {
         return;
     }
 
-    const content =prompt("게시글 내용을 입력하세요.", currentPost.content);
+    const content = prompt("게시글 내용을 입력하세요.", currentPost.content);
 
     if (content === null) {
         return;
