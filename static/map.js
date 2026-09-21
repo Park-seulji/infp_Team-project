@@ -40,6 +40,9 @@ let favoriteList = [];
 // 로그인된 사용자 정보 보관
 let currentLoggedInUser = null;
 
+// ⭐ [내 수정 추가]: 실시간 알림 폴링 타이머
+let notificationPollingTimer = null;
+
 document.addEventListener("DOMContentLoaded", function() {
     // 저장된 로그인 정보 불러오기
     const savedUser = sessionStorage.getItem("currentLoggedInUser");
@@ -47,8 +50,10 @@ document.addEventListener("DOMContentLoaded", function() {
         try {
             currentLoggedInUser = JSON.parse(savedUser);
             document.getElementById("header-auth-btn").innerText = "로그아웃";
-            document.getElementById("my-page-btn").style.display = "flex"; document.getElementById("notification-btn").style.display = "flex";
-            checkUnreadNotifications(currentLoggedInUser.username);
+            document.getElementById("my-page-btn").style.display = "flex";
+            document.getElementById("notification-btn").style.display = "flex";
+            // ⭐ [내 수정 반영]: 단순 1회 조회가 아니라 실시간 폴링 시작
+            startNotificationPolling(currentLoggedInUser.username);
         } catch (e) {
             sessionStorage.removeItem("currentLoggedInUser");
             currentLoggedInUser = null;
@@ -231,7 +236,7 @@ async function fetchRestaurants(query) {
         if (filterBar) filterBar.style.display = "flex";
         if (totalCountEl) totalCountEl.innerText = `총 ${currentPlaces.length}개 맛집`;
 
-        // [추가] 각 맛집의 좋아요, 리뷰 수, 찜 여부/수를 서버에서 병렬로 수집
+        // 각 맛집의 좋아요, 리뷰 수, 찜 여부/수를 서버에서 병렬로 수집
         const statsPromises = currentPlaces.map(async place => {
             place.likeCount = 0;
             place.reviewCount = 0;
@@ -285,21 +290,17 @@ async function fetchRestaurants(query) {
     }
 }
 
-// =========================================================
 // 맛집 다중 정렬 처리 (기본순 / 좋아요순 / 리뷰순 / 찜순)
-// =========================================================
 async function sortAndRenderRestaurants() {
     const sortSelect = document.getElementById("rest-sort-select");
     const sortType = sortSelect ? sortSelect.value : "default";
 
-    // 1. '❤️ 찜 많은 순' 선택 시: MySQL DB 전체에서 찜된 모든 식당을 직접 불러와서 표시
     if (sortType === "favorites") {
         try {
             const res = await fetch('/api/favorites/ranking');
             if (res.ok) {
                 const dbList = await res.json();
 
-                // DB 데이터를 화면 표시 규격으로 변환
                 currentPlaces = dbList.map(item => ({
                     id: item.placeId,
                     place_name: item.placeName,
@@ -315,7 +316,6 @@ async function sortAndRenderRestaurants() {
                     favCount: 0
                 }));
 
-                // 각 식당의 좋아요수/리뷰수/찜개수 조회
                 const statsPromises = currentPlaces.map(async place => {
                     try {
                         const favRes = await fetch(`/api/favorites/count/${encodeURIComponent(place.id)}`);
@@ -338,7 +338,6 @@ async function sortAndRenderRestaurants() {
                 });
                 await Promise.all(statsPromises);
 
-                // DB 찜 많은 순으로 정렬
                 currentPlaces.sort((a, b) => (b.favCount || 0) - (a.favCount || 0));
 
                 const totalCountEl = document.getElementById('rest-total-count');
@@ -352,7 +351,6 @@ async function sortAndRenderRestaurants() {
         }
     }
 
-    // 2. 기본순 / 좋아요순 / 리뷰순 선택 시 기존 리스트 정렬
     if (!currentPlaces || currentPlaces.length === 0) return;
 
     let sorted = [...currentPlaces];
@@ -470,7 +468,6 @@ function selectPlace(place) {
     const addr = place.address_name || place.road_address_name || "";
     if (addr) {
         const newRegion = extractAccurateRegion(addr);
-        // 지역명이 실제로 바뀌었을 때만 날씨/추천 다시 갱신 (같은 지역 내 식당 클릭 시에는 유지)
         if (newRegion !== currentSearchRegion) {
             currentSearchRegion = newRegion;
             fetchWeatherForHero(place.y, place.x, currentSearchRegion);
@@ -706,8 +703,8 @@ async function fetchModalTourList(lat, lng) {
             headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
         });
         const data = await res.json();
-        currentTourPlaces = data.documents || []; // <-- [추가]
-        renderModalTourList(currentTourPlaces);   // <-- data.documents 대신 currentTourPlaces 전달
+        currentTourPlaces = data.documents || [];
+        renderModalTourList(currentTourPlaces);
     } catch (err) {
         console.error(err);
         listEl.innerHTML = "<p style='text-align:center; color:red; padding:30px;'>관광지 정보를 불러오지 못했습니다.</p>";
@@ -745,6 +742,9 @@ function renderModalTourList(tours) {
             modalInfoWindow.open(modalMap, tourMarker);
         });
 
+        // 안전한 JSON 직렬화 (SyntaxError 방지)
+        const safeTourJson = JSON.stringify(tour).replace(/"/g, '&quot;');
+
         const card = document.createElement('div');
         card.className = 'tour-card';
         card.innerHTML = `
@@ -764,12 +764,11 @@ function renderModalTourList(tours) {
 					                </div>
 					            </div>
 					
-					 <button onclick='event.stopPropagation(); openTourReviewModal(${JSON.stringify(tour).replace(/'/g, "&#39;")})' 
+					 <button onclick="event.stopPropagation(); openTourReviewModal(${safeTourJson})" 
 		                 style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #f59f00, #e67e22); color: white; border: none; padding: 7px 0; border-radius: 6px; font-weight: bold; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
 		                 📝 리뷰 남기기/보기
 		            </button>
 		        `;
-
 
         loadTourReactions(tour.id);
 
@@ -926,6 +925,12 @@ function clearMarkers(markerArr) {
 function openAuthModal() {
     if (currentLoggedInUser) {
         if (confirm("로그아웃 하시겠습니까?")) {
+            // ⭐ [내 수정 반영]: 로그아웃 시 실시간 알림 타이머 종료
+            if (notificationPollingTimer) {
+                clearInterval(notificationPollingTimer);
+                notificationPollingTimer = null;
+            }
+
             currentLoggedInUser = null;
             favoriteList = [];
             sessionStorage.removeItem("currentLoggedInUser");
@@ -993,9 +998,7 @@ function switchAuthTab(type) {
     }
 }
 
-// =========================================================
-// [추가] 아이디 찾기 요청
-// =========================================================
+// 아이디 찾기 요청
 function requestFindId() {
     const nickname = document.getElementById("find-id-nickname").value.trim();
     const question = document.getElementById("find-id-question").value;
@@ -1023,15 +1026,12 @@ function requestFindId() {
             return res.json();
         })
         .then(data => {
-            // 회원님의 아이디 안내 팝업 (확인 / 취소)
             const confirmLogin = confirm(`회원님의 아이디는 [ ${data.username} ] 입니다.`);
 
             if (confirmLogin) {
-                // 입력 필드 초기화
                 document.getElementById("find-id-nickname").value = "";
                 document.getElementById("find-id-answer").value = "";
 
-                // 로그인 탭으로 전환 및 아이디 자동 완성
                 switchAuthTab('login');
                 document.getElementById("login-id").value = data.username;
                 document.getElementById("login-pw").focus();
@@ -1190,7 +1190,10 @@ function requestLogin() {
                     document.getElementById("header-auth-btn").innerText = "로그아웃";
                     document.getElementById("my-page-btn").style.display = "flex";
                     document.getElementById("notification-btn").style.display = "flex";
-                    checkUnreadNotifications(id);
+
+                    // ⭐ [내 수정 반영]: 로그인 성공 즉시 실시간 알림 폴링 가동
+                    startNotificationPolling(id);
+
                     alert(`${member.nickname}님, 환영합니다!`);
                     document.getElementById("login-id").value = "";
                     document.getElementById("login-pw").value = "";
@@ -1200,9 +1203,7 @@ function requestLogin() {
         .catch(() => alert("아이디 또는 비밀번호를 다시 확인해주세요."));
 }
 
-// =========================================================
-// 회원가입 실시간 유효성 검사 및 중복 체크
-// =========================================================
+// 회원가입 유효성 검사 변수
 let isNicknameValid = false;
 let isIdValid = false;
 let isPasswordValid = false;
@@ -1211,7 +1212,7 @@ let isPasswordMatch = false;
 let nicknameTimer = null;
 let idTimer = null;
 
-// 1. 닉네임 실시간 중복 체크 (MySQL DB 연동)
+// 1. 닉네임 실시간 중복 체크
 function checkNicknameDuplicate() {
     const nickInput = document.getElementById("reg-nickname");
     const nickMsg = document.getElementById("reg-nickname-msg");
@@ -1225,7 +1226,6 @@ function checkNicknameDuplicate() {
 
     if (!nickname) return;
 
-    // 닉네임 유효성 검사 (한글, 영문, 숫자 2~20자)
     const nickRegex = /^[a-zA-Z0-9가-힣]{2,20}$/;
     if (!nickRegex.test(nickname)) {
         nickMsg.innerText = "닉네임은 한글, 영문, 숫자 2~20자리여야 합니다.";
@@ -1234,7 +1234,6 @@ function checkNicknameDuplicate() {
         return;
     }
 
-    // 디바운스 (0.3초 대기 후 DB 조회)
     nicknameTimer = setTimeout(() => {
         fetch(`/api/member/check-nickname?nickname=${encodeURIComponent(nickname)}`)
             .then(res => res.json())
@@ -1251,13 +1250,11 @@ function checkNicknameDuplicate() {
                     isNicknameValid = true;
                 }
             })
-            .catch(err => {
-                console.error("닉네임 중복확인 오류:", err);
-            });
+            .catch(err => console.error("닉네임 중복확인 오류:", err));
     }, 300);
 }
 
-// 2. 아이디 실시간 중복 체크 (MySQL DB 연동)
+// 2. 아이디 실시간 중복 체크
 function checkIdDuplicate() {
     const idInput = document.getElementById("reg-id");
     const idMsg = document.getElementById("reg-id-msg");
@@ -1271,7 +1268,6 @@ function checkIdDuplicate() {
 
     if (!id) return;
 
-    // 영문/숫자 4~12자리 검증
     const idRegex = /^[a-zA-Z0-9]{4,12}$/;
     if (!idRegex.test(id)) {
         idMsg.innerText = "아이디는 영문 또는 숫자 4~12자리여야 합니다.";
@@ -1280,7 +1276,6 @@ function checkIdDuplicate() {
         return;
     }
 
-    // 디바운스 (0.3초 대기 후 DB 조회)
     idTimer = setTimeout(() => {
         fetch(`/api/member/check-id?username=${encodeURIComponent(id)}`)
             .then(res => res.json())
@@ -1292,27 +1287,22 @@ function checkIdDuplicate() {
                     isIdValid = false;
                 } else {
                     idMsg.innerText = "사용 가능한 아이디입니다.";
-                    nickMsg = document.getElementById("reg-id-msg");
                     idMsg.className = "auth-msg success";
                     idInput.classList.add("input-success");
                     isIdValid = true;
                 }
             })
-            .catch(err => {
-                console.error("아이디 중복확인 오류:", err);
-            });
+            .catch(err => console.error("아이디 중복확인 오류:", err));
     }, 300);
 }
 
-// 3. 비밀번호 유효성 검사 (8~16자, 특수문자 포함)
+// 3. 비밀번호 유효성 검사
 function validatePassword() {
     const pwInput = document.getElementById("reg-pw");
     const pwMsg = document.getElementById("reg-pw-msg");
     const pw = pwInput.value;
 
-    // 8~16자, 특수문자 1개 이상 포함 정규식
     const pwRegex = /^(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]{8,16}$/;
-
     pwInput.classList.remove("input-error", "input-success");
 
     if (!pw) {
@@ -1336,7 +1326,7 @@ function validatePassword() {
     checkPasswordMatch();
 }
 
-// 4. 비밀번호 재입력 확인 (일치/불일치 메시지)
+// 4. 비밀번호 재입력 확인
 function checkPasswordMatch() {
     const pw = document.getElementById("reg-pw").value;
     const confirmInput = document.getElementById("reg-pw-confirm");
@@ -1365,7 +1355,7 @@ function checkPasswordMatch() {
     }
 }
 
-// 5. 최종 회원가입 버튼 클릭 함수 (requestRegister 대체)
+// 5. 최종 회원가입 버튼 클릭 함수
 function requestRegister() {
     const nickname = document.getElementById("reg-nickname").value.trim();
     const id = document.getElementById("reg-id").value.trim();
@@ -1422,7 +1412,6 @@ function requestRegister() {
         })
         .then(() => {
             alert("회원가입이 완료되었습니다! 로그인해 주세요.");
-            // 폼 필드 및 상태 초기화
             document.getElementById("reg-nickname").value = "";
             document.getElementById("reg-id").value = "";
             document.getElementById("reg-pw").value = "";
@@ -1481,7 +1470,6 @@ async function fetchWeatherForHero(lat, lng, regionName) {
             foodCandidates = ["삼겹살", "돈까스", "초밥", "돼지갈비", "보쌈", "베트남쌀국수"];
         }
 
-        // [수정]: 지역이 바뀌었거나 최초 1회 실행일 때만 랜덤 추출, 같은 지역이면 이전 메뉴 유지
         if (lastRecommendedRegion !== regionName || !currentRecommendedFood) {
             currentRecommendedFood = foodCandidates[Math.floor(Math.random() * foodCandidates.length)];
             lastRecommendedRegion = regionName;
@@ -1535,10 +1523,10 @@ function openReviewModal() {
     loadRestaurantReviews();
 }
 
-// [관광지 전용] 리뷰 모달 열기 (신규)
+// [관광지 전용] 리뷰 모달 열기
 function openTourReviewModal(tour) {
     currentReviewType = 'TOUR';
-    currentSelectedTourSpot = tour; // 관광지 정보만 따로 보관 (맛집 변수 보호)
+    currentSelectedTourSpot = tour;
 
     const modal = document.getElementById("review-modal");
     if (!modal) return;
@@ -1600,30 +1588,23 @@ function loadRestaurantReviews() {
         })
         .then(data => {
             container.innerHTML = "";
-			
+
             if (!data || data.length === 0) {
                 container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
                 return;
             }
 
             data.slice().reverse().forEach(rev => {
-				
-				// 추가 내용
-				const reviewDisplayContent =
-				    rev.status === "PENDING"
-				        ? "검토중입니다.( ´･ᴗ･` )"
-				        : rev.content;
+                const reviewDisplayContent =
+                    rev.status === "PENDING"
+                        ? "검토중입니다.( ´･ᴗ･` )"
+                        : rev.content;
 
-                // ★ 이 부분은 기존 삭제회원 처리 그대로 유지
                 const isDeletedUser = rev.username === "탈퇴한 회원";
-
-                // 일반 회원은 닉네임 표시
                 const userDisplayName = isDeletedUser ? "(탈퇴한 회원)" : rev.nickname;
                 const userColor = isDeletedUser ? "#94a3b8" : "#1e293b";
 
-                // 리뷰 작성 시간
                 let dateDisplay = "";
-
                 if (rev.createdAt) {
                     if (Array.isArray(rev.createdAt)) {
                         dateDisplay =
@@ -1641,7 +1622,6 @@ function loadRestaurantReviews() {
                 }
 
                 const div = document.createElement("div");
-
                 div.style.cssText =
                     "background: #f1f5f9; " +
                     "padding: 10px 14px; " +
@@ -1653,7 +1633,7 @@ function loadRestaurantReviews() {
 
                 div.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <strong style="color: ${userColor}; font-weight: ${isDeletedUser ? 'normal' : 'bold'};">
+                        <strong style="color: ${userColor}; font-weight:${isDeletedUser ? 'normal' : 'bold'};">
                             💬 ${userDisplayName}
                         </strong>
 
@@ -1672,7 +1652,6 @@ function loadRestaurantReviews() {
         })
         .catch(err => {
             console.error("맛집 리뷰 조회 오류:", err);
-
             container.innerHTML =
                 `<p style="text-align: center; color: red; font-size: 0.85rem;">
                     리뷰를 불러오지 못했습니다.
@@ -1681,7 +1660,6 @@ function loadRestaurantReviews() {
 }
 
 function submitRestaurantReview() {
-
     const input = document.getElementById("review-content-input") || document.getElementById("reviewContent");
     if (!input) return;
 
@@ -1690,7 +1668,6 @@ function submitRestaurantReview() {
     if (!currentLoggedInUser) return alert("로그인 후 리뷰를 작성해주세요.");
     if (!currentSelectedPlace) return alert("장소를 먼저 선택해주세요.");
 
-    // 추가내용
     if (submitRestaurantReview.isSubmitting) {
         return;
     }
@@ -1699,7 +1676,6 @@ function submitRestaurantReview() {
     fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-
         body: JSON.stringify({
             content: content,
             username: currentLoggedInUser.username,
@@ -1709,22 +1685,18 @@ function submitRestaurantReview() {
             restaurantUrl: currentSelectedPlace.place_url
         })
     })
-
         .then(async res => {
             if (!res.ok) throw new Error(await res.text());
             return res.text();
         })
-
         .then(msg => {
-            alert(msg); // 백엔드에서 보낸 상태별 메시지 출력
+            alert(msg);
             input.value = "";
             loadRestaurantReviews();
         })
-
         .catch(err => {
             alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
         })
-
         .finally(() => {
             submitRestaurantReview.isSubmitting = false;
         });
@@ -1751,7 +1723,7 @@ async function loadTourReviews() {
     }
 }
 
-// 관광지 리뷰 화면 렌더링 (날짜 파싱 및 안전한 텍스트 출력)
+// 관광지 리뷰 화면 렌더링
 function renderTourReviewList(reviews) {
     const reviewListEl = document.getElementById("review-list-container");
     if (!reviewListEl) return;
@@ -1778,10 +1750,10 @@ function renderTourReviewList(reviews) {
         item.style.cssText = "background: #f8fafc; border-radius: 8px; padding: 12px; margin-bottom: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 4px;";
 
         const writerName = review.writer || '익명';
-		const reviewContent =				// 추가부분
-		    review.status === "PENDING"
-		        ? "검토중입니다.( ´･ᴗ･` )"
-		        : (review.content || '');
+        const reviewContent =
+            review.status === "PENDING"
+                ? "검토중입니다.( ´･ᴗ･` )"
+                : (review.content || '');
 
         item.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1798,7 +1770,6 @@ function renderTourReviewList(reviews) {
 
 // 관광지 리뷰 제출
 async function handleTourReviewSubmit(event) {
-
     if (event) event.preventDefault();
     const contentInput = document.getElementById("review-content-input");
     const content = contentInput ? contentInput.value.trim() : "";
@@ -1810,13 +1781,13 @@ async function handleTourReviewSubmit(event) {
     if (handleTourReviewSubmit.isSubmitting) {
         return;
     }
-
     handleTourReviewSubmit.isSubmitting = true;
+
     const spotId = currentSelectedTourSpot.id;
     const spotName = currentSelectedTourSpot.place_name;
     const writer = currentLoggedInUser.nickname || currentLoggedInUser.username || "익명";
-    try {
 
+    try {
         const response = await fetch('/api/tour-reviews', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1835,21 +1806,19 @@ async function handleTourReviewSubmit(event) {
             );
         }
 
-		const result = await response.json();
+        const result = await response.json();
+        if (result.status === "PENDING") {
+            alert("관광지 리뷰가 등록되었습니다. (관리자 검토 후 노출 예정)");
+        } else {
+            alert("관광지 리뷰가 등록되었습니다!");
+        }
 
-		if (result.status === "PENDING") {
-		    alert("관광지 리뷰가 등록되었습니다. (관리자 검토 후 노출 예정)");
-		} else {
-		    alert("관광지 리뷰가 등록되었습니다!");
-		}
-
-		if (contentInput) contentInput.value = '';
-		loadTourReviews();
+        if (contentInput) contentInput.value = '';
+        loadTourReviews();
 
     } catch (error) {
         console.error("관광지 리뷰 제출 오류:", error);
         alert(error.message || "서버 통신 중 오류가 발생했습니다.");
-
     } finally {
         handleTourReviewSubmit.isSubmitting = false;
     }
@@ -1911,17 +1880,12 @@ function toggleReaction(event, placeId, reactionType) {
 
     let place = null;
 
-    // 1) 맛집 목록에서 찾기
     if (typeof currentPlaces !== 'undefined' && currentPlaces) {
         place = currentPlaces.find(p => String(p.id) === String(placeId));
     }
-
-    // 2) [추가] 관광지 목록에서도 찾기
     if (!place && typeof currentTourPlaces !== 'undefined' && currentTourPlaces) {
         place = currentTourPlaces.find(p => String(p.id) === String(placeId));
     }
-
-    // 3) 선택된 장소 확인
     if (!place && currentSelectedPlace && String(currentSelectedPlace.id) === String(placeId)) {
         place = currentSelectedPlace;
     }
@@ -2032,14 +1996,12 @@ async function sendAiMessage() {
 
     chatBox.scrollTop = chatBox.scrollHeight;
 }
+
 // =========================================================
 // 🎵 맛따라 여행따라 - YouTube 여행 플레이리스트
 // =========================================================
-
-// ⚠️ 여기에 본인의 YouTube Data API v3 키를 입력하세요.
 const YOUTUBE_API_KEY = "AIzaSyBFWqyzd0ywGKpGhSXpX-q0hJabCaJCcxo";
 
-// 오늘 날짜를 기준으로 매일 다른 검색어 사용
 const TRAVEL_PLAYLIST_KEYWORDS = [
     "신나는 여행 플레이리스트",
     "신나는 드라이브 음악 플레이리스트",
@@ -2053,39 +2015,22 @@ const TRAVEL_PLAYLIST_KEYWORDS = [
 let currentTravelPlaylistId = "";
 let currentTravelPlaylistUrl = "";
 
-
-/* =========================================================
-   플레이리스트 버튼 열기 / 닫기
-   ========================================================= */
-
 function toggleTravelPlaylist() {
-
     const panel = document.getElementById("travel-playlist-panel");
-
     if (!panel) return;
 
     panel.classList.toggle("active");
 
-    // 처음 열었을 때만 불러오기
     if (panel.classList.contains("active")) {
-
         const iframe = document.getElementById("youtube-playlist-player");
-
         if (!iframe.src || iframe.src === window.location.href) {
             loadTodayTravelPlaylist();
         }
     }
 }
 
-
-/* =========================================================
-   오늘의 검색어 결정
-   ========================================================= */
-
 function getTodayPlaylistKeyword() {
-
     const today = new Date();
-
     const dateNumber =
         today.getFullYear() * 10000 +
         (today.getMonth() + 1) * 100 +
@@ -2097,13 +2042,7 @@ function getTodayPlaylistKeyword() {
     return TRAVEL_PLAYLIST_KEYWORDS[index];
 }
 
-
-/* =========================================================
-   오늘의 플레이리스트 불러오기
-   ========================================================= */
-
 async function loadTodayTravelPlaylist() {
-
     const loading = document.getElementById("playlist-loading");
     const iframe = document.getElementById("youtube-playlist-player");
     const playlistName = document.getElementById("playlist-name");
@@ -2112,56 +2051,29 @@ async function loadTodayTravelPlaylist() {
 
     if (!loading || !iframe) return;
 
-    // API 키가 입력되지 않은 경우
-    if (
-        !YOUTUBE_API_KEY ||
-        YOUTUBE_API_KEY === "YOUR_YOUTUBE_API_KEY"
-    ) {
-
+    if (!YOUTUBE_API_KEY || YOUTUBE_API_KEY === "YOUR_YOUTUBE_API_KEY") {
         loading.innerHTML = `
             <i class="fa-solid fa-key"></i>
             <span>YouTube API 키를 입력해주세요.</span>
         `;
-
         playlistName.innerText = "YouTube API 연결 필요";
-        playlistChannel.innerText =
-            "map.js의 YOUTUBE_API_KEY에 키를 입력하세요.";
-
+        playlistChannel.innerText = "map.js의 YOUTUBE_API_KEY에 키를 입력하세요.";
         return;
     }
 
     loading.style.display = "flex";
-
     playlistName.innerText = "오늘의 플레이리스트를 찾는 중...";
     playlistChannel.innerText = "YouTube에서 여행 음악을 검색하고 있어요.";
-
-    trackList.innerHTML = `
-        <div class="playlist-empty">
-            음악 목록을 불러오는 중...
-        </div>
-    `;
+    trackList.innerHTML = `<div class="playlist-empty">음악 목록을 불러오는 중...</div>`;
 
     try {
-
         const keyword = getTodayPlaylistKeyword();
-
-        /*
-         * 오늘 날짜에 이미 검색했던 플레이리스트가 있으면
-         * 다시 API 검색을 하지 않음
-         */
-        const savedDate =
-            localStorage.getItem("travelPlaylistDate");
-
-        const savedPlaylist =
-            localStorage.getItem("travelPlaylistData");
+        const savedDate = localStorage.getItem("travelPlaylistDate");
+        const savedPlaylist = localStorage.getItem("travelPlaylistData");
 
         let playlistData = null;
 
-        if (
-            savedDate === getTodayDateString() &&
-            savedPlaylist
-        ) {
-
+        if (savedDate === getTodayDateString() && savedPlaylist) {
             try {
                 playlistData = JSON.parse(savedPlaylist);
             } catch (e) {
@@ -2169,13 +2081,7 @@ async function loadTodayTravelPlaylist() {
             }
         }
 
-
-        /*
-         * 저장된 오늘의 플레이리스트가 없다면
-         * YouTube에서 새로 검색
-         */
         if (!playlistData) {
-
             const searchUrl =
                 "https://www.googleapis.com/youtube/v3/search" +
                 "?part=snippet" +
@@ -2185,408 +2091,153 @@ async function loadTodayTravelPlaylist() {
                 "&relevanceLanguage=ko" +
                 "&key=" + encodeURIComponent(YOUTUBE_API_KEY);
 
-            const searchResponse =
-                await fetch(searchUrl);
-
+            const searchResponse = await fetch(searchUrl);
             if (!searchResponse.ok) {
-
-                const errorText =
-                    await searchResponse.text();
-
-                throw new Error(
-                    "YouTube 검색 오류: " + errorText
-                );
+                const errorText = await searchResponse.text();
+                throw new Error("YouTube 검색 오류: " + errorText);
             }
 
-            const searchData =
-                await searchResponse.json();
-
-            if (
-                !searchData.items ||
-                searchData.items.length === 0
-            ) {
-                throw new Error(
-                    "추천할 플레이리스트를 찾지 못했습니다."
-                );
+            const searchData = await searchResponse.json();
+            if (!searchData.items || searchData.items.length === 0) {
+                throw new Error("추천할 플레이리스트를 찾지 못했습니다.");
             }
 
-
-            /*
-             * 검색 결과 중 하나를 선택
-             *
-             * 매일 검색어가 달라지기 때문에
-             * 날짜별로 다른 결과를 선택할 수 있음
-             */
-            const todayNumber =
-                Number(
-                    getTodayDateString().replace(/-/g, "")
-                );
-
-            const selectedIndex =
-                todayNumber % searchData.items.length;
-
-            const selected =
-                searchData.items[selectedIndex];
-
+            const todayNumber = Number(getTodayDateString().replace(/-/g, ""));
+            const selectedIndex = todayNumber % searchData.items.length;
+            const selected = searchData.items[selectedIndex];
 
             playlistData = {
-                playlistId:
-                    selected.id.playlistId,
-
-                title:
-                    selected.snippet.title,
-
-                channelTitle:
-                    selected.snippet.channelTitle,
-
+                playlistId: selected.id.playlistId,
+                title: selected.snippet.title,
+                channelTitle: selected.snippet.channelTitle,
                 thumbnail:
                     selected.snippet.thumbnails?.medium?.url ||
                     selected.snippet.thumbnails?.default?.url ||
                     "",
-
                 keyword: keyword
             };
 
-
-            /*
-             * 오늘 하루 동안 같은 플레이리스트 사용
-             */
-            localStorage.setItem(
-                "travelPlaylistDate",
-                getTodayDateString()
-            );
-
-            localStorage.setItem(
-                "travelPlaylistData",
-                JSON.stringify(playlistData)
-            );
+            localStorage.setItem("travelPlaylistDate", getTodayDateString());
+            localStorage.setItem("travelPlaylistData", JSON.stringify(playlistData));
         }
 
+        currentTravelPlaylistId = playlistData.playlistId;
+        currentTravelPlaylistUrl = "https://www.youtube.com/playlist?list=" + encodeURIComponent(currentTravelPlaylistId);
 
-        // 현재 플레이리스트 저장
-        currentTravelPlaylistId =
-            playlistData.playlistId;
+        playlistName.innerText = playlistData.title;
+        playlistChannel.innerText = playlistData.channelTitle + " · " + playlistData.keyword;
 
-        currentTravelPlaylistUrl =
-            "https://www.youtube.com/playlist?list=" +
-            encodeURIComponent(
-                currentTravelPlaylistId
-            );
+        iframe.src = "https://www.youtube.com/embed/videoseries?list=" + encodeURIComponent(currentTravelPlaylistId) + "&rel=0";
 
-
-        // 정보 표시
-        playlistName.innerText =
-            playlistData.title;
-
-        playlistChannel.innerText =
-            playlistData.channelTitle +
-            " · " +
-            playlistData.keyword;
-
-
-        /*
-         * YouTube 플레이리스트를 iframe으로 재생
-         */
-        iframe.src =
-            "https://www.youtube.com/embed/videoseries" +
-            "?list=" +
-            encodeURIComponent(
-                currentTravelPlaylistId
-            ) +
-            "&rel=0";
-
-
-        /*
-         * 곡 목록 가져오기
-         */
-        await loadTravelPlaylistTracks(
-            currentTravelPlaylistId
-        );
-
-
+        await loadTravelPlaylistTracks(currentTravelPlaylistId);
         loading.style.display = "none";
 
     } catch (error) {
-
-        console.error(
-            "여행 플레이리스트 오류:",
-            error
-        );
-
+        console.error("여행 플레이리스트 오류:", error);
         loading.innerHTML = `
             <i class="fa-solid fa-triangle-exclamation"></i>
             <span>플레이리스트를 불러오지 못했습니다.</span>
         `;
-
-        playlistName.innerText =
-            "플레이리스트를 불러오지 못했어요.";
-
-        playlistChannel.innerText =
-            "잠시 후 다시 시도해주세요.";
-
-        trackList.innerHTML = `
-            <div class="playlist-empty">
-                YouTube API 연결을 확인해주세요.
-            </div>
-        `;
+        playlistName.innerText = "플레이리스트를 불러오지 못했어요.";
+        playlistChannel.innerText = "잠시 후 다시 시도해주세요.";
+        trackList.innerHTML = `<div class="playlist-empty">YouTube API 연결을 확인해주세요.</div>`;
     }
 }
 
-
-/* =========================================================
-   오늘 날짜
-   ========================================================= */
-
 function getTodayDateString() {
-
     const today = new Date();
-
-    const year =
-        today.getFullYear();
-
-    const month =
-        String(today.getMonth() + 1)
-            .padStart(2, "0");
-
-    const day =
-        String(today.getDate())
-            .padStart(2, "0");
-
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
 }
 
-
-/* =========================================================
-   플레이리스트 곡 목록
-   ========================================================= */
-
-async function loadTravelPlaylistTracks(
-    playlistId
-) {
-
-    const trackList =
-        document.getElementById(
-            "playlist-track-list"
-        );
-
-    const trackCount =
-        document.getElementById(
-            "playlist-track-count"
-        );
-
+async function loadTravelPlaylistTracks(playlistId) {
+    const trackList = document.getElementById("playlist-track-list");
+    const trackCount = document.getElementById("playlist-track-count");
     if (!trackList) return;
 
-
     try {
-
         const url =
             "https://www.googleapis.com/youtube/v3/playlistItems" +
             "?part=snippet" +
-            "&playlistId=" +
-            encodeURIComponent(playlistId) +
+            "&playlistId=" + encodeURIComponent(playlistId) +
             "&maxResults=10" +
-            "&key=" +
-            encodeURIComponent(YOUTUBE_API_KEY);
+            "&key=" + encodeURIComponent(YOUTUBE_API_KEY);
 
-
-        const response =
-            await fetch(url);
-
-
+        const response = await fetch(url);
         if (!response.ok) {
-
-            const errorText =
-                await response.text();
-
-            throw new Error(
-                "곡 목록 오류: " + errorText
-            );
+            const errorText = await response.text();
+            throw new Error("곡 목록 오류: " + errorText);
         }
 
-
-        const data =
-            await response.json();
-
-
-        if (
-            !data.items ||
-            data.items.length === 0
-        ) {
-
-            trackList.innerHTML = `
-                <div class="playlist-empty">
-                    플레이리스트에 등록된 음악이 없습니다.
-                </div>
-            `;
-
-            if (trackCount) {
-                trackCount.innerText = "0곡";
-            }
-
+        const data = await response.json();
+        if (!data.items || data.items.length === 0) {
+            trackList.innerHTML = `<div class="playlist-empty">플레이리스트에 등록된 음악이 없습니다.</div>`;
+            if (trackCount) trackCount.innerText = "0곡";
             return;
         }
 
-
         trackList.innerHTML = "";
-
-
-        const validTracks =
-            data.items.filter(item => {
-
-                return (
-                    item.snippet &&
-                    item.snippet.title &&
-                    item.snippet.title !== "Private video" &&
-                    item.snippet.title !== "Deleted video"
-                );
-
-            });
-
+        const validTracks = data.items.filter(item => {
+            return (
+                item.snippet &&
+                item.snippet.title &&
+                item.snippet.title !== "Private video" &&
+                item.snippet.title !== "Deleted video"
+            );
+        });
 
         if (trackCount) {
-
-            trackCount.innerText =
-                validTracks.length + "곡";
+            trackCount.innerText = validTracks.length + "곡";
         }
 
+        validTracks.forEach((item, index) => {
+            const snippet = item.snippet;
+            const videoId = snippet.resourceId?.videoId;
+            const track = document.createElement("div");
+            track.className = "playlist-track-item";
+            track.innerHTML = `
+                <div class="playlist-track-number">${index + 1}</div>
+                <img class="playlist-track-thumb" src="${snippet.thumbnails?.default?.url || ""}" alt="">
+                <div class="playlist-track-name" title="${escapePlaylistText(snippet.title)}">
+                    ${escapePlaylistText(snippet.title)}
+                </div>
+            `;
 
-        validTracks.forEach(
-            (item, index) => {
-
-                const snippet =
-                    item.snippet;
-
-                const videoId =
-                    snippet.resourceId?.videoId;
-
-
-                const track =
-                    document.createElement("div");
-
-                track.className =
-                    "playlist-track-item";
-
-
-                track.innerHTML = `
-
-                    <div class="playlist-track-number">
-                        ${index + 1}
-                    </div>
-
-                    <img
-                        class="playlist-track-thumb"
-                        src="${snippet.thumbnails?.default?.url ||
-                    ""
-                    }"
-                        alt=""
-                    >
-
-                    <div
-                        class="playlist-track-name"
-                        title="${escapePlaylistText(snippet.title)}"
-                    >
-                        ${escapePlaylistText(snippet.title)}
-                    </div>
-
-                `;
-
-
-                /*
-                 * 곡을 클릭하면 해당 영상으로 이동
-                 */
-                if (videoId) {
-
-                    track.addEventListener(
-                        "click",
-                        function() {
-
-                            playTravelPlaylistVideo(
-                                videoId
-                            );
-
-                        }
-                    );
-                }
-
-
-                trackList.appendChild(track);
+            if (videoId) {
+                track.addEventListener("click", function() {
+                    playTravelPlaylistVideo(videoId);
+                });
             }
-        );
+
+            trackList.appendChild(track);
+        });
 
     } catch (error) {
-
-        console.error(
-            "플레이리스트 곡 목록 오류:",
-            error
-        );
-
-        trackList.innerHTML = `
-            <div class="playlist-empty">
-                곡 목록을 불러오지 못했습니다.
-            </div>
-        `;
-
-        if (trackCount) {
-            trackCount.innerText = "0곡";
-        }
+        console.error("플레이리스트 곡 목록 오류:", error);
+        trackList.innerHTML = `<div class="playlist-empty">곡 목록을 불러오지 못했습니다.</div>`;
+        if (trackCount) trackCount.innerText = "0곡";
     }
 }
 
-
-/* =========================================================
-   곡 클릭해서 재생
-   ========================================================= */
-
-function playTravelPlaylistVideo(
-    videoId
-) {
-
-    const iframe =
-        document.getElementById(
-            "youtube-playlist-player"
-        );
-
+function playTravelPlaylistVideo(videoId) {
+    const iframe = document.getElementById("youtube-playlist-player");
     if (!iframe || !videoId) return;
 
-
-    iframe.src =
-        "https://www.youtube.com/embed/" +
-        encodeURIComponent(videoId) +
-        "?autoplay=1&rel=0";
+    iframe.src = "https://www.youtube.com/embed/" + encodeURIComponent(videoId) + "?autoplay=1&rel=0";
 }
-
-
-/* =========================================================
-   YouTube 플레이리스트 열기
-   ========================================================= */
 
 function openCurrentYouTubePlaylist() {
-
     if (!currentTravelPlaylistUrl) {
-
-        alert(
-            "아직 오늘의 플레이리스트를 불러오지 않았습니다."
-        );
-
+        alert("아직 오늘의 플레이리스트를 불러오지 않았습니다.");
         return;
     }
-
-
-    window.open(
-        currentTravelPlaylistUrl,
-        "_blank"
-    );
+    window.open(currentTravelPlaylistUrl, "_blank");
 }
 
-
-/* =========================================================
-   HTML 특수문자 처리
-   ========================================================= */
-
 function escapePlaylistText(text) {
-
     if (!text) return "";
-
     return String(text)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -2595,64 +2246,63 @@ function escapePlaylistText(text) {
         .replace(/'/g, "&#039;");
 }
 
-
-/* =========================================================
-   페이지 로딩 완료
-   ========================================================= */
-
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
-
-        const iframe =
-            document.getElementById(
-                "youtube-playlist-player"
-            );
-
-        if (iframe) {
-            iframe.src = "";
-        }
-
+document.addEventListener("DOMContentLoaded", function() {
+    const iframe = document.getElementById("youtube-playlist-player");
+    if (iframe) {
+        iframe.src = "";
     }
-);
+});
+
 function updatePlaylistPosition() {
     const playlistWidget = document.getElementById("travel-playlist-widget");
     const footer = document.querySelector("footer");
 
     if (!playlistWidget || !footer) return;
 
-    // 901~1100px 화면에서만 플리 버튼 위치를 조절
     if (window.innerWidth >= 901 && window.innerWidth <= 1100) {
         const footerRect = footer.getBoundingClientRect();
-
-        // 푸터가 화면에 보이면 위로 올림
         if (footerRect.top < window.innerHeight) {
             playlistWidget.style.bottom = "180px";
         } else {
             playlistWidget.style.bottom = "25px";
         }
     } else {
-        // 전체 화면 / 모바일에서는 JS가 위치를 건드리지 않음
         playlistWidget.style.removeProperty("bottom");
     }
 }
 
-// 안 읽은 알림이 있는지 조회하여 빨간 점 표시/숨김
+// ⭐ [내 수정 반영]: 실시간 알림 5초 폴링 시작
+function startNotificationPolling(username) {
+    if (!username) return;
+    if (notificationPollingTimer) {
+        clearInterval(notificationPollingTimer);
+    }
+
+    console.log("[폴링 시작됨]", username);
+    checkUnreadNotifications(username);
+
+    notificationPollingTimer = setInterval(() => {
+        checkUnreadNotifications(username);
+    }, 5000);
+}
+
+// ⭐ [내 수정 반영]: 안 읽은 알림 상태 확인 (캐시 방지 파라미터 포함)
 function checkUnreadNotifications(username) {
     if (!username) return;
 
-    fetch(`/api/notifications/unread-status?username=${encodeURIComponent(username)}`)
+    fetch(`/api/notifications/unread-status?username=${encodeURIComponent(username)}&_t=${Date.now()}`)
         .then(res => {
-            if (!res.ok) throw new Error();
+            if (!res.ok) throw new Error("상태코드: " + res.status);
             return res.json();
         })
         .then(hasUnread => {
+            console.log(`[알림체크 ${username}]:`, hasUnread);
             const badge = document.getElementById("notification-badge");
             if (badge) {
                 badge.style.display = hasUnread ? "block" : "none";
             }
         })
-        .catch(err => console.error("알림 상태 조회 실패:", err));
+        .catch(err => console.error("알림 조회 에러:", err));
 }
 
 // =========================================================
@@ -2661,7 +2311,6 @@ function checkUnreadNotifications(username) {
 let allNotificationList = [];
 let currentNotiFilter = 'ALL';
 
-// 알림 모달 열기
 function openNotificationModal() {
     if (!currentLoggedInUser) {
         alert("로그인 후 이용할 수 있습니다.");
@@ -2671,7 +2320,6 @@ function openNotificationModal() {
     const modal = document.getElementById("notification-modal");
     if (modal) modal.style.display = "flex";
 
-    // 1. 빨간 점 끄기 및 서버 전체 읽음 처리
     const badge = document.getElementById("notification-badge");
     if (badge) badge.style.display = "none";
 
@@ -2679,11 +2327,9 @@ function openNotificationModal() {
         method: "PATCH"
     }).catch(err => console.error("알림 전체 읽음 처리 오류:", err));
 
-    // 2. 알림 목록 불러오기
     loadNotificationList();
 }
 
-// 알림 모달 닫기
 function closeNotificationModal(event) {
     if (event && event.target !== event.currentTarget && !event.target.closest('.modal-close-btn')) {
         return;
@@ -2692,7 +2338,6 @@ function closeNotificationModal(event) {
     if (modal) modal.style.display = "none";
 }
 
-// 알림 목록 API 호출
 function loadNotificationList() {
     const container = document.getElementById("notification-list-content");
     if (!container) return;
@@ -2711,11 +2356,9 @@ function loadNotificationList() {
         });
 }
 
-// 탭 필터링 변경
 function filterNoti(category) {
     currentNotiFilter = category;
 
-    // 탭 버튼 스타일 갱신
     document.querySelectorAll(".noti-tab-btn").forEach(btn => btn.classList.remove("active"));
     if (event && event.target) {
         event.target.classList.add("active");
@@ -2724,18 +2367,15 @@ function filterNoti(category) {
     renderNotificationUI();
 }
 
-// 알림 목록 화면 렌더링
 function renderNotificationUI() {
     const container = document.getElementById("notification-list-content");
     if (!container) return;
 
-    // 필터링 적용
     let filteredList = allNotificationList;
     if (currentNotiFilter !== 'ALL') {
         filteredList = allNotificationList.filter(item => item.type === currentNotiFilter);
     }
 
-    // 1. 알림이 없을 때 (올리브영 스타일 빈 상태)
     if (filteredList.length === 0) {
         container.innerHTML = `
             <div class="noti-empty-box">
@@ -2747,7 +2387,6 @@ function renderNotificationUI() {
         return;
     }
 
-    // 2. 알림이 있을 때 (에이블리 스타일 카드 목록)
     container.innerHTML = "";
     filteredList.forEach(item => {
         let tagEmoji = "📬";
@@ -2764,7 +2403,6 @@ function renderNotificationUI() {
             tagLabel = "댓글/답글";
         }
 
-        // 시간 계산 (방금 전, N분 전, N일 전)
         const timeDisplay = formatTimeAgo(item.createdAt);
 
         const card = document.createElement("div");
@@ -2780,7 +2418,6 @@ function renderNotificationUI() {
             </div>
         `;
 
-        // 클릭 시 해당 상세 주소로 이동
         card.onclick = () => {
             if (item.targetUrl) {
                 location.href = item.targetUrl;
@@ -2791,7 +2428,6 @@ function renderNotificationUI() {
     });
 }
 
-// 날짜 포맷팅 보조 함수 (방금 전, N분 전, N시간 전, N일 전)
 function formatTimeAgo(dateStr) {
     if (!dateStr) return "";
     const date = new Date(dateStr);
