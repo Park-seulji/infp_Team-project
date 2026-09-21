@@ -22,4 +22,7 @@ public interface TourReviewRepository extends JpaRepository<TourReview, Long> {
     // 관광지 리뷰 전체 싫어요 수
     @Query("SELECT COALESCE(SUM(t.dislikeCount), 0) FROM TourReview t")
     long getTotalDislikeCount();
+
+     // 같은 회원이 같은 관광지에 이미 리뷰가 존재하는지 확인
+    boolean existsBySpotIdAndWriter(String spotId, String writer);
 }
