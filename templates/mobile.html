@@ -11,7 +11,1599 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-<link rel="stylesheet" href="/mobile.css">
+<style>
+:root{
+    --primary:#2ba6cf;
+    --primary-dark:#1f8ab0;
+    --primary-light:#eaf8fd;
+    --text:#202b36;
+    --sub:#71808d;
+    --border:#e4edf2;
+    --bg:#f5f9fc;
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:'Noto Sans KR',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:78px;
+}
+
+button,
+input,
+textarea,
+select{
+    font-family:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+.mobile-header{
+    position:sticky;
+    top:0;
+    z-index:5000;
+    height:62px;
+    background:rgba(255,255,255,.97);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid #edf2f5;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 17px;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    text-decoration:none;
+}
+
+.brand-icon{
+    width:38px;
+    height:38px;
+    border-radius:13px;
+    background:linear-gradient(135deg,#55c9ee,#2ba6cf);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 5px 14px rgba(43,166,207,.22);
+}
+
+.brand-text strong{
+    display:block;
+    color:#1c8fb5;
+    font-size:15px;
+    font-weight:800;
+    line-height:1.1;
+}
+
+.brand-text span{
+    display:block;
+    color:#91a0aa;
+    font-size:9px;
+    margin-top:2px;
+}
+
+.header-actions{
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+.header-auth-btn,
+.header-menu-btn{
+    width:40px;
+    height:38px;
+    border:0;
+    border-radius:12px;
+    background:#f3f8fb;
+    color:#526a78;
+    font-size:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    white-space:nowrap;
+    overflow:hidden;
+}
+
+.header-auth-btn.logout-mode{
+    width:66px;
+    font-size:10px;
+    font-weight:800;
+}
+
+.header-menu-btn{
+    font-size:17px;
+}
+
+#my-page-btn{
+    display:none;
+    width:40px;
+    font-size:16px;
+    color:#e95c5c;
+    position:relative;
+}
+
+#notification-btn{
+    display:none;
+    width:40px;
+    height:38px;
+    border:0;
+    border-radius:12px;
+    background:#f3f8fb;
+    color:#526a78;
+    font-size:15px;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+}
+
+#notification-badge{
+    display:none;
+    position:absolute;
+    top:6px;
+    right:7px;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#ef4444;
+    border:2px solid #fff;
+}
+
+#header-auth-btn{
+    width:auto;
+    min-width:52px;
+    padding:0 10px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.page{
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+}
+
+.hero{
+    padding:24px 17px 19px;
+    background:linear-gradient(180deg,#eaf8fd 0%,#f7fcfe 100%);
+}
+
+.hero-label{
+    color:var(--primary);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.7px;
+    margin-bottom:6px;
+}
+
+.hero h1{
+    color:#197d9d;
+    font-size:24px;
+    line-height:1.35;
+    font-weight:800;
+    margin-bottom:7px;
+}
+
+.hero p{
+    color:#607482;
+    font-size:12px;
+    line-height:1.6;
+    margin-bottom:15px;
+}
+
+.search-box{
+    height:49px;
+    display:flex;
+    align-items:center;
+    background:#fff;
+    border:1px solid #dcecf3;
+    border-radius:16px;
+    padding:0 6px 0 15px;
+    box-shadow:0 7px 22px rgba(42,137,168,.09);
+}
+
+.search-box>i{
+    color:#6fa7bb;
+    font-size:15px;
+    margin-right:9px;
+}
+
+.search-box input{
+    flex:1;
+    min-width:0;
+    height:100%;
+    border:0;
+    outline:0;
+    font-size:13px;
+    color:#263943;
+    background:transparent;
+}
+
+.search-box input::placeholder{
+    color:#a6b4bc;
+}
+
+.search-btn{
+    width:40px;
+    height:40px;
+    border:0;
+    border-radius:13px;
+    background:linear-gradient(135deg,#65d3f0,#239bc9);
+    color:#fff;
+    font-size:14px;
+    box-shadow:0 5px 13px rgba(43,166,207,.28);
+    transition:.18s;
+}
+
+.search-btn:active{
+    transform:scale(.92);
+}
+
+.quick-menu{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:9px;
+    padding:13px 17px 15px;
+    background:#fff;
+}
+
+.quick-btn{
+    min-height:61px;
+    border:1px solid var(--border);
+    border-radius:15px;
+    background:#fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    color:#536b78;
+    font-size:10px;
+    font-weight:700;
+    box-shadow:0 3px 10px rgba(30,80,100,.035);
+}
+
+.quick-btn i{
+    color:var(--primary);
+    font-size:17px;
+}
+
+.quick-btn:active{
+    transform:scale(.97);
+    background:var(--primary-light);
+}
+
+.section{
+    padding:0 17px;
+    margin-top:10px;
+}
+
+.section-title{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+.section-title h2{
+    font-size:16px;
+    font-weight:800;
+    color:#263943;
+}
+
+.section-title span{
+    font-size:10px;
+    color:#91a0aa;
+}
+
+.map-card{
+    overflow:hidden;
+    border-radius:18px;
+    background:#fff;
+    border:1px solid var(--border);
+    box-shadow:0 5px 16px rgba(40,90,110,.06);
+}
+
+#map{
+    width:100%;
+    height:300px;
+    background:#edf2f4;
+}
+
+.map-help{
+    padding:9px 12px;
+    color:#82929c;
+    font-size:10px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+.map-help i{
+    color:var(--primary);
+}
+
+#selected-place-box{
+    margin-top:10px;
+}
+
+.selected-mobile{
+    background:#fff;
+    border:1px solid #dcecf3;
+    border-radius:16px;
+    padding:14px;
+}
+
+.selected-mobile .pin{
+    color:#e95c5c;
+    margin-right:4px;
+}
+
+.selected-mobile h3{
+    color:var(--primary-dark);
+    font-size:14px;
+    margin-bottom:4px;
+    word-break:break-word;
+}
+
+.selected-mobile p{
+    color:var(--sub);
+    font-size:11px;
+    line-height:1.5;
+    word-break:break-word;
+}
+
+.selected-actions{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+}
+
+.selected-actions button{
+    display:none;
+    flex:1;
+    border:0;
+    border-radius:10px;
+    padding:10px;
+    color:#fff;
+    font-weight:700;
+    font-size:11px;
+}
+
+#open-modal-btn{
+    background:#2b82d9;
+}
+
+#open-review-btn{
+    background:#f59f00;
+}
+
+#empty-state{
+    display:none;
+}
+
+.restaurant-section{
+    margin-top:16px;
+}
+
+#restaurant-list,
+#restaurant-results,
+#search-results{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+}
+
+.rest-card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:13px;
+    min-height:76px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:0 3px 12px rgba(30,80,100,.035);
+}
+
+.rest-card:active,
+.rest-card.active{
+    border-color:var(--primary);
+}
+
+.rest-card-info{
+    flex:1;
+    min-width:0;
+}
+
+.rest-card-badge{
+    display:inline-block;
+    padding:3px 7px;
+    border-radius:6px;
+    background:#e8f7fc;
+    color:var(--primary);
+    font-size:8px;
+    font-weight:800;
+    margin-bottom:4px;
+}
+
+.rest-card h4{
+    color:#273943;
+    font-size:13px;
+    margin-bottom:3px;
+    word-break:break-word;
+}
+
+.rest-card p{
+    color:#81919b;
+    font-size:10px;
+    line-height:1.45;
+}
+
+.reaction-wrap{
+    display:flex;
+    align-items:center;
+    gap:1px;
+    margin-top:3px;
+}
+
+.reaction-wrap button{
+    border:0;
+    background:transparent;
+    padding:4px;
+    font-size:12px;
+}
+
+.reaction-wrap button.active{
+    font-weight:800;
+    transform:scale(1.05);
+}
+
+.heart-btn{
+    border:0;
+    background:transparent;
+    color:#bdc9cf;
+    font-size:21px;
+    padding:7px;
+    flex-shrink:0;
+}
+
+.course-banner{
+    margin-top:16px;
+    padding:16px;
+    border-radius:17px;
+    background:linear-gradient(135deg,#dff7fd,#effcff);
+    border:1px solid #d4edf5;
+}
+
+.course-banner h3{
+    color:#227f9d;
+    font-size:14px;
+    margin-bottom:4px;
+}
+
+.course-banner p{
+    color:#6d8490;
+    font-size:10px;
+    line-height:1.5;
+    margin-bottom:11px;
+}
+
+.course-btn{
+    border:0;
+    background:var(--primary);
+    color:#fff;
+    border-radius:10px;
+    padding:8px 12px;
+    font-size:10px;
+    font-weight:700;
+}
+
+.weather-card{
+    display:none;
+    margin-top:10px;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:13px;
+}
+
+.weather-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.weather-title{
+    font-size:12px;
+    font-weight:800;
+    color:#344c58;
+}
+
+.weather-icon{
+    width:44px;
+    height:44px;
+}
+
+.weather-text{
+    font-size:10px;
+    color:#71808d;
+    line-height:1.5;
+    margin:4px 0 9px;
+}
+
+.weather-recommend-btn{
+    border:0;
+    background:#eaf8fd;
+    color:#2389ad;
+    border-radius:9px;
+    padding:8px 10px;
+    font-size:10px;
+    font-weight:700;
+}
+
+.bottom-nav{
+    position:fixed;
+    z-index:4999;
+    left:0;
+    right:0;
+    bottom:0;
+    height:68px;
+    background:rgba(255,255,255,.97);
+    backdrop-filter:blur(15px);
+    border-top:1px solid #e8eff3;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    padding-bottom:env(safe-area-inset-bottom);
+}
+
+.bottom-nav a{
+    text-decoration:none;
+    color:#8797a1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    font-size:9px;
+    font-weight:600;
+}
+
+.bottom-nav a i{
+    font-size:17px;
+}
+
+.bottom-nav a.active{
+    color:var(--primary);
+}
+
+/* =========================================================
+   플레이리스트
+   ========================================================= */
+
+#travel-playlist-widget{
+    position:fixed;
+    right:14px;
+    bottom:82px;
+    z-index:9000;
+}
+
+#playlist-toggle-btn{
+    position:relative;
+    width:55px;
+    height:55px;
+    border:0;
+    border-radius:18px;
+    background:linear-gradient(135deg,#65d3f0,#35a9da);
+    color:#fff;
+    font-size:19px;
+    box-shadow:0 9px 25px rgba(45,157,198,.3);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+#playlist-toggle-btn:active{
+    transform:scale(.94);
+}
+
+.playlist-music-dot{
+    position:absolute;
+    top:8px;
+    right:8px;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#fff;
+}
+
+#travel-playlist-panel{
+    position:absolute;
+    right:0;
+    bottom:66px;
+    width:min(350px,calc(100vw - 28px));
+    max-height:72vh;
+    background:rgba(255,255,255,.98);
+    border:1px solid #dceef5;
+    border-radius:21px;
+    overflow:hidden;
+    box-shadow:0 18px 50px rgba(35,120,155,.22);
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(14px) scale(.97);
+    transition:.22s ease;
+}
+
+#travel-playlist-panel.active{
+    opacity:1;
+    visibility:visible;
+    transform:translateY(0) scale(1);
+}
+
+.playlist-header{
+    padding:14px;
+    background:linear-gradient(135deg,#e2f8fd,#f3fcfe);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #e5f0f4;
+}
+
+.playlist-title-area{
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+.playlist-title-icon{
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#55c9ee,#39a9dc);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.playlist-title-area h3{
+    color:#263f4b;
+    font-size:13px;
+}
+
+.playlist-title-area p{
+    color:#78909c;
+    font-size:9px;
+    margin-top:2px;
+}
+
+.playlist-close-btn{
+    width:30px;
+    height:30px;
+    border:0;
+    border-radius:50%;
+    background:#fff;
+    color:#79909b;
+}
+
+.playlist-player-wrap{
+    width:100%;
+    aspect-ratio:16/9;
+    background:#eef9fc;
+    position:relative;
+}
+
+#youtube-playlist-player{
+    width:100%;
+    height:100%;
+    border:0;
+}
+
+#playlist-loading{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:8px;
+    background:linear-gradient(135deg,#e8faff,#f8fdff);
+    color:#5f8fa1;
+    font-size:10px;
+}
+
+#playlist-loading i{
+    color:var(--primary);
+    font-size:20px;
+}
+
+.playlist-info{
+    padding:10px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid #edf3f6;
+}
+
+.playlist-info-main{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+}
+
+.playlist-small-icon{
+    width:29px;
+    height:29px;
+    flex-shrink:0;
+    border-radius:9px;
+    background:#e6f8fd;
+    color:#36a8d4;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.playlist-info-main strong,
+.playlist-info-main span{
+    display:block;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:230px;
+}
+
+.playlist-info-main strong{
+    color:#304650;
+    font-size:10px;
+}
+
+.playlist-info-main span{
+    color:#8ca0a9;
+    font-size:8px;
+    margin-top:2px;
+}
+
+.playlist-youtube-btn{
+    width:29px;
+    height:29px;
+    border:0;
+    border-radius:50%;
+    background:#fff0f0;
+    color:#ff4d4d;
+}
+
+.playlist-track-area{
+    padding:10px 12px 12px;
+    max-height:155px;
+    overflow-y:auto;
+}
+
+.playlist-track-title{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:5px;
+    color:#526a75;
+    font-size:9px;
+    font-weight:800;
+}
+
+.playlist-track-item{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:7px 5px;
+    border-radius:9px;
+}
+
+.playlist-track-number{
+    width:17px;
+    color:#9eb1ba;
+    font-size:8px;
+    text-align:center;
+}
+
+.playlist-track-thumb{
+    width:37px;
+    height:25px;
+    object-fit:cover;
+    border-radius:5px;
+}
+
+.playlist-track-name{
+    min-width:0;
+    color:#526671;
+    font-size:9px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.playlist-empty{
+    color:#8ca0a9;
+    font-size:10px;
+    padding:6px 0;
+}
+
+/* =========================================================
+   공통 모달
+   ========================================================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    z-index:10000;
+    background:rgba(15,30,40,.5);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+}
+
+.modal-box{
+    width:100%;
+    max-width:680px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:#fff;
+    border-radius:22px 22px 0 0;
+    padding:17px;
+    box-shadow:0 -10px 40px rgba(0,0,0,.18);
+    animation:sheetUp .2s ease;
+}
+
+.modal-box.large{
+    max-height:92vh;
+}
+
+.modal-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:13px;
+}
+
+.modal-head h3{
+    font-size:16px;
+    color:#263943;
+}
+
+.modal-close-btn{
+    width:32px;
+    height:32px;
+    border:0;
+    border-radius:50%;
+    background:#f3f7f9;
+    color:#6f818c;
+}
+
+.modal-map{
+    width:100%;
+    height:230px;
+    border-radius:14px;
+    overflow:hidden;
+    background:#edf2f4;
+    margin-bottom:12px;
+}
+
+.modal-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.tour-card{
+    background:#f8fbfd;
+    border:1px solid #e2edf2;
+    border-radius:13px;
+    padding:12px;
+}
+
+.tour-card-badge{
+    display:inline-block;
+    background:#fff3d4;
+    color:#b27a00;
+    border-radius:6px;
+    padding:3px 7px;
+    font-size:8px;
+    font-weight:800;
+    margin-bottom:5px;
+}
+
+.tour-card h5{
+    font-size:13px;
+    color:#273943;
+    margin-bottom:5px;
+}
+
+.tour-card p{
+    font-size:10px;
+    color:#71808d;
+    line-height:1.5;
+}
+
+.tour-card .reaction-wrap{
+    margin-top:7px;
+}
+
+.tour-review-btn{
+    width:100%;
+    margin-top:9px;
+    background:linear-gradient(135deg,#f59f00,#e67e22);
+    color:#fff;
+    border:0;
+    padding:8px 0;
+    border-radius:8px;
+    font-weight:700;
+    font-size:10px;
+}
+
+/* =========================================================
+   리뷰
+   ========================================================= */
+
+.review-write{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-bottom:15px;
+}
+
+.review-write textarea{
+    width:100%;
+    min-height:90px;
+    border:1px solid #dce6eb;
+    border-radius:12px;
+    padding:11px;
+    resize:vertical;
+    outline:0;
+    font-size:12px;
+}
+
+.review-submit-btn{
+    border:0;
+    background:linear-gradient(135deg,#f59f00,#e67e22);
+    color:#fff;
+    border-radius:10px;
+    padding:10px;
+    font-weight:800;
+    font-size:11px;
+}
+
+.login-alert{
+    background:#f7fafc;
+    border:1px solid #e2ebef;
+    border-radius:12px;
+    padding:12px;
+    text-align:center;
+    color:#748590;
+    font-size:11px;
+    margin-bottom:12px;
+}
+
+.login-alert button{
+    margin-top:8px;
+    border:0;
+    background:#2ba6cf;
+    color:#fff;
+    border-radius:8px;
+    padding:7px 12px;
+    font-size:10px;
+    font-weight:700;
+}
+
+.review-list{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.review-item{
+    background:#f8fafc;
+    border-radius:10px;
+    padding:11px;
+    border:1px solid #e2e8f0;
+}
+
+.review-item-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.review-item strong{
+    font-size:11px;
+    color:#1e293b;
+}
+
+.review-item span{
+    font-size:9px;
+    color:#94a3b8;
+}
+
+.review-item p{
+    font-size:11px;
+    color:#475569;
+    line-height:1.5;
+    margin-top:5px;
+    word-break:break-word;
+}
+
+/* =========================================================
+   로그인 / 회원가입
+   ========================================================= */
+
+.auth-tabs{
+    display:flex;
+    gap:6px;
+    margin-bottom:12px;
+}
+
+.auth-tabs button{
+    flex:1;
+    border:1px solid #dce7ec;
+    background:#fff;
+    border-radius:10px;
+    padding:9px;
+    font-size:11px;
+    color:#71808d;
+}
+
+.auth-tabs button.active{
+    background:#eaf8fd;
+    border-color:#a8dceb;
+    color:#1f8ab0;
+    font-weight:800;
+}
+
+.auth-form{
+    display:none;
+    flex-direction:column;
+    gap:8px;
+}
+
+.auth-form input,
+.auth-form select{
+    height:42px;
+    border:1px solid #dce6eb;
+    border-radius:10px;
+    padding:0 11px;
+    outline:0;
+    font-size:12px;
+}
+
+.auth-form input.input-error{
+    border-color:#ef4444;
+    background:#fff7f7;
+}
+
+.auth-form input.input-success{
+    border-color:#22c55e;
+    background:#f6fff8;
+}
+
+.auth-main-btn{
+    height:42px;
+    border:0;
+    border-radius:10px;
+    background:linear-gradient(135deg,#55c9ee,#2ba6cf);
+    color:#fff;
+    font-size:12px;
+    font-weight:800;
+}
+
+.auth-sub-buttons{
+    display:flex;
+    gap:6px;
+}
+
+.auth-sub-buttons button{
+    flex:1;
+    border:0;
+    background:#f3f7f9;
+    color:#607482;
+    border-radius:9px;
+    padding:8px;
+    font-size:10px;
+}
+
+.auth-description{
+    font-size:10px;
+    color:#8a9aa3;
+    line-height:1.5;
+}
+
+.auth-msg{
+    min-height:13px;
+    font-size:9px;
+    padding-left:3px;
+}
+
+.auth-msg.success{
+    color:#16a34a;
+}
+
+.auth-msg.error{
+    color:#ef4444;
+}
+
+/* =========================================================
+   찜
+   ========================================================= */
+
+.favorite-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.fav-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#f8fbfd;
+    border:1px solid #e1ebef;
+    border-radius:12px;
+    padding:11px;
+}
+
+.fav-item-info{
+    flex:1;
+    min-width:0;
+    cursor:pointer;
+}
+
+.fav-item-info h5{
+    font-size:12px;
+    color:#273943;
+    margin-bottom:4px;
+}
+
+.fav-item-info p{
+    font-size:9px;
+    color:#7a8b95;
+    line-height:1.45;
+}
+
+.fav-del-btn{
+    width:33px;
+    height:33px;
+    border:0;
+    border-radius:9px;
+    background:#fff0f0;
+    color:#e85c5c;
+}
+
+.empty-favorite{
+    text-align:center;
+    padding:35px 0;
+    color:#8293a1;
+    font-size:11px;
+}
+
+/* =========================================================
+   알림
+   ========================================================= */
+
+.noti-tabs{
+    display:flex;
+    gap:5px;
+    overflow-x:auto;
+    margin-bottom:10px;
+    padding-bottom:2px;
+}
+
+.noti-tab-btn{
+    flex:0 0 auto;
+    border:1px solid #e0e8ec;
+    background:#fff;
+    color:#748590;
+    border-radius:9px;
+    padding:7px 11px;
+    font-size:9px;
+}
+
+.noti-tab-btn.active{
+    background:#eaf8fd;
+    color:#1f8ab0;
+    border-color:#a8dceb;
+    font-weight:800;
+}
+
+#notification-list-content{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.noti-item-card{
+    background:#f8fbfd;
+    border:1px solid #e2ebef;
+    border-radius:13px;
+    padding:12px;
+    cursor:pointer;
+}
+
+.noti-item-card.read{
+    opacity:.65;
+}
+
+.noti-card-header{
+    display:flex;
+    gap:5px;
+    align-items:center;
+    color:#84939d;
+    font-size:9px;
+    margin-bottom:6px;
+}
+
+.noti-card-content{
+    color:#334b58;
+    font-size:11px;
+    line-height:1.5;
+    word-break:break-word;
+}
+
+.noti-empty-box{
+    text-align:center;
+    padding:45px 10px;
+}
+
+.noti-empty-icon{
+    font-size:32px;
+    margin-bottom:8px;
+}
+
+.noti-empty-title{
+    font-size:13px;
+    font-weight:800;
+    color:#465d68;
+}
+
+.noti-empty-sub{
+    margin-top:5px;
+    font-size:10px;
+    color:#98a8b0;
+}
+
+/* =========================================================
+   AI 챗봇
+   ========================================================= */
+
+#ai-chat-panel{
+    position:fixed;
+    right:14px;
+    bottom:82px;
+    width:min(360px,calc(100vw - 28px));
+    height:min(540px,calc(100vh - 110px));
+    z-index:9500;
+    display:none;
+    flex-direction:column;
+    background:#fff;
+    border:1px solid #dcecf3;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 18px 55px rgba(30,100,130,.24);
+}
+
+.ai-chat-header{
+    flex-shrink:0;
+    padding:13px 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:linear-gradient(135deg,#e4f8fd,#f4fcff);
+    border-bottom:1px solid #e3eef2;
+}
+
+.ai-chat-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.ai-chat-title-icon{
+    width:34px;
+    height:34px;
+    border-radius:11px;
+    background:linear-gradient(135deg,#55c9ee,#2ba6cf);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.ai-chat-title strong{
+    display:block;
+    color:#29424d;
+    font-size:12px;
+}
+
+.ai-chat-title span{
+    display:block;
+    color:#8a9da6;
+    font-size:8px;
+    margin-top:2px;
+}
+
+.ai-chat-close{
+    width:30px;
+    height:30px;
+    border:0;
+    border-radius:50%;
+    background:#fff;
+    color:#718590;
+}
+
+#ai-chat-messages{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    background:#f8fbfd;
+}
+
+.ai-chat-welcome{
+    align-self:flex-start;
+    background:#fff;
+    border:1px solid #e2e8f0;
+    padding:10px 14px;
+    border-radius:12px;
+    max-width:88%;
+    color:#475569;
+    font-size:11px;
+    line-height:1.5;
+}
+
+.ai-chat-input-wrap{
+    flex-shrink:0;
+    padding:9px;
+    display:flex;
+    gap:6px;
+    background:#fff;
+    border-top:1px solid #e5edf1;
+}
+
+#ai-chat-input{
+    flex:1;
+    min-width:0;
+    height:40px;
+    border:1px solid #dce6eb;
+    border-radius:11px;
+    outline:0;
+    padding:0 11px;
+    font-size:11px;
+}
+
+.ai-chat-send{
+    width:40px;
+    height:40px;
+    border:0;
+    border-radius:11px;
+    background:#2ba6cf;
+    color:#fff;
+}
+
+/* 챗봇 열기 버튼 */
+#ai-chat-open-btn{
+    position:fixed;
+    left:14px;
+    bottom:82px;
+    z-index:9000;
+    width:53px;
+    height:53px;
+    border:0;
+    border-radius:18px;
+    background:linear-gradient(135deg,#55c9ee,#2ba6cf);
+    color:#fff;
+    font-size:18px;
+    box-shadow:0 9px 25px rgba(45,157,198,.3);
+}
+
+/* =========================================================
+   모바일 메뉴
+   ========================================================= */
+
+.mobile-menu-modal{
+    position:fixed;
+    inset:0;
+    z-index:10001;
+    display:none;
+    align-items:flex-end;
+    background:rgba(0,0,0,.45);
+}
+
+.mobile-menu-modal.show{
+    display:flex;
+}
+
+.mobile-sheet{
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+    max-height:85vh;
+    overflow-y:auto;
+    background:#fff;
+    border-radius:22px 22px 0 0;
+    padding:16px;
+    animation:sheetUp .2s ease;
+}
+
+.sheet-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+.sheet-top h3{
+    font-size:16px;
+}
+
+.sheet-close{
+    width:32px;
+    height:32px;
+    border:0;
+    border-radius:50%;
+    background:#f3f7f9;
+    color:#6f818c;
+}
+
+.menu-list{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+}
+
+.menu-item{
+    min-height:52px;
+    border:1px solid var(--border);
+    border-radius:13px;
+    background:#fff;
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:0 14px;
+    color:#536b78;
+    font-size:11px;
+    font-weight:700;
+    text-align:left;
+}
+
+.menu-item i{
+    width:22px;
+    text-align:center;
+    color:var(--primary);
+    font-size:16px;
+}
+
+@keyframes sheetUp{
+    from{transform:translateY(100%)}
+    to{transform:translateY(0)}
+}
+
+@media(max-width:380px){
+    .hero h1{
+        font-size:22px;
+    }
+
+    .rest-card{
+        padding:11px;
+    }
+}
+
+@media(min-width:700px){
+    body{
+        background:#eef3f6;
+    }
+
+    .page{
+        background:var(--bg);
+        min-height:100vh;
+        box-shadow:0 0 30px rgba(0,0,0,.06);
+    }
+
+    .mobile-header{
+        max-width:680px;
+        left:50%;
+        transform:translateX(-50%);
+        right:auto;
+        width:100%;
+    }
+
+    .bottom-nav{
+        max-width:680px;
+        left:50%;
+        right:auto;
+        transform:translateX(-50%);
+    }
+}
+.social-login-box {
+    margin-top: 20px;
+}
+
+.social-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+    color: #999;
+    font-size: 12px;
+}
+
+.social-divider::before,
+.social-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e5e5e5;
+}
+
+.social-login-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.social-login-btn {
+    width: 100%;
+    height: 44px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    box-sizing: border-box;
+}
+
+.social-login-btn.google {
+    background: #fff;
+    border: 1px solid #ddd;
+    color: #333;
+}
+
+.social-login-btn.naver {
+    background: #03c75a;
+    color: #fff;
+}
+
+.social-login-btn.kakao {
+    background: #fee500;
+    color: #191919;
+}
+
+.social-login-btn i {
+    font-size: 17px;
+}
+
+.naver-icon,
+.kakao-icon {
+    font-weight: 800;
+    font-size: 17px;
+}
+</style>
 </head>
 
 <body>
@@ -1442,7 +3034,912 @@
 
 <script src="/map.js"></script>
 
-<script src="/mobile.js"></script>
+
+<script>
+
+/* =========================================================
+   모바일 전용 보조 기능
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   모바일 메뉴
+--------------------------------------------------------- */
+
+function openMobileMenu(){
+
+    const m = document.getElementById('mobile-menu-modal');
+
+    if(m){
+        m.classList.add('show');
+    }
+
+}
+
+function closeMobileMenu(){
+
+    const m = document.getElementById('mobile-menu-modal');
+
+    if(m){
+        m.classList.remove('show');
+    }
+
+}
+
+
+/* ---------------------------------------------------------
+   플레이리스트 YouTube 이동
+--------------------------------------------------------- */
+
+function openCurrentPlaylistOnYoutube(){
+
+    try{
+
+        if(
+            typeof currentTravelPlaylistUrl !== 'undefined' &&
+            currentTravelPlaylistUrl
+        ){
+
+            window.open(
+                currentTravelPlaylistUrl,
+                '_blank'
+            );
+
+            return;
+        }
+
+    }catch(e){
+
+        console.log(e);
+
+    }
+
+    alert('현재 플레이리스트를 불러오는 중입니다.');
+
+}
+
+
+/* ---------------------------------------------------------
+   지도 이동
+--------------------------------------------------------- */
+
+function scrollToMap(){
+
+    const m = document.getElementById('map');
+
+    if(m){
+
+        m.scrollIntoView({
+            behavior:'smooth',
+            block:'center'
+        });
+
+    }
+
+}
+
+
+/* =========================================================
+   모바일 관광지 검색
+   ========================================================= */
+
+async function mobileSearchTourist(query){
+
+    const input =
+        document.getElementById('search-input');
+
+    const list =
+        document.getElementById('restaurant-list');
+
+    const empty =
+        document.getElementById('empty-state');
+
+    if(input){
+        input.value = query;
+    }
+
+    if(empty){
+        empty.style.display = 'none';
+    }
+
+    if(!list){
+        return;
+    }
+
+    list.style.display = 'flex';
+
+    list.innerHTML =
+        '<p style="text-align:center;color:#888;padding:30px">' +
+        '관광지를 찾는 중입니다...' +
+        '</p>';
+
+    try{
+
+        const keyword =
+            (query || '대전 관광지')
+            .replace(/관광지/g,'')
+            .trim() || '대전';
+
+        const url =
+            'https://dapi.kakao.com/v2/local/search/keyword.json' +
+            '?query=' +
+            encodeURIComponent(keyword + ' 관광지') +
+            '&category_group_code=AT4&size=15';
+
+        const res = await fetch(url,{
+
+            headers:{
+                Authorization:
+                    `KakaoAK ${KAKAO_REST_API_KEY}`
+            }
+
+        });
+
+        if(!res.ok){
+
+            throw new Error(
+                `관광지 검색 실패: HTTP ${res.status}`
+            );
+
+        }
+
+        const data = await res.json();
+
+        const places =
+            data.documents || [];
+
+        currentTourPlaces = places;
+
+        currentPlaces = [];
+
+        if(typeof clearMarkers === 'function'){
+
+            clearMarkers(mainMarkers);
+
+        }
+
+        list.innerHTML = '';
+
+        if(!places.length){
+
+            list.innerHTML =
+                '<p style="text-align:center;color:#888;padding:30px">' +
+                '검색 결과가 없습니다.' +
+                '</p>';
+
+            return;
+        }
+
+
+        places.forEach((place,index)=>{
+
+            const card =
+                document.createElement('div');
+
+            card.className = 'rest-card';
+
+            card.id =
+                `tour-${place.id}`;
+
+
+            const info =
+                document.createElement('div');
+
+            info.className =
+                'rest-card-info';
+
+            info.innerHTML = `
+
+                <span class="rest-card-badge">
+                    관광명소
+                </span>
+
+                <h4>
+                    ${index + 1}.
+                    ${escapeMobile(place.place_name)}
+                </h4>
+
+                <p>
+                    📍
+                    ${escapeMobile(
+                        place.road_address_name ||
+                        place.address_name ||
+                        '주소 정보 없음'
+                    )}
+                </p>
+
+                <p>
+                    📏
+                    ${
+                        place.distance
+                        ? escapeMobile(place.distance) + 'm'
+                        : '거리 정보 없음'
+                    }
+                </p>
+
+                <div class="reaction-wrap">
+
+                    <button
+                        class="reaction-btn like-btn"
+                        id="like-btn-${place.id}">
+
+                        👍
+                        <span id="like-count-${place.id}">
+                            0
+                        </span>
+
+                    </button>
+
+                    <button
+                        class="reaction-btn dislike-btn"
+                        id="dislike-btn-${place.id}">
+
+                        👎
+                        <span id="dislike-count-${place.id}">
+                            0
+                        </span>
+
+                    </button>
+
+                </div>
+
+            `;
+
+
+            const reviewBtn =
+                document.createElement('button');
+
+            reviewBtn.className =
+                'heart-btn';
+
+            reviewBtn.style.color =
+                '#f59f00';
+
+            reviewBtn.title =
+                '관광지 리뷰';
+
+            reviewBtn.innerHTML =
+                '<i class="fa-solid fa-comment"></i>';
+
+
+            reviewBtn.addEventListener(
+                'click',
+                function(event){
+
+                    event.stopPropagation();
+
+                    selectMobileTourist(place);
+
+                    openTourReviewModal(place);
+
+                }
+            );
+
+
+            card.appendChild(info);
+
+            card.appendChild(reviewBtn);
+
+            list.appendChild(card);
+
+
+            card.addEventListener(
+                'click',
+                function(){
+
+                    selectMobileTourist(place);
+
+                }
+            );
+
+
+            const likeBtn =
+                document.getElementById(
+                    `like-btn-${place.id}`
+                );
+
+            const dislikeBtn =
+                document.getElementById(
+                    `dislike-btn-${place.id}`
+                );
+
+
+            if(likeBtn){
+
+                likeBtn.addEventListener(
+                    'click',
+                    e =>
+                        toggleTourReaction(
+                            e,
+                            place.id,
+                            'LIKE'
+                        )
+                );
+
+            }
+
+
+            if(dislikeBtn){
+
+                dislikeBtn.addEventListener(
+                    'click',
+                    e =>
+                        toggleTourReaction(
+                            e,
+                            place.id,
+                            'DISLIKE'
+                        )
+                );
+
+            }
+
+
+            if(
+                typeof loadTourReactions ===
+                'function'
+            ){
+
+                loadTourReactions(place.id);
+
+            }
+
+
+            if(
+                typeof kakao !== 'undefined' &&
+                mainMap
+            ){
+
+                const pos =
+                    new kakao.maps.LatLng(
+                        parseFloat(place.y),
+                        parseFloat(place.x)
+                    );
+
+                const marker =
+                    new kakao.maps.Marker({
+
+                        position:pos,
+                        map:mainMap
+
+                    });
+
+                mainMarkers.push(marker);
+
+
+                kakao.maps.event.addListener(
+                    marker,
+                    'click',
+                    function(){
+
+                        selectMobileTourist(place);
+
+                    }
+                );
+
+            }
+
+        });
+
+
+        if(mainMap && places[0]){
+
+            mainMap.setCenter(
+                new kakao.maps.LatLng(
+                    parseFloat(places[0].y),
+                    parseFloat(places[0].x)
+                )
+            );
+
+        }
+
+
+        document
+            .querySelector('.restaurant-section')
+            ?.scrollIntoView({
+                behavior:'smooth',
+                block:'start'
+            });
+
+
+    }catch(e){
+
+        console.error(
+            '모바일 관광지 검색 오류:',
+            e
+        );
+
+        list.innerHTML =
+            '<p style="text-align:center;color:#e74c3c;padding:30px">' +
+            '관광지 정보를 불러오지 못했습니다.' +
+            '<br><small>잠시 후 다시 시도해주세요.</small>' +
+            '</p>';
+
+    }
+
+}
+
+
+/* ---------------------------------------------------------
+   HTML escape
+--------------------------------------------------------- */
+
+function escapeMobile(v){
+
+    const d =
+        document.createElement('div');
+
+    d.textContent =
+        v ?? '';
+
+    return d.innerHTML;
+
+}
+
+
+/* =========================================================
+   관광지 선택
+   ========================================================= */
+
+function selectMobileTourist(place){
+
+    currentSelectedTourSpot =
+        place;
+
+    currentSelectedPlace =
+        null;
+
+    currentReviewType =
+        'TOUR';
+
+
+    const name =
+        document.getElementById(
+            'selected-name'
+        );
+
+    const sub =
+        document.getElementById(
+            'selected-sub'
+        );
+
+    const tourBtn =
+        document.getElementById(
+            'open-modal-btn'
+        );
+
+    const reviewBtn =
+        document.getElementById(
+            'open-review-btn'
+        );
+
+
+    if(name){
+
+        name.innerHTML =
+            '<i class="fa-solid fa-camera pin"></i>' +
+            escapeMobile(place.place_name);
+
+    }
+
+
+    if(sub){
+
+        const url =
+            place.place_url || '#';
+
+        sub.innerHTML =
+            '주소: ' +
+            escapeMobile(
+                place.road_address_name ||
+                place.address_name ||
+                ''
+            ) +
+            ' | ' +
+            '<a href="' +
+            escapeMobile(url) +
+            '" target="_blank" rel="noopener" ' +
+            'style="color:#2ba6cf;font-weight:bold;text-decoration:none">' +
+            '🔗 카카오맵' +
+            '</a>';
+
+    }
+
+
+    if(tourBtn){
+
+        tourBtn.style.display =
+            'none';
+
+    }
+
+
+    if(reviewBtn){
+
+        reviewBtn.style.display =
+            'inline-block';
+
+        reviewBtn.onclick =
+            function(){
+
+                openTourReviewModal(place);
+
+            };
+
+    }
+
+
+    if(
+        mainMap &&
+        typeof kakao !== 'undefined'
+    ){
+
+        mainMap.panTo(
+            new kakao.maps.LatLng(
+                parseFloat(place.y),
+                parseFloat(place.x)
+            )
+        );
+
+    }
+
+
+    document
+        .getElementById(
+            'selected-place-box'
+        )
+        ?.scrollIntoView({
+            behavior:'smooth',
+            block:'center'
+        });
+
+}
+
+
+/* =========================================================
+   모바일 헤더 상태
+   ========================================================= */
+
+function syncMobileHeader(){
+
+    const auth =
+        document.getElementById(
+            'header-auth-btn'
+        );
+
+    const myPage =
+        document.getElementById(
+            'my-page-btn'
+        );
+
+    const notification =
+        document.getElementById(
+            'notification-btn'
+        );
+
+
+    if(!auth){
+        return;
+    }
+
+
+    const loggedIn =
+        !!sessionStorage.getItem(
+            'currentLoggedInUser'
+        );
+
+
+    const state =
+        loggedIn
+        ? 'logged-in'
+        : 'logged-out';
+
+
+    if(
+        auth.dataset.mobileHeaderState
+        !== state
+    ){
+
+        auth.classList.toggle(
+            'logout-mode',
+            loggedIn
+        );
+
+
+        auth.innerHTML =
+            loggedIn
+            ? '로그아웃'
+            : '로그인';
+
+
+        auth.setAttribute(
+            'aria-label',
+            loggedIn
+            ? '로그아웃'
+            : '로그인'
+        );
+
+
+        auth.dataset.mobileHeaderState =
+            state;
+
+    }
+
+
+    /*
+     * PC map.js에서는 로그인 후
+     * 마이페이지 버튼을 표시하므로
+     * 모바일에서는 찜 버튼도 같이 표시.
+     */
+
+    if(myPage){
+
+        myPage.style.display =
+            loggedIn
+            ? 'flex'
+            : 'none';
+
+    }
+
+
+    if(notification){
+
+        notification.style.display =
+            loggedIn
+            ? 'flex'
+            : 'none';
+
+    }
+
+
+    if(
+        loggedIn &&
+        typeof checkUnreadNotifications ===
+        'function'
+    ){
+
+        try{
+
+            const user =
+                JSON.parse(
+                    sessionStorage.getItem(
+                        'currentLoggedInUser'
+                    )
+                );
+
+            if(
+                user &&
+                user.username
+            ){
+
+                checkUnreadNotifications(
+                    user.username
+                );
+
+            }
+
+        }catch(e){
+
+            console.log(
+                '알림 상태 확인 오류',
+                e
+            );
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   헤더 감시
+   ========================================================= */
+
+function watchMobileHeader(){
+
+    syncMobileHeader();
+
+
+    const auth =
+        document.getElementById(
+            'header-auth-btn'
+        );
+
+    if(!auth){
+        return;
+    }
+
+
+    const observer =
+        new MutationObserver(
+            function(){
+
+                syncMobileHeader();
+
+            }
+        );
+
+
+    observer.observe(
+        auth,
+        {
+            childList:true,
+            characterData:true,
+            subtree:true
+        }
+    );
+
+}
+
+
+/* =========================================================
+   모바일 경로 보정
+   ========================================================= */
+
+function forceMobileRoutes(){
+
+    /*
+     * 모바일 페이지 내부의 링크에서
+     * PC 경로가 사용되는 것을 방지.
+     */
+
+    document
+        .querySelectorAll(
+            'a[href="/map"]'
+        )
+        .forEach(
+            function(a){
+
+                a.setAttribute(
+                    'href',
+                    '/mobile'
+                );
+
+            }
+        );
+
+
+    /*
+     * PC 커뮤니티 / 마이페이지 링크가
+     * 혹시 DOM에 들어오는 경우 모바일용으로 변경.
+     */
+
+    document
+        .querySelectorAll(
+            'a[href="/mypage"]'
+        )
+        .forEach(
+            function(a){
+
+                a.setAttribute(
+                    'href',
+                    '/mobile-mypage'
+                );
+
+            }
+        );
+
+
+    document
+        .querySelectorAll(
+            'a[href="/community"]'
+        )
+        .forEach(
+            function(a){
+
+                a.setAttribute(
+                    'href',
+                    '/mobile-community'
+                );
+
+            }
+        );
+
+}
+
+
+/* =========================================================
+   DOM 로딩
+   ========================================================= */
+
+document.addEventListener(
+    'DOMContentLoaded',
+    function(){
+
+        const menu =
+            document.getElementById(
+                'mobile-menu-modal'
+            );
+
+
+        if(menu){
+
+            menu.addEventListener(
+                'click',
+                function(e){
+
+                    if(
+                        e.target === this
+                    ){
+
+                        closeMobileMenu();
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        const input =
+            document.getElementById(
+                'search-input'
+            );
+
+
+        if(input){
+
+            input.addEventListener(
+                'focus',
+                function(){
+
+                    setTimeout(
+                        () =>
+                            input.scrollIntoView({
+                                behavior:'smooth',
+                                block:'center'
+                            }),
+                        250
+                    );
+
+                }
+            );
+
+        }
+
+
+        watchMobileHeader();
+
+        forceMobileRoutes();
+
+
+        /*
+         * 로그인 상태 변경 후에도
+         * 모바일 헤더를 유지.
+         */
+
+        setTimeout(
+            syncMobileHeader,
+            300
+        );
+
+        setTimeout(
+            syncMobileHeader,
+            1000
+        );
+
+
+    }
+);
+
+
+/* =========================================================
+   화면 크기 변경 시 경로/헤더 확인
+   ========================================================= */
+
+window.addEventListener(
+    'pageshow',
+    function(){
+
+        syncMobileHeader();
+
+        forceMobileRoutes();
+
+    }
+);
+
+</script>
 
 </body>
 </html>
