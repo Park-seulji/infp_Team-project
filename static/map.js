@@ -1600,20 +1600,25 @@ function loadRestaurantReviews() {
         })
         .then(data => {
             container.innerHTML = "";
-
+			
             if (!data || data.length === 0) {
                 container.innerHTML = `<p style="text-align: center; color: #888; font-size: 0.85rem;">등록된 리뷰가 없습니다. 첫 리뷰를 남겨보세요!</p>`;
                 return;
             }
 
             data.slice().reverse().forEach(rev => {
+				
+				// 추가 내용
+				const reviewDisplayContent =
+				    rev.status === "PENDING"
+				        ? "검토중입니다.( ´･ᴗ･` )"
+				        : rev.content;
 
                 // ★ 이 부분은 기존 삭제회원 처리 그대로 유지
                 const isDeletedUser = rev.username === "탈퇴한 회원";
 
                 // 일반 회원은 닉네임 표시
                 const userDisplayName = isDeletedUser ? "(탈퇴한 회원)" : rev.nickname;
-
                 const userColor = isDeletedUser ? "#94a3b8" : "#1e293b";
 
                 // 리뷰 작성 시간
@@ -1658,7 +1663,7 @@ function loadRestaurantReviews() {
                     </div>
 
                     <p style="margin: 0; color: #475569;">
-                        ${rev.content}
+                        ${reviewDisplayContent}
                     </p>
                 `;
 
@@ -1676,6 +1681,7 @@ function loadRestaurantReviews() {
 }
 
 function submitRestaurantReview() {
+
     const input = document.getElementById("review-content-input") || document.getElementById("reviewContent");
     if (!input) return;
 
@@ -1684,9 +1690,16 @@ function submitRestaurantReview() {
     if (!currentLoggedInUser) return alert("로그인 후 리뷰를 작성해주세요.");
     if (!currentSelectedPlace) return alert("장소를 먼저 선택해주세요.");
 
+    // 추가내용
+    if (submitRestaurantReview.isSubmitting) {
+        return;
+    }
+    submitRestaurantReview.isSubmitting = true;
+
     fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+
         body: JSON.stringify({
             content: content,
             username: currentLoggedInUser.username,
@@ -1696,17 +1709,24 @@ function submitRestaurantReview() {
             restaurantUrl: currentSelectedPlace.place_url
         })
     })
+
         .then(async res => {
             if (!res.ok) throw new Error(await res.text());
             return res.text();
         })
+
         .then(msg => {
             alert(msg); // 백엔드에서 보낸 상태별 메시지 출력
             input.value = "";
             loadRestaurantReviews();
         })
+
         .catch(err => {
             alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
+        })
+
+        .finally(() => {
+            submitRestaurantReview.isSubmitting = false;
         });
 }
 
@@ -1758,7 +1778,10 @@ function renderTourReviewList(reviews) {
         item.style.cssText = "background: #f8fafc; border-radius: 8px; padding: 12px; margin-bottom: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 4px;";
 
         const writerName = review.writer || '익명';
-        const reviewContent = review.content || '';
+		const reviewContent =				// 추가부분
+		    review.status === "PENDING"
+		        ? "검토중입니다.( ´･ᴗ･` )"
+		        : (review.content || '');
 
         item.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1775,8 +1798,8 @@ function renderTourReviewList(reviews) {
 
 // 관광지 리뷰 제출
 async function handleTourReviewSubmit(event) {
-    if (event) event.preventDefault();
 
+    if (event) event.preventDefault();
     const contentInput = document.getElementById("review-content-input");
     const content = contentInput ? contentInput.value.trim() : "";
 
@@ -1784,11 +1807,16 @@ async function handleTourReviewSubmit(event) {
     if (!currentLoggedInUser) return alert("로그인 후 리뷰를 작성해주세요.");
     if (!currentSelectedTourSpot) return alert("관광지 정보가 없습니다.");
 
+    if (handleTourReviewSubmit.isSubmitting) {
+        return;
+    }
+
+    handleTourReviewSubmit.isSubmitting = true;
     const spotId = currentSelectedTourSpot.id;
     const spotName = currentSelectedTourSpot.place_name;
     const writer = currentLoggedInUser.nickname || currentLoggedInUser.username || "익명";
-
     try {
+
         const response = await fetch('/api/tour-reviews', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1802,16 +1830,22 @@ async function handleTourReviewSubmit(event) {
 
         if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
-            throw new Error(errData.error || "비속어나 부적절한 표현이 포함되어 등록할 수 없습니다.");
+            throw new Error(
+                errData.error || "비속어나 부적절한 표현이 포함되어 등록할 수 없습니다."
+            );
         }
 
         alert("관광지 리뷰가 등록되었습니다!");
+
         if (contentInput) contentInput.value = '';
-        loadTourReviews(); // 관광지 리뷰 목록 새로고침
+        loadTourReviews();
 
     } catch (error) {
         console.error("관광지 리뷰 제출 오류:", error);
         alert(error.message || "서버 통신 중 오류가 발생했습니다.");
+
+    } finally {
+        handleTourReviewSubmit.isSubmitting = false;
     }
 }
 
