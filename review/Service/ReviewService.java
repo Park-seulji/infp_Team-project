@@ -234,9 +234,8 @@ public class ReviewService {
         // ㅜㅜㅜㅜ
         //
         // 3글자 이상이면 관리자 검토 대상으로 처리
-        if (meaninglessContent.length() >= 3
+        if (!meaninglessContent.isEmpty()
                 && meaninglessContent.matches("^[ㄱ-ㅎㅏ-ㅣ]+$")) {
-
             return "PENDING";
         }
 
