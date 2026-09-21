@@ -13,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import com.yse.dev.Member.MemberRepository;
+import com.yse.dev.member.MemberRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -56,10 +56,17 @@ public class ReviewService {
         if (content == null || content.trim().isEmpty()) {
             throw new IllegalArgumentException("리뷰 내용을 입력해주세요.");
         }
+        
+     // 같은 아이디가 같은 맛집에 이미 리뷰를 작성했는지 확인
+        if (reviewRepository.existsByPlaceIdAndUsername(placeId, username)) {
+            throw new IllegalArgumentException(
+                    "이미 이 맛집에 리뷰를 작성하셨습니다."
+            );
+        }
 
         String trimmedContent = content.trim();
-
-        // 금칙어 / Gemini 검사
+        
+        // 금칙어 / 의미 없는 내용 / Gemini 검사
         String initialStatus = determineReviewStatus(trimmedContent);
 
         // 회원 닉네임 가져오기
@@ -119,7 +126,7 @@ public class ReviewService {
 
         String trimmedContent = content.trim();
 
-        // 수정된 내용 다시 검사
+        // 수정된 내용도 동일한 검사 진행
         String updatedStatus = determineReviewStatus(trimmedContent);
 
         review.setContent(trimmedContent);
@@ -209,6 +216,67 @@ public class ReviewService {
         }
 
         // -----------------------------------------------------
+        // 1-1. 의미 없는 자음 / 모음 / 반복 문자 검사
+        // -----------------------------------------------------
+
+        // 공백 제거
+        String meaninglessContent =
+                content.replaceAll("\\s+", "");
+
+        // 자음 또는 모음만으로 이루어진 내용
+        //
+        // 예:
+        // ㅇㅇㅇㅇㅇ
+        // ㅋㅋㅋㅋㅋㅋ
+        // ㅎㅎㅎㅎㅎ
+        // ㅠㅠㅠㅠㅠ
+        // ㅏㅏㅏㅏㅏ
+        // ㅜㅜㅜㅜ
+        //
+        // 3글자 이상이면 관리자 검토 대상으로 처리
+        if (meaninglessContent.length() >= 3
+                && meaninglessContent.matches("^[ㄱ-ㅎㅏ-ㅣ]+$")) {
+
+            return "PENDING";
+        }
+
+        // -----------------------------------------------------
+        // 1-2. 동일한 문자 하나가 반복되는 경우
+        // -----------------------------------------------------
+        //
+        // 예:
+        // aaaaa
+        // !!!!! 
+        // ?????
+        // ㅋㅋㅋㅋ
+        //
+        if (meaninglessContent.length() >= 4
+                && meaninglessContent.matches("^(.)\\1+$")) {
+
+            return "PENDING";
+        }
+
+        // -----------------------------------------------------
+        // 1-3. 자주 발생하는 짧은 반복 표현
+        // -----------------------------------------------------
+        //
+        // 예:
+        // ㅋㅋㅋ
+        // ㅎㅎㅎ
+        // ㅠㅠㅠ
+        // ㅜㅜㅜ
+        // ㅇㅇㅇ
+        // ㄴㄴㄴ
+        // ㄱㄱㄱ
+        //
+        if (meaninglessContent.length() >= 3
+                && meaninglessContent.matches(
+                        "^(ㅋㅋ+|ㅎㅎ+|ㅠㅠ+|ㅜㅜ+|ㅇㅇ+|ㄴㄴ+|ㄱㄱ+)$")) {
+
+            return "PENDING";
+        }
+
+        // -----------------------------------------------------
         // 2. Gemini API 키가 없으면 NORMAL
         // -----------------------------------------------------
         if (apikey == null || apikey.trim().isEmpty()) {
@@ -287,6 +355,7 @@ public class ReviewService {
     // =========================================================
     // Gemini 응답에서 텍스트 추출
     // =========================================================
+    @SuppressWarnings("unchecked")
     private String extractTextFromResponse(Map responseBody) {
 
         try {
