@@ -1125,23 +1125,24 @@
 							}
 
 							fetch(`/api/community/${post.id}`, {
-								method: "DELETE"
+							    method: "DELETE"
 							})
-								.then(res => {
-									if (!res.ok) {
-										throw new Error("게시글 삭제 실패");
-									}
+							    .then(res => {
+							        if (!res.ok) {
+							            throw new Error("게시글 삭제 실패");
+							        }
 
-									return res.json();
-								})
-								.then(() => {
-									alert("게시글이 삭제되었습니다.");
-									loadMyCommunityPosts();
-								})
-								.catch(error => {
-									console.error(error);
-									alert("게시글 삭제 중 오류가 발생했습니다.");
-								});
+							        // 삭제 성공 여부만 확인하고 응답 JSON은 읽지 않음
+							        return;
+							    })
+							    .then(() => {
+							        alert("게시글이 삭제되었습니다.");
+							        loadMyCommunityPosts();
+							    })
+							    .catch(error => {
+							        console.error(error);
+							        alert("게시글 삭제 중 오류가 발생했습니다.");
+							    });
 						};
 
 						const authorUsername = post.username || username;
@@ -1443,5 +1444,4 @@
 	</script>
 
 </body>
-
 </html>
