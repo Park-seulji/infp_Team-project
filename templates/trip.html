@@ -619,8 +619,8 @@
 					<a id="kakao-route-link" href="https://map.kakao.com" target="_blank" class="btn-action-primary">
 						🗺️ 카카오맵 실시간 길찾기
 					</a>
-					<button class="btn-action-sub" onclick="location.href='/map'">
-						🔄 홈으로 돌아가기
+					<button class="btn-action-sub" onclick="goHome()">
+					    🔄 홈으로 돌아가기
 					</button>
 				</div>
 
@@ -635,6 +635,16 @@
 		src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=1adedc9e3c5d08a47849648c7f6a8864&libraries=services"></script>
 
 	<script>
+		function goHome() {
+		    const params = new URLSearchParams(window.location.search);
+
+		    if (params.get("from") === "mobile") {
+		        window.location.href = "/mobile";
+		    } else {
+		        window.location.href = "/";
+		    }
+		}
+		
 		let restaurantName = localStorage.getItem("restaurantName");
 		let restaurantAddress = localStorage.getItem("restaurantAddress");
 		let restaurantLat = localStorage.getItem("restaurantLat");
