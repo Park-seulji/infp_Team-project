@@ -34,24 +34,37 @@ public class TourReviewService {
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=";
 
     private final List<String> forbiddenWords = Arrays.asList(
-            "바보", "멍청이", "존나", "씨발", "병신", "개새끼", "쓰레기", "죽어", "꺼져"
+            "바보",
+            "멍청이",
+            "존나",
+            "씨발",
+            "병신",
+            "개새끼",
+            "쓰레기",
+            "죽어",
+            "꺼져"
     );
 
-
+    // =========================================================
     // 특정 관광지 리뷰 목록 조회
+    // =========================================================
+
     public List<TourReview> getReviewsBySpot(String spotId) {
 
         List<TourReview> reviews =
                 reviewRepository.findBySpotIdOrderByIdDesc(spotId);
 
         // 관리자에게 숨김 처리된 리뷰는 일반 사용자 화면에서 제외
-        reviews.removeIf(review -> "HIDDEN".equals(review.getStatus()));
+        reviews.removeIf(review ->
+                "HIDDEN".equals(review.getStatus()));
 
         return reviews;
     }
 
-
+    // =========================================================
     // 리뷰 등록
+    // =========================================================
+
     @Transactional
     public TourReview createReview(
             String spotId,
@@ -79,7 +92,7 @@ public class TourReviewService {
 
         String trimmedContent = content.trim();
 
-        // Gemini AI로 리뷰 상태 판정
+        // Gemini AI 및 의미 없는 내용 검사
         String initialStatus =
                 determineReviewStatus(trimmedContent);
 
@@ -94,7 +107,10 @@ public class TourReviewService {
         return reviewRepository.save(review);
     }
 
+    // =========================================================
     // 좋아요 / 싫어요 토글 및 카운트 증가
+    // =========================================================
+
     @Transactional
     public TourReview updateReaction(Long reviewId, String type) {
 
@@ -115,15 +131,19 @@ public class TourReviewService {
         return reviewRepository.save(review);
     }
 
+    // =========================================================
+    // 특정 사용자가 작성한 관광지 리뷰 목록
+    // =========================================================
 
-    // 특정 사용자가 작성한 관광지 리뷰 목록 조회
     public List<TourReview> getMyTourReviews(String writer) {
 
         return reviewRepository.findByWriterOrderByIdDesc(writer);
     }
 
-
+    // =========================================================
     // 관광지 리뷰 수정
+    // =========================================================
+
     @Transactional
     public TourReview updateTourReview(
             Long reviewId,
@@ -144,22 +164,22 @@ public class TourReviewService {
                     "본인이 작성한 리뷰만 수정할 수 있습니다.");
         }
 
-        // 1. 단어 리스트 금칙어 검사
-        checkForbiddenWords(content);
+        String trimmedContent = content.trim();
 
-        // 2. Gemini AI 부적절 내용 검사
-        if (isContentInappropriate(content)) {
-            throw new IllegalArgumentException(
-                    "부적절한 내용이 포함되어있어 리뷰를 수정할 수 없습니다.");
-        }
+        // 수정된 내용도 등록할 때와 동일하게 상태 재판정
+        String updatedStatus =
+                determineReviewStatus(trimmedContent);
 
-        review.setContent(content.trim());
+        review.setContent(trimmedContent);
+        review.setStatus(updatedStatus);
 
         return reviewRepository.save(review);
     }
 
-
+    // =========================================================
     // 관광지 리뷰 삭제
+    // =========================================================
+
     @Transactional
     public void deleteTourReview(Long reviewId, String writer) {
 
@@ -176,14 +196,17 @@ public class TourReviewService {
         reviewRepository.delete(review);
     }
 
-
     // =========================================================
     // 리뷰 상태 판정
     // NORMAL / PENDING / HIDDEN
     // =========================================================
+
     private String determineReviewStatus(String content) {
 
-        // 먼저 기존 금칙어 리스트 검사
+        // -----------------------------------------------------
+        // 1. 기존 금칙어 검사
+        // -----------------------------------------------------
+
         String cleanedContent =
                 content.replaceAll(" ", "").toLowerCase();
 
@@ -195,22 +218,81 @@ public class TourReviewService {
             if (cleanedContent.contains(cleanedWord)) {
 
                 System.out.println(
-                        "===== 관광지 Gemini 리뷰 판정 결과 =====");
+                        "===== 관광지 리뷰 판정 결과 =====");
                 System.out.println("리뷰 내용: " + content);
                 System.out.println("판정 결과: HIDDEN (금칙어 감지)");
-                System.out.println("====================================");
+                System.out.println("==============================");
 
                 return "HIDDEN";
             }
         }
 
+        // -----------------------------------------------------
+        // 2. 의미 없는 자음 / 모음 / 반복 문자 검사
+        // -----------------------------------------------------
 
-        // Gemini API Key가 없는 경우
-        if (apikey == null || apikey.trim().isEmpty()) {
+        String meaninglessContent =
+                content.replaceAll("\\s+", "");
 
-            return "NORMAL";
+        // -----------------------------------------------------
+        // 2-1. 자음 또는 모음만으로 이루어진 내용
+        // -----------------------------------------------------
+        //
+        // 예:
+        // ㅏ
+        // ㄱ
+        // ㅁㄴㅇㄹ
+        // ㅁㄴㅇㄹㅈㄷㄱㄹㄷ
+        // ㅋㅋㅋㅋ
+        // ㅎㅎㅎㅎ
+        // ㅠㅠㅠㅠ
+        //
+        // 한 글자라도 자음/모음만 있다면 PENDING
+        // -----------------------------------------------------
+
+        if (!meaninglessContent.isEmpty()
+                && meaninglessContent.matches("^[ㄱ-ㅎㅏ-ㅣ]+$")) {
+
+            System.out.println(
+                    "===== 관광지 리뷰 판정 결과 =====");
+            System.out.println("리뷰 내용: " + content);
+            System.out.println("판정 결과: PENDING (의미 없는 자음/모음)");
+            System.out.println("==============================");
+
+            return "PENDING";
         }
 
+        // -----------------------------------------------------
+        // 2-2. 동일한 문자 하나가 반복되는 경우
+        // -----------------------------------------------------
+        //
+        // 예:
+        // aaaa
+        // !!!!! 
+        // ?????
+        // 1111
+        //
+        // -----------------------------------------------------
+
+        if (meaninglessContent.length() >= 4
+                && meaninglessContent.matches("^(.)\\1+$")) {
+
+            System.out.println(
+                    "===== 관광지 리뷰 판정 결과 =====");
+            System.out.println("리뷰 내용: " + content);
+            System.out.println("판정 결과: PENDING (반복 문자)");
+            System.out.println("==============================");
+
+            return "PENDING";
+        }
+
+        // -----------------------------------------------------
+        // 3. Gemini API Key가 없는 경우
+        // -----------------------------------------------------
+
+        if (apikey == null || apikey.trim().isEmpty()) {
+            return "NORMAL";
+        }
 
         String url = GEMINI_API_URL + apikey.trim();
 
@@ -219,6 +301,9 @@ public class TourReviewService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
+        // -----------------------------------------------------
+        // 4. Gemini에게 리뷰 상태 판별 요청
+        // -----------------------------------------------------
 
         String prompt =
                 "당신은 관광지 리뷰를 검토하는 관리자용 AI입니다.\n"
@@ -243,7 +328,6 @@ public class TourReviewService {
                 + "리뷰 내용: "
                 + content;
 
-
         Map<String, Object> part = new HashMap<>();
         part.put("text", prompt);
 
@@ -256,6 +340,9 @@ public class TourReviewService {
         HttpEntity<Map<String, Object>> requestEntity =
                 new HttpEntity<>(requestBody, headers);
 
+        // -----------------------------------------------------
+        // 5. Gemini 호출
+        // -----------------------------------------------------
 
         try {
 
@@ -263,18 +350,17 @@ public class TourReviewService {
                     restTemplate.postForEntity(
                             url,
                             requestEntity,
-                            Map.class);
+                            Map.class
+                    );
 
             String aiResponseText =
                     extractTextFromResponse(response.getBody());
-
 
             System.out.println(
                     "===== 관광지 Gemini 리뷰 상태 판정 결과 =====");
             System.out.println("리뷰 내용: " + content);
             System.out.println("Gemini 응답: " + aiResponseText);
             System.out.println("==========================================");
-
 
             if (aiResponseText != null) {
 
@@ -290,24 +376,22 @@ public class TourReviewService {
                 }
             }
 
-
         } catch (Exception e) {
 
             System.err.println(
                     "Gemini 호출 중 오류 (NORMAL 처리): "
-                    + e.getMessage());
+                            + e.getMessage());
 
             return "NORMAL";
         }
 
-
         return "NORMAL";
     }
-
 
     // =========================================================
     // 기존 금칙어 검사
     // =========================================================
+
     private void checkForbiddenWords(String content) {
 
         String cleanedContent =
@@ -321,16 +405,17 @@ public class TourReviewService {
             if (cleanedContent.contains(cleanedWord)) {
 
                 throw new IllegalArgumentException(
-                        "부적절한 단어('" + word
+                        "부적절한 단어('"
+                                + word
                                 + "')가 포함되어 있어 리뷰를 등록할 수 없습니다.");
             }
         }
     }
 
-
     // =========================================================
     // 기존 관광지 리뷰 수정용 Gemini 검사
     // =========================================================
+
     private boolean isContentInappropriate(String content) {
 
         if (apikey == null || apikey.trim().isEmpty()) {
@@ -368,7 +453,8 @@ public class TourReviewService {
                     restTemplate.postForEntity(
                             url,
                             requestEntity,
-                            Map.class);
+                            Map.class
+                    );
 
             String aiResponseText =
                     extractTextFromResponse(response.getBody());
@@ -378,7 +464,6 @@ public class TourReviewService {
             System.out.println("리뷰 내용: " + content);
             System.out.println("Gemini 응답: " + aiResponseText);
             System.out.println("====================================");
-
 
             if (aiResponseText != null
                     && aiResponseText.toLowerCase().contains("true")) {
@@ -398,10 +483,10 @@ public class TourReviewService {
         return false;
     }
 
-
     // =========================================================
     // Gemini 응답에서 실제 text 추출
     // =========================================================
+
     @SuppressWarnings("unchecked")
     private String extractTextFromResponse(Map responseBody) {
 
