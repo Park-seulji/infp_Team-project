@@ -148,27 +148,62 @@ public class CommunityController {
 	public ResponseEntity<CommunityReply> createReply(@PathVariable("postId") Long postId,
 			@RequestBody CommunityReply reply) {
 
+		// ⭐ 메서드 호출 확인용 (맨 위에 바로 추가)
+		System.out.println("🔥🔥🔥 [createReply 호출 성공!] postId: " + postId + ", author: " + reply.getAuthor()
+				+ ", content: " + reply.getContent());
+
+		// ⭐ username으로 먼저 찾고, 없으면 nickname으로도 찾아내기
 		Member member = memberRepository.findByUsername(reply.getAuthor())
-				.orElseThrow(() -> new RuntimeException("존재하지 않는 회원입니다."));
+				.or(() -> memberRepository.findAll().stream()
+						.filter(m -> m.getNickname() != null && m.getNickname().equals(reply.getAuthor())).findFirst())
+				.orElseThrow(() -> new RuntimeException("존재하지 않는 회원입니다: " + reply.getAuthor()));
 
 		reply.setPostId(postId);
+
+		// 답글 작성자는 닉네임으로 표시하고, 이미지 조회를 위해 username 보관
 		reply.setAuthor(member.getNickname());
 		reply.setUsername(member.getUsername());
 
 		CommunityReply savedReply = replyRepository.save(reply);
 
-		// ⭐ 알림 전송 (게시글 작성자에게)
+		// ⭐ 멘션 알림 전송 로직 (작성자 예외 방어 및 강제 발송)
 		try {
-			Community post = communityService.getPost(postId);
-			Member receiver = memberRepository.findByUsername(post.getUsername()).orElse(null);
+			String replyContent = (reply.getContent() != null) ? reply.getContent().trim() : "";
+			Member target = null;
+			String notiMessage = "";
 
-			if (receiver != null) {
-				notificationService.sendNotification(receiver.getId(), // ※ 만약 에러가 나면 receiver.getMemberId() 확인
-						member.getId(), // ※ 만약 에러가 나면 member.getMemberId() 확인
-						"COMMENT", member.getNickname() + "님이 회원님의 게시글에 댓글을 남겼습니다.", "/community?id=" + postId);
+			// 1. 본문에 @멘션이 있는 경우
+			if (replyContent.contains("@")) {
+				List<Member> allMembers = memberRepository.findAll();
+				for (Member m : allMembers) {
+					if ((m.getUsername() != null
+							&& replyContent.toLowerCase().contains("@" + m.getUsername().toLowerCase()))
+							|| (m.getNickname() != null
+									&& replyContent.toLowerCase().contains("@" + m.getNickname().toLowerCase()))) {
+						target = m;
+						notiMessage = "새로운 멘션: \"" + replyContent + "\"";
+						break;
+					}
+				}
+			}
+
+			// 2. 발송 대상(헬로키티 등)이 확인되면 알림 테이블에 즉시 저장
+			if (target != null) {
+				// 발신자 ID는 member 객체가 있으면 사용, 없으면 임의 ID(1L) 대체
+				Long senderMemberId = (member != null) ? member.getId() : 1L;
+
+				notificationService.sendNotification(target.getId(), senderMemberId, "COMMENT", notiMessage,
+						"/community?id=" + postId);
+				System.out.println("==========================================");
+				System.out.println("🔔 [알림 발송 성공] 수신자: " + target.getUsername() + " (ID: " + target.getId() + ")");
+				System.out.println("내용: " + notiMessage);
+				System.out.println("==========================================");
+			} else {
+				System.out.println("⚠️ [알림 대상 없음] 본문: " + replyContent);
 			}
 		} catch (Exception e) {
-			System.err.println("댓글 알림 전송 실패: " + e.getMessage());
+			System.err.println("❌ 알림 전송 중 에러 발생: " + e.getMessage());
+			e.printStackTrace();
 		}
 
 		return ResponseEntity.ok(savedReply);
