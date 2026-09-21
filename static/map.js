@@ -1835,10 +1835,16 @@ async function handleTourReviewSubmit(event) {
             );
         }
 
-        alert("관광지 리뷰가 등록되었습니다!");
+		const result = await response.json();
 
-        if (contentInput) contentInput.value = '';
-        loadTourReviews();
+		if (result.status === "PENDING") {
+		    alert("관광지 리뷰가 등록되었습니다. (관리자 검토 후 노출 예정)");
+		} else {
+		    alert("관광지 리뷰가 등록되었습니다!");
+		}
+
+		if (contentInput) contentInput.value = '';
+		loadTourReviews();
 
     } catch (error) {
         console.error("관광지 리뷰 제출 오류:", error);
