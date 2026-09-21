@@ -16,19 +16,23 @@ import java.util.List;
 public class NotificationController {
 
 	private final NotificationService notificationService;
+	private final NotificationRepository notificationRepository; // ⭐ 레포지토리 주입 추가 (빨간줄 해결)
 	private final MemberRepository memberRepository;
 
 	/**
-	 * 1. 안 읽은 알림이 있는지 확인 (빨간 점 표시 여부 반환: true / false) GET
-	 * /api/notifications/unread-status?username=xxx
+	 * 1. 안 읽은 알림이 있는지 확인 (빨간 점 표시 여부 반환: true / false)
 	 */
 	@GetMapping("/unread-status")
-	public ResponseEntity<Boolean> hasUnreadNotifications(@RequestParam("username") String username) {
+	public ResponseEntity<Boolean> getUnreadStatus(@RequestParam("username") String username) {
 		Member member = memberRepository.findByUsername(username).orElse(null);
 		if (member == null) {
 			return ResponseEntity.ok(false);
 		}
-		boolean hasUnread = notificationService.hasUnreadNotifications(member.getId());
+
+		// 미확인 알림 존재 여부 조회
+		boolean hasUnread = notificationRepository.existsByReceiverIdAndIsReadFalse(member.getId());
+		System.out.println("🔔 [" + username + " (ID: " + member.getId() + ") 미확인 알림 존재 여부]: " + hasUnread);
+
 		return ResponseEntity.ok(hasUnread);
 	}
 
