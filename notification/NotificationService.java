@@ -18,13 +18,9 @@ public class NotificationService {
 	 */
 	@Transactional
 	public void sendNotification(Long receiverId, Long senderId, String type, String content, String targetUrl) {
-		// 본인 글에 본인이 댓글/좋아요를 단 경우 알림 생략
-		if (receiverId.equals(senderId)) {
-			return;
-		}
-
+		// 알림 생성
 		Notification notification = Notification.builder().receiverId(receiverId).senderId(senderId).type(type)
-				.content(content).targetUrl(targetUrl).build();
+				.content(content).targetUrl(targetUrl).build(); // 엔티티 기본값(isRead = false)이 자동으로 들어감
 
 		notificationRepository.save(notification);
 	}
