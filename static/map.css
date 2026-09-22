@@ -2450,3 +2450,99 @@ header::after {
 	font-size: 12.5px;
 	color: #94a3b8;
 }
+/* =========================================================
+   🔔 알림 모달 - 필터 버튼 레이아웃 고정
+   알림이 많아져도 필터 영역이 눌리지 않도록 수정
+   ========================================================= */
+
+.noti-modal-window {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: 80vh;
+}
+
+/* 필터 영역은 절대 줄어들지 않게 */
+.noti-filter-bar {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 12px 18px !important;
+
+    background: #ffffff;
+    border-bottom: 1px solid #edf2f7;
+
+    min-height: 58px;
+}
+
+/* 필터 버튼 */
+.noti-tab-btn {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    height: 34px !important;
+    min-height: 34px !important;
+
+    padding: 0 15px !important;
+
+    border: 1px solid #dce5ee !important;
+    border-radius: 18px !important;
+
+    background: #ffffff !important;
+
+    color: #64748b !important;
+
+    font-family: 'Noto Sans KR', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+
+    line-height: 1 !important;
+
+    white-space: nowrap !important;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+}
+
+/* 마우스 올렸을 때 */
+.noti-tab-btn:hover {
+    background: #f1f7fb !important;
+    border-color: #b9dbea !important;
+    color: #2ba6cf !important;
+}
+
+/* 선택된 탭 */
+.noti-tab-btn.active {
+    background: #202b36 !important;
+    border-color: #202b36 !important;
+    color: #ffffff !important;
+}
+
+/* 알림 목록 영역 */
+.noti-modal-body {
+    flex: 1 1 auto !important;
+
+    min-height: 0 !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    box-sizing: border-box;
+}
+
+/* 알림 내용이 많아도 필터 영역을 밀어내지 않게 */
+.noti-modal-body > * {
+    flex-shrink: 0;
+}
