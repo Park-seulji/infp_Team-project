@@ -1106,7 +1106,6 @@ async function renderReplies() {
                                 </div>
 
                                 <div class="reply-buttons">
-                                    <button>좋아요 </button>
 
                                     <button
                                         onclick="replyTo('${escapeHtml(reply.author || reply.username)}')"
