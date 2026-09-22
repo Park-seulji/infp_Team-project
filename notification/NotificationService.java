@@ -18,11 +18,21 @@ public class NotificationService {
 	 */
 	@Transactional
 	public void sendNotification(Long receiverId, Long senderId, String type, String content, String targetUrl) {
-		// 알림 생성
-		Notification notification = Notification.builder().receiverId(receiverId).senderId(senderId).type(type)
-				.content(content).targetUrl(targetUrl).build(); // 엔티티 기본값(isRead = false)이 자동으로 들어감
 
-		notificationRepository.save(notification);
+	    // 리뷰 추천 알림은 생성하지 않음
+	    if ("LIKE_REVIEW".equals(type)) {
+	        return;
+	    }
+
+	    Notification notification = Notification.builder()
+	            .receiverId(receiverId)
+	            .senderId(senderId)
+	            .type(type)
+	            .content(content)
+	            .targetUrl(targetUrl)
+	            .build();
+
+	    notificationRepository.save(notification);
 	}
 
 	/**
