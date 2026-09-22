@@ -31,7 +31,7 @@ public class TourReviewService {
     private String apikey;
 
     private final String GEMINI_API_URL =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=";
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=";
 
     private final List<String> forbiddenWords = Arrays.asList(
             "바보",
