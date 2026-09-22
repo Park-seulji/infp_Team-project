@@ -1851,5 +1851,70 @@ body::after {
                 #f4f8fa 100%
             );
     }
+	/* =========================================================
+	   댓글 입력창 고정
+	   - 댓글이 많아져도 입력창은 위쪽에 고정
+	   - 댓글 목록만 스크롤
+	========================================================= */
 
+	.detail-box {
+	    display: flex;
+	    flex-direction: column;
+	    overflow: hidden;
+	}
+
+	/* 게시글 내용까지는 고정 영역 */
+	.detail-header-user,
+	.detail-content,
+	.detail-actions {
+	    flex-shrink: 0;
+	}
+
+	/* 댓글 영역 */
+	.reply-list {
+	    display: flex;
+	    flex-direction: column;
+	    min-height: 0;
+	    flex: 1;
+	    margin-top: 18px;
+	    overflow: hidden;
+	}
+
+	/* 댓글 제목 고정 */
+	.reply-title {
+	    flex-shrink: 0;
+	    padding-bottom: 10px;
+	    border-bottom: 1px solid var(--border);
+	}
+
+	/* 댓글 목록만 스크롤 */
+	#reply-list {
+	    flex: 1;
+	    min-height: 0;
+	    overflow-y: auto;
+	    padding-right: 5px;
+	}
+
+	/* 댓글 입력창 고정 */
+	.reply-form {
+	    flex-shrink: 0;
+	    margin-top: 10px;
+	    padding-top: 10px;
+	    border-top: 1px solid var(--border);
+	    background: white;
+	}
+
+	/* 댓글 목록 스크롤바 */
+	#reply-list::-webkit-scrollbar {
+	    width: 5px;
+	}
+
+	#reply-list::-webkit-scrollbar-thumb {
+	    background: #d6e7ee;
+	    border-radius: 10px;
+	}
+
+	#reply-list::-webkit-scrollbar-track {
+	    background: transparent;
+	}
 }
