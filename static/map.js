@@ -2371,9 +2371,15 @@ function renderNotificationUI() {
     const container = document.getElementById("notification-list-content");
     if (!container) return;
 
-    let filteredList = allNotificationList;
+    // 리뷰 추천(LIKE_REVIEW) 알림은 알림 목록에서 제외
+    let filteredList = allNotificationList.filter(
+        item => item.type !== "LIKE_REVIEW"
+    );
+
     if (currentNotiFilter !== 'ALL') {
-        filteredList = allNotificationList.filter(item => item.type === currentNotiFilter);
+        filteredList = filteredList.filter(
+            item => item.type === currentNotiFilter
+        );
     }
 
     if (filteredList.length === 0) {
@@ -2392,10 +2398,7 @@ function renderNotificationUI() {
         let tagEmoji = "📬";
         let tagLabel = "소식";
 
-        if (item.type === "LIKE_REVIEW") {
-            tagEmoji = "📝";
-            tagLabel = "리뷰 추천";
-        } else if (item.type === "LIKE_POST") {
+        if (item.type === "LIKE_POST") {
             tagEmoji = "❤️";
             tagLabel = "게시물 좋아요";
         } else if (item.type === "COMMENT") {
