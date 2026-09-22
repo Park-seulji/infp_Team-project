@@ -29,7 +29,7 @@ public class MemberService {
 	@org.springframework.beans.factory.annotation.Value("${gemini.api.key}")
 	private String apikey;
 
-	private final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=";
+	private final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=";
 
 	private final java.util.List<String> forbiddenWords = java.util.Arrays.asList("바보", "qkqhdi", "멍청이", "audcjdgl",
 			"시발", "씨발", "tlqkf", "씨바", "시바", "ㅅㅂ", "ㅆㅂ", "존나", "whssk", "병신", "qudtls", "개새끼", "쓰레기", "죽어", "꺼져");
