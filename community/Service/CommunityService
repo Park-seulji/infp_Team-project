@@ -52,7 +52,8 @@ public class CommunityService {
             "개새끼",
             "쓰레기",
             "죽어",
-            "꺼져"
+            "꺼져",
+            "지랄"
     );
 
 
