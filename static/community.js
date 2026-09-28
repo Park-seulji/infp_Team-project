@@ -198,6 +198,11 @@ function getUsername() {
    게시글 불러오기
 ========================================================= */
 
+/* =========================================================
+   게시글 불러오기
+   - 댓글 조회를 순차 처리하지 않고 병렬 처리
+   ========================================================= */
+
 async function loadPosts() {
 
     try {
@@ -206,10 +211,7 @@ async function loadPosts() {
             await fetch("/api/community");
 
         if (!response.ok) {
-
-            throw new Error(
-                "게시글 조회 실패"
-            );
+            throw new Error("게시글 조회 실패");
         }
 
         const posts =
@@ -218,57 +220,123 @@ async function loadPosts() {
         if (
             Array.isArray(posts) &&
             posts.length
-        ) { allPosts = posts; }
-        else { allPosts = demoPosts; }
-
-
-        // 게시글별 댓글 불러오기
-
-        for (const post of allPosts) {
-            try {
-                const replyResponse =
-                    await fetch(
-                        `/api/community/${post.id}/replies`
-                    );
-                if (replyResponse.ok) {
-
-                    localReplies[post.id] =
-                        await replyResponse.json();
-                } else {
-                    localReplies[post.id] = [];
-                }
-            } catch (error) {
-
-                console.error(
-                    `게시글 ${post.id} 댓글 조회 실패:`,
-                    error
-                );
-                localReplies[post.id] = [];
-            }
+        ) {
+            allPosts = posts;
+        } else {
+            allPosts = demoPosts;
         }
+
+        /*
+         * 기존:
+         * for문으로 댓글을 하나씩 순서대로 조회
+         *
+         * 변경:
+         * Promise.all을 이용해 동시에 조회
+         */
+        const replyResults = await Promise.all(
+
+            allPosts.map(async (post) => {
+
+                try {
+
+                    const replyResponse =
+                        await fetch(
+                            `/api/community/${post.id}/replies`
+                        );
+
+                    if (replyResponse.ok) {
+
+                        const replies =
+                            await replyResponse.json();
+
+                        return {
+                            postId: post.id,
+                            replies: Array.isArray(replies)
+                                ? replies
+                                : []
+                        };
+
+                    }
+
+                    return {
+                        postId: post.id,
+                        replies: []
+                    };
+
+                } catch (error) {
+
+                    console.error(
+                        `게시글 ${post.id} 댓글 조회 실패:`,
+                        error
+                    );
+
+                    return {
+                        postId: post.id,
+                        replies: []
+                    };
+
+                }
+
+            })
+
+        );
+
+        /*
+         * 기존 댓글 데이터 초기화
+         */
+        localReplies = {};
+
+        replyResults.forEach(result => {
+
+            localReplies[result.postId] =
+                result.replies;
+
+        });
+
     } catch (error) {
+
         console.log(
             "백엔드 연결 실패. 테스트 데이터를 표시합니다."
         );
+
         allPosts = demoPosts;
+
+        localReplies = {};
+
     }
+
     renderPosts();
+
     renderPopular();
 
-    // 마이페이지에서 전달한 게시글 ID가 있으면
-    // 해당 게시글의 상세 화면을 바로 엽니다.
-    const params = new URLSearchParams(location.search);
-    const postId = params.get("id");
+    /*
+     * 마이페이지에서 전달한 게시글 ID가 있으면
+     * 해당 게시글의 상세 화면을 바로 엽니다.
+     */
+
+    const params =
+        new URLSearchParams(location.search);
+
+    const postId =
+        params.get("id");
 
     if (postId) {
-        const targetPost = allPosts.find(
-            post => String(post.id) === String(postId)
-        );
+
+        const targetPost =
+            allPosts.find(
+                post =>
+                    String(post.id) ===
+                    String(postId)
+            );
 
         if (targetPost) {
+
             openPost(targetPost.id);
+
         }
+
     }
+
 }
 
 
@@ -679,43 +747,91 @@ function closeWriteModal() {
 }
 
 
+/* =========================================================
+   게시글 작성
+   - 등록 후 전체 게시글 재조회 제거
+   - 방금 등록한 게시글만 화면에 즉시 추가
+   ========================================================= */
+
 async function createPost() {
+
+    const titleInput =
+        document.getElementById("post-title");
+
+    const contentInput =
+        document.getElementById("post-content");
+
+    const categoryInput =
+        document.getElementById("post-category");
+
     const title =
-        document
-            .getElementById("post-title")
-            .value
-            .trim();
+        titleInput
+            ? titleInput.value.trim()
+            : "";
 
     const content =
-        document
-            .getElementById("post-content")
-            .value
-            .trim();
+        contentInput
+            ? contentInput.value.trim()
+            : "";
 
     const category =
-        document
-            .getElementById("post-category")
-            .value;
+        categoryInput
+            ? categoryInput.value
+            : "travel";
+
+    /*
+     * 제목 검사
+     */
 
     if (!title) {
+
         alert("제목을 입력해주세요.");
+
+        if (titleInput) {
+            titleInput.focus();
+        }
+
         return;
+
     }
 
+    /*
+     * 내용 검사
+     */
+
     if (!content) {
+
         alert("내용을 입력해주세요.");
+
+        if (contentInput) {
+            contentInput.focus();
+        }
+
         return;
+
     }
+
+    /*
+     * 로그인 사용자 확인
+     */
 
     const username =
         getUsername();
 
     if (!username) {
-        alert("로그인이 필요한 기능입니다.");
+
+        alert("로그인이 필요합니다.");
+
         return;
+
     }
 
+    /*
+     * 게시글 등록
+     */
+
     try {
+
         const response =
             await fetch(
                 "/api/community",
@@ -723,57 +839,139 @@ async function createPost() {
                     method: "POST",
 
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type":
+                            "application/json"
                     },
+
                     body: JSON.stringify({
+
                         author: username,
+
                         username: username,
+
                         title: title,
+
                         content: content,
-                        category: category
+
+                        category:
+                            category || "travel"
+
                     })
+
                 }
             );
 
+        /*
+         * 실패 처리
+         */
+
         if (!response.ok) {
-            let errorMessage =
-                "게시글 등록에 실패했습니다.";
-            try {
-                const text =
-                    await response.text();
 
-                if (text) {
-                    errorMessage = text;
-                }
+            const errorText =
+                await response.text();
 
-            } catch (e) {
-                console.error("서버 오류 메시지 읽기 실패:", e);
-            }
+            alert(
+                errorText ||
+                "게시글 등록에 실패했습니다."
+            );
 
-            throw new Error(errorMessage);
+            return;
+
         }
 
-        alert("게시글이 등록되었습니다.");
+        /*
+         * 서버에서 실제 저장된 게시글 받기
+         */
+
+        const savedPost =
+            await response.json();
+
+        /*
+         * 서버 응답이 정상적으로 오지 않는 경우
+         */
+
+        if (!savedPost || !savedPost.id) {
+
+            alert(
+                "게시글은 등록되었지만 화면 갱신에 실패했습니다."
+            );
+
+            closeWriteModal();
+
+            return;
+
+        }
+
+        /*
+         * 새 게시글의 댓글 목록 초기화
+         *
+         * 기존처럼 전체 게시글의 댓글을
+         * 다시 조회하지 않음
+         */
+
+        localReplies[savedPost.id] = [];
+
+        /*
+         * 가장 최신 게시글이므로 맨 앞에 추가
+         */
+
+        allPosts.unshift(savedPost);
+
+        /*
+         * 첫 페이지로 이동
+         */
+
+        currentPage = 1;
+
+        /*
+         * 화면 즉시 갱신
+         */
+
+        renderPosts();
+
+        renderPopular();
+
+        /*
+         * 입력창 초기화
+         */
+
+        if (titleInput) {
+            titleInput.value = "";
+        }
+
+        if (contentInput) {
+            contentInput.value = "";
+        }
+
+        if (categoryInput) {
+            categoryInput.value = "travel";
+        }
+
+        /*
+         * 작성창 닫기
+         */
 
         closeWriteModal();
 
-        loadPosts();
+        /*
+         * 등록 완료 알림
+         */
+
+        alert("게시글이 등록되었습니다.");
 
     } catch (error) {
-        console.error("게시글 등록 오류:", error);
 
-        alert(error.message || "게시글 등록에 실패했습니다.");
+        console.error(
+            "게시글 등록 오류:",
+            error
+        );
+
+        alert(
+            "게시글 등록 중 오류가 발생했습니다."
+        );
+
     }
 
-
-    document
-        .getElementById("post-title")
-        .value = "";
-
-
-    document
-        .getElementById("post-content")
-        .value = "";
 }
 
 
