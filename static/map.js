@@ -33,7 +33,9 @@ let currentSelectedTourSpot = null;    // [관광지 전용] 신규 분리
 let currentReviewType = 'RESTAURANT';  // 'RESTAURANT' 또는 'TOUR' 구분 플래그
 let currentPlaces = [];
 let currentTourPlaces = [];            // <-- [추가] 관광지 목록 보관용
-
+// 리뷰 개수 캐시
+// 같은 맛집을 다시 검색할 때 리뷰 전체 목록을 반복 조회하지 않도록 사용
+const reviewCountCache = new Map();
 // 찜 목록 저장 배열
 let favoriteList = [];
 
@@ -251,14 +253,39 @@ async function fetchRestaurants(query) {
                 }
             } catch (e) {}
 
-            try {
-                // 2. 리뷰 개수 조회
-                const reviewRes = await fetch(`/api/reviews/place/${encodeURIComponent(place.id)}`);
-                if (reviewRes.ok) {
-                    const reviewData = await reviewRes.json();
-                    place.reviewCount = Array.isArray(reviewData) ? reviewData.length : 0;
-                }
-            } catch (e) {}
+			try {
+			    // 2. 리뷰 개수 조회
+			    // 기존 기능은 유지하면서 같은 장소의 반복 조회는 캐시 사용
+			    if (reviewCountCache.has(String(place.id))) {
+
+			        place.reviewCount =
+			            reviewCountCache.get(String(place.id));
+
+			    } else {
+
+			        const reviewRes =
+			            await fetch(
+			                `/api/reviews/place/${encodeURIComponent(place.id)}`
+			            );
+
+			        if (reviewRes.ok) {
+
+			            const reviewData =
+			                await reviewRes.json();
+
+			            place.reviewCount =
+			                Array.isArray(reviewData)
+			                    ? reviewData.length
+			                    : 0;
+
+			            reviewCountCache.set(
+			                String(place.id),
+			                place.reviewCount
+			            );
+			        }
+			    }
+
+			} catch (e) {}
 
             try {
                 // 3. MySQL DB favorite 테이블에서 실제 찜 누적 개수 가져오기
@@ -321,13 +348,38 @@ async function sortAndRenderRestaurants() {
                         const favRes = await fetch(`/api/favorites/count/${encodeURIComponent(place.id)}`);
                         if (favRes.ok) place.favCount = Number(await favRes.json()) || 0;
                     } catch (e) {}
-                    try {
-                        const revRes = await fetch(`/api/reviews/place/${encodeURIComponent(place.id)}`);
-                        if (revRes.ok) {
-                            const data = await revRes.json();
-                            place.reviewCount = Array.isArray(data) ? data.length : 0;
-                        }
-                    } catch (e) {}
+					try {
+					    // 리뷰 개수는 기존 조회 기능을 유지하면서 캐시 재사용
+					    if (reviewCountCache.has(String(place.id))) {
+
+					        place.reviewCount =
+					            reviewCountCache.get(String(place.id));
+
+					    } else {
+
+					        const revRes =
+					            await fetch(
+					                `/api/reviews/place/${encodeURIComponent(place.id)}`
+					            );
+
+					        if (revRes.ok) {
+
+					            const data =
+					                await revRes.json();
+
+					            place.reviewCount =
+					                Array.isArray(data)
+					                    ? data.length
+					                    : 0;
+
+					            reviewCountCache.set(
+					                String(place.id),
+					                place.reviewCount
+					            );
+					        }
+					    }
+
+					} catch (e) {}
                     try {
                         const reacRes = await fetch(`/api/reactions/${encodeURIComponent(place.id)}`);
                         if (reacRes.ok) {
@@ -379,9 +431,9 @@ function renderList(places) {
         const isFavorite = favoriteList.some(item => item.id === place.id);
         const heartIcon = isFavorite ? "❤️" : "🤍";
 
-        const reviewBadge = place.reviewCount > 0
-            ? `<span style="font-size: 11px; color: #2ba6cf; background: #e0f2fe; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">리뷰 ${place.reviewCount}</span>`
-            : '';
+		const reviewBadge = place.reviewCount > 0
+		    ? `<span data-review-badge="true" style="font-size: 11px; color: #2ba6cf; background: #e0f2fe; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">리뷰 ${place.reviewCount}</span>`
+		    : '';
 
         const card = document.createElement('div');
         card.className = 'rest-card';
@@ -414,9 +466,13 @@ function renderList(places) {
 
         listEl.appendChild(card);
 
-        loadReactions(place.id);
+		// 비로그인 상태에서는 위에서 이미 가져온 likeCount를 사용한다.
+		// 로그인 상태에서만 사용자별 LIKE/DISLIKE 상태를 추가 조회한다.
+		if (currentLoggedInUser) {
+		    loadReactions(place.id);
+		}
 
-        if (index === 0) selectPlace(place);
+		if (index === 0) selectPlace(place);
     });
 }
 
@@ -1660,44 +1716,160 @@ function loadRestaurantReviews() {
 }
 
 function submitRestaurantReview() {
-    const input = document.getElementById("review-content-input") || document.getElementById("reviewContent");
+
+    const input =
+        document.getElementById("review-content-input") ||
+        document.getElementById("reviewContent");
+
     if (!input) return;
 
-    const content = input.value.trim();
-    if (!content) return alert("리뷰 내용을 입력해주세요.");
-    if (!currentLoggedInUser) return alert("로그인 후 리뷰를 작성해주세요.");
-    if (!currentSelectedPlace) return alert("장소를 먼저 선택해주세요.");
+    const content =
+        input.value.trim();
+
+    if (!content) {
+        return alert("리뷰 내용을 입력해주세요.");
+    }
+
+    if (!currentLoggedInUser) {
+        return alert("로그인 후 리뷰를 작성해주세요.");
+    }
+
+    if (!currentSelectedPlace) {
+        return alert("장소를 먼저 선택해주세요.");
+    }
 
     if (submitRestaurantReview.isSubmitting) {
         return;
     }
+
     submitRestaurantReview.isSubmitting = true;
 
     fetch("/api/reviews", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+            "Content-Type": "application/json"
+        },
         body: JSON.stringify({
             content: content,
             username: currentLoggedInUser.username,
             placeId: currentSelectedPlace.id,
             restaurantName: currentSelectedPlace.place_name,
-            restaurantAddress: currentSelectedPlace.road_address_name || currentSelectedPlace.address_name,
-            restaurantUrl: currentSelectedPlace.place_url
+            restaurantAddress:
+                currentSelectedPlace.road_address_name ||
+                currentSelectedPlace.address_name,
+            restaurantUrl:
+                currentSelectedPlace.place_url
         })
     })
         .then(async res => {
-            if (!res.ok) throw new Error(await res.text());
+
+            if (!res.ok) {
+                throw new Error(await res.text());
+            }
+
             return res.text();
         })
+
         .then(msg => {
+
             alert(msg);
+
             input.value = "";
+
+            /*
+             * 리뷰 등록 후 기존 리뷰 개수 캐시 무효화
+             */
+            if (currentSelectedPlace) {
+
+                reviewCountCache.delete(
+                    String(currentSelectedPlace.id)
+                );
+
+                /*
+                 * HIDDEN 리뷰는 사용자 화면의 리뷰 목록/개수에서
+                 * 제외되므로 실제 화면에 노출되는 리뷰인 경우에만
+                 * 즉시 +1
+                 */
+                if (!String(msg).includes("숨김처리")) {
+
+                    const currentCount =
+                        Number(
+                            currentSelectedPlace.reviewCount
+                        ) || 0;
+
+                    currentSelectedPlace.reviewCount =
+                        currentCount + 1;
+
+                    const card =
+                        document.getElementById(
+                            `rest-${currentSelectedPlace.id}`
+                        );
+
+                    if (card) {
+
+                        const info =
+                            card.querySelector(
+                                '.rest-card-info'
+                            );
+
+                        if (info) {
+
+                            const oldBadge =
+                                info.querySelector(
+                                    '[data-review-badge="true"]'
+                                );
+
+                            if (oldBadge) {
+                                oldBadge.remove();
+                            }
+
+                            const badge =
+                                document.createElement("span");
+
+                            badge.setAttribute(
+                                "data-review-badge",
+                                "true"
+                            );
+
+                            badge.style.cssText =
+                                "font-size: 11px; " +
+                                "color: #2ba6cf; " +
+                                "background: #e0f2fe; " +
+                                "padding: 2px 6px; " +
+                                "border-radius: 4px; " +
+                                "margin-left: 6px;";
+
+                            badge.textContent =
+                                `리뷰 ${currentSelectedPlace.reviewCount}`;
+
+                            const firstDiv =
+                                info.querySelector("div");
+
+                            if (firstDiv) {
+                                firstDiv.appendChild(badge);
+                            }
+                        }
+                    }
+                }
+            }
+
+            /*
+             * 기존 기능 그대로 유지
+             * 등록 후 최신 리뷰 목록 다시 조회
+             */
             loadRestaurantReviews();
         })
+
         .catch(err => {
-            alert(err.message || "리뷰 등록 중 오류가 발생했습니다.");
+
+            alert(
+                err.message ||
+                "리뷰 등록 중 오류가 발생했습니다."
+            );
         })
+
         .finally(() => {
+
             submitRestaurantReview.isSubmitting = false;
         });
 }
