@@ -32,7 +32,7 @@ public class ReviewService {
 
 	private final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=";
 
-	private final List<String> forbiddenWords = Arrays.asList("바보", "멍청이", "존나", "씨발", "병신", "개새끼", "쓰레기", "죽어", "꺼져");
+	private final List<String> forbiddenWords = Arrays.asList("바보", "멍청이", "존나", "씨발", "병신", "개새끼", "쓰레기", "죽어", "꺼져", "지랄");
 
 	// =========================================================
 	// 1. 리뷰 작성
