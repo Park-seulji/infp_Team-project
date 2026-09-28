@@ -42,7 +42,8 @@ public class TourReviewService {
             "개새끼",
             "쓰레기",
             "죽어",
-            "꺼져"
+            "꺼져",
+            "지랄"
     );
 
     // =========================================================
@@ -92,11 +93,14 @@ public class TourReviewService {
 
         String trimmedContent = content.trim();
 
-        // Gemini AI 및 의미 없는 내용 검사
-        String initialStatus =
-                determineReviewStatus(trimmedContent);
+     // 금칙어가 포함된 리뷰는 DB에 저장하지 않음
+     checkForbiddenWords(trimmedContent);
 
-        TourReview review = new TourReview();
+     // Gemini AI 및 의미 없는 내용 검사
+     String initialStatus =
+             determineReviewStatus(trimmedContent);
+
+     TourReview review = new TourReview();
 
         review.setSpotId(spotId);
         review.setSpotName(spotName);
