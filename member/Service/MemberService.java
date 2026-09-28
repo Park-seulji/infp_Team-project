@@ -32,7 +32,7 @@ public class MemberService {
 	private final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=";
 
 	private final java.util.List<String> forbiddenWords = java.util.Arrays.asList("바보", "qkqhdi", "멍청이", "audcjdgl",
-			"시발", "씨발", "tlqkf", "씨바", "시바", "ㅅㅂ", "ㅆㅂ", "존나", "whssk", "병신", "qudtls", "개새끼", "쓰레기", "죽어", "꺼져");
+			"시발", "씨발", "tlqkf", "씨바", "시바", "ㅅㅂ", "ㅆㅂ", "존나", "whssk", "병신", "qudtls", "개새끼", "쓰레기", "죽어", "꺼져", "지랄");
 
 	// =========================
 	// 회원가입 (디버깅 로그 포함)
