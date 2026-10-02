@@ -1,7 +1,7 @@
 # infp_Team-project
 
 
-# 🍽️️ 맛따라 여행따라 (infp_Team-project)
+## 🍽️️ 맛따라 여행따라 (infp_Team-project)
 > **"관광지 중심의 여행에서 벗어나, 맛집을 중심으로 주변 여행지와 코스를 탐색하는 서비스"**
 
 <br>
