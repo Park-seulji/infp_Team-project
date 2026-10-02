@@ -37,6 +37,8 @@
 ![Google Gemini](https://img.shields.io/badge/Gemini_AI_API-8E75C2?style=flat-square&logo=google&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=black)
 ![Aiven](https://img.shields.io/badge/Aiven_DB-FF3554?style=flat-square&logo=aiven&logoColor=white)
+
+
 <br/>
 
 ## ✨ 4. 핵심 기능 (Key Features)
