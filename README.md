@@ -15,7 +15,7 @@
 <br>
 
 
-## 🛠️ 3. 기술 스택 (Tech Stack)
+## 🛠️ 2. 기술 스택 (Tech Stack)
 
 **Backend**  
 ![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
@@ -41,7 +41,7 @@
 
 <br/>
 
-## ✨ 4. 핵심 기능 (Key Features)
+## ✨ 3. 핵심 기능 (Key Features)
 
 ### 📍 [Core] 맛집 기반 관광지 및 코스 추천
 - **맛집 검색 & 카카오 지도 연동**: 지역 및 키워드 기반 음식점/관광지 탐색, 마커 및 인포윈도우 길찾기 제공
@@ -60,7 +60,7 @@
 
 <br/>
 
-## 📊 5. ERD (Entity Relationship Diagram)
+## 📊 4. ERD (Entity Relationship Diagram)
 <p align="center">
   <img width="1518" height="888" alt="INFP팀_ERD drawio" src="https://github.com/user-attachments/assets/175bb47b-f48b-4ce6-b35c-72d28bc96c63" />
 </p>
@@ -71,7 +71,7 @@
 
 <br/>
 
-## 📄 6. 프로젝트 산출물
+## 📄 5. 프로젝트 산출물
 ### 📑 요구사항 명세서
 * 📎 [infp 요구사항 명세서 다운로드](https://github.com/user-attachments/files/32881906/infp.xlsx)
 * 📎 [infp 발표자료 다운로드]()
