@@ -1,13 +1,17 @@
 <!DOCTYPE html>
+
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>커뮤니티 관리</title>
 
     <style>
+
         * {
             box-sizing: border-box;
         }
@@ -15,12 +19,14 @@
         body {
             margin: 0;
             font-family: Arial, "Noto Sans KR", sans-serif;
+
             background: linear-gradient(
                 135deg,
                 #e8f6ff 0%,
                 #d7efff 45%,
                 #c6e6f9 100%
             );
+
             color: #4d6277;
             min-height: 100vh;
             position: relative;
@@ -154,9 +160,11 @@
             border-radius: 14px;
             background: rgba(255, 255, 255, 0.72);
             border: 1px solid rgba(255, 255, 255, 0.95);
+
             display: flex;
             align-items: center;
             justify-content: center;
+
             box-shadow: 0 5px 16px rgba(95, 130, 160, 0.08);
         }
 
@@ -180,13 +188,17 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
+
             border: 1px solid rgba(255, 255, 255, 0.9);
             background: rgba(255, 255, 255, 0.72);
             color: #61778d;
+
             padding: 9px 14px;
             border-radius: 12px;
+
             cursor: pointer;
             font-size: 12px;
+
             box-shadow: 0 5px 15px rgba(95, 130, 160, 0.08);
             transition: 0.2s ease;
         }
@@ -214,10 +226,13 @@
             background: rgba(255, 255, 255, 0.89);
             border: 1px solid rgba(255, 255, 255, 0.95);
             border-radius: 26px;
+
             padding: 29px 30px 32px;
+
             box-shadow:
                 0 14px 35px rgba(95, 130, 160, 0.10),
                 0 3px 10px rgba(95, 130, 160, 0.05);
+
             backdrop-filter: blur(12px);
         }
 
@@ -236,11 +251,14 @@
             width: 45px;
             height: 45px;
             border-radius: 14px;
+
             background: #e9f7ed;
             border: 1px solid #d7eddd;
+
             display: flex;
             align-items: center;
             justify-content: center;
+
             flex-shrink: 0;
         }
 
@@ -291,6 +309,7 @@
             padding: 8px 10px;
             border: none;
             background: transparent;
+
             color: #899aaa;
             font-size: 11px;
             font-weight: 500;
@@ -300,9 +319,11 @@
         td {
             padding: 13px 10px;
             text-align: center;
+
             background: #ffffff;
             border-top: 1px solid #eef2f5;
             border-bottom: 1px solid #eef2f5;
+
             color: #63788b;
             font-size: 12px;
             white-space: nowrap;
@@ -337,6 +358,34 @@
         }
 
         /* =========================
+           게시글 제목 버튼
+        ========================= */
+
+        .post-title-btn {
+            width: 100%;
+            padding: 0;
+            border: none;
+            background: transparent;
+
+            color: #536b83;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: left;
+
+            cursor: pointer;
+
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .post-title-btn:hover {
+            color: #719b7d;
+            text-decoration: underline;
+        }
+
+        /* =========================
            삭제 버튼
         ========================= */
 
@@ -344,8 +393,10 @@
             border: 1px solid #f0dada;
             background: #fff4f4;
             color: #d98585;
+
             padding: 6px 12px;
             border-radius: 999px;
+
             cursor: pointer;
             font-size: 11px;
             transition: 0.2s ease;
@@ -363,10 +414,12 @@
         .empty {
             padding: 55px 20px;
             text-align: center;
+
             color: #9aa9b6;
             background: rgba(255, 255, 255, 0.75);
             border: 1px solid #edf2f6;
             border-radius: 18px;
+
             font-size: 12px;
         }
 
@@ -386,11 +439,14 @@
             min-width: 31px;
             height: 31px;
             padding: 0 8px;
+
             border: 1px solid #e1e8ee;
             background: rgba(255, 255, 255, 0.82);
             color: #7c8fa1;
+
             border-radius: 9px;
             cursor: pointer;
+
             font-size: 11px;
             font-weight: 400;
             transition: 0.2s ease;
@@ -412,6 +468,97 @@
             color: #c0cad2;
             background: #f7f9fa;
             cursor: default;
+        }
+
+        /* =========================
+           게시글 상세 모달
+        ========================= */
+
+        .post-modal {
+            display: none;
+
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+
+            background: rgba(72, 111, 142, 0.22);
+            backdrop-filter: blur(5px);
+        }
+
+        .post-modal-content {
+            position: absolute;
+
+            top: 50%;
+            left: 50%;
+
+            transform: translate(-50%, -50%);
+
+            width: 540px;
+            max-width: 90%;
+
+            padding: 26px;
+
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+
+            box-shadow:
+                0 18px 45px rgba(70, 120, 155, 0.18);
+        }
+
+        .post-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 17px;
+        }
+
+        .post-modal-header h3 {
+            margin: 0;
+
+            color: #536b83;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .post-modal-close {
+            width: 31px;
+            height: 31px;
+
+            border: 1px solid #e1edf4;
+            border-radius: 10px;
+
+            background: #f4f9fd;
+            color: #8da4b8;
+
+            font-size: 17px;
+            line-height: 1;
+
+            cursor: pointer;
+        }
+
+        .post-modal-close:hover {
+            background: #e8f3fa;
+            color: #66849f;
+        }
+
+        .post-modal-body {
+            max-height: 400px;
+            overflow-y: auto;
+
+            padding: 17px;
+
+            background: #f7fbfe;
+            border: 1px solid #e4eff5;
+            border-radius: 13px;
+
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.7;
+
+            color: #61778d;
+            font-size: 12px;
         }
 
         /* =========================
@@ -446,33 +593,52 @@
             .table-box {
                 padding: 10px;
             }
+
+            .post-modal-content {
+                width: 90%;
+                padding: 20px;
+            }
         }
+
     </style>
+
 </head>
 
 <body>
 
 <!-- 배경 구름 -->
+
 <div class="bg-clouds">
+
     <div class="cloud cloud-one"></div>
     <div class="cloud cloud-two"></div>
     <div class="cloud cloud-three"></div>
+
 </div>
+
 
 <div class="container">
 
     <!-- 상단 헤더 -->
+
     <div class="header">
 
         <div class="brand">
 
             <div class="brand-icon">
+
                 <!-- 커뮤니티 SVG -->
+
                 <svg viewBox="0 0 24 24">
+
                     <path d="M7 17.5L3.5 20l1-4.5A7.5 7.5 0 0 1 4 12.5C4 8.36 7.58 5 12 5s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.85 0-3.55-.57-4.9-1.55L7 17.5z"></path>
+
                     <path d="M8 11h8"></path>
+
                     <path d="M8 14h5"></path>
+
                 </svg>
+
             </div>
 
             <div class="brand-text">
@@ -481,45 +647,68 @@
 
         </div>
 
-        <button class="back-btn"
+
+        <button
+                class="back-btn"
                 onclick="location.href='/api/admin/dashboard'">
 
             <svg viewBox="0 0 24 24">
+
                 <path d="M15 18l-6-6 6-6"></path>
+
             </svg>
 
             관리자 페이지로
+
         </button>
 
     </div>
 
+
     <!-- 메인 -->
+
     <div class="main-panel">
 
         <div class="title">
 
             <div class="title-icon">
+
                 <!-- 커뮤니티 관리 아이콘 -->
+
                 <svg viewBox="0 0 24 24">
+
                     <path d="M6 18.5L3.5 21l.8-4.2A7.3 7.3 0 0 1 3 12.5C3 8.36 6.58 5 11 5s8 3.36 8 7.5-3.58 7.5-8 7.5c-1.7 0-3.28-.48-4.6-1.3L6 18.5z"></path>
+
                     <path d="M8 10.5h6"></path>
+
                     <path d="M8 13.5h4"></path>
+
                 </svg>
+
             </div>
 
+
             <div class="title-text">
+
                 <h2>커뮤니티 관리</h2>
-                <p>등록된 커뮤니티 게시글을 확인하고 관리할 수 있습니다.</p>
+
+                <p>
+                    등록된 커뮤니티 게시글을 확인하고 관리할 수 있습니다.
+                </p>
+
             </div>
 
         </div>
+
 
         <div class="table-box">
 
             <table th:if="${posts != null and !posts.isEmpty()}">
 
                 <thead>
+
                 <tr>
+
                     <th>번호</th>
                     <th>제목</th>
                     <th>작성자</th>
@@ -528,8 +717,11 @@
                     <th>좋아요</th>
                     <th>싫어요</th>
                     <th>관리</th>
+
                 </tr>
+
                 </thead>
+
 
                 <tbody id="postTableBody">
 
@@ -537,9 +729,32 @@
 
                     <td th:text="${post.id}"></td>
 
-                    <td class="title"
-                        th:text="${post.title}">
+
+                    <!-- 게시글 제목 -->
+
+                    <td class="title">
+
+                        <button
+                                type="button"
+                                class="post-title-btn"
+                                th:text="${post.title}"
+                                th:onclick="'showPostDetail(' + ${post.id} + ')'">
+
+                            게시글 제목
+
+                        </button>
+
+
+                        <!-- 게시글 전체 내용 -->
+
+                        <span
+                                th:id="'post-content-' + ${post.id}"
+                                th:text="${post.content}"
+                                style="display: none;">
+                        </span>
+
                     </td>
+
 
                     <td th:text="${post.username}"></td>
 
@@ -551,11 +766,15 @@
 
                     <td th:text="${post.dislikeCount}"></td>
 
+
                     <td>
 
-                        <button class="delete-btn"
+                        <button
+                                class="delete-btn"
                                 th:onclick="'deletePost(' + ${post.id} + ')'">
+
                             삭제
+
                         </button>
 
                     </td>
@@ -566,17 +785,23 @@
 
             </table>
 
-            <div class="empty"
-                 th:if="${posts == null or posts.isEmpty()}">
+
+            <div
+                    class="empty"
+                    th:if="${posts == null or posts.isEmpty()}">
 
                 등록된 커뮤니티 게시글이 없습니다.
 
             </div>
 
+
             <!-- 페이지네이션 -->
-            <div id="pagination"
-                 class="pagination"
-                 th:if="${posts != null and !posts.isEmpty()}">
+
+            <div
+                    id="pagination"
+                    class="pagination"
+                    th:if="${posts != null and !posts.isEmpty()}">
+
             </div>
 
         </div>
@@ -584,6 +809,47 @@
     </div>
 
 </div>
+
+
+<!-- ================================
+     게시글 상세 모달
+================================= -->
+
+<div
+        id="postModal"
+        class="post-modal">
+
+    <div class="post-modal-content">
+
+        <div class="post-modal-header">
+
+            <h3 id="postModalTitle">
+                게시글 상세
+            </h3>
+
+
+            <button
+                    type="button"
+                    class="post-modal-close"
+                    onclick="closePostModal()">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <div
+                id="postModalBody"
+                class="post-modal-body">
+
+        </div>
+
+    </div>
+
+</div>
+
 
 <script>
 
@@ -593,19 +859,28 @@
     ================================= */
 
     const rowsPerPage = 10;
-    const tableBody = document.getElementById("postTableBody");
-    const pagination = document.getElementById("pagination");
+
+    const tableBody =
+        document.getElementById("postTableBody");
+
+    const pagination =
+        document.getElementById("pagination");
+
 
     if (tableBody && pagination) {
 
-        const rows = Array.from(
-            tableBody.querySelectorAll("tr")
-        );
+        const rows =
+            Array.from(
+                tableBody.querySelectorAll("tr")
+            );
 
         const totalPages =
-            Math.ceil(rows.length / rowsPerPage);
+            Math.ceil(
+                rows.length / rowsPerPage
+            );
 
         let currentPage = 1;
+
 
         function showPage(page) {
 
@@ -617,24 +892,37 @@
             const end =
                 start + rowsPerPage;
 
+
             rows.forEach((row, index) => {
 
-                if (index >= start && index < end) {
+                if (
+                    index >= start &&
+                    index < end
+                ) {
+
                     row.style.display = "";
+
                 } else {
+
                     row.style.display = "none";
+
                 }
 
             });
 
+
             createPagination();
+
         }
+
 
         function createPagination() {
 
             pagination.innerHTML = "";
 
+
             /* 이전 버튼 */
+
             const prevButton =
                 document.createElement("button");
 
@@ -643,36 +931,66 @@
             prevButton.disabled =
                 currentPage === 1;
 
-            prevButton.onclick = function () {
 
-                if (currentPage > 1) {
-                    showPage(currentPage - 1);
-                }
+            prevButton.onclick =
+                function () {
 
-            };
+                    if (currentPage > 1) {
 
-            pagination.appendChild(prevButton);
+                        showPage(
+                            currentPage - 1
+                        );
+
+                    }
+
+                };
+
+
+            pagination.appendChild(
+                prevButton
+            );
+
 
             /* 페이지 번호 */
-            for (let i = 1; i <= totalPages; i++) {
+
+            for (
+                let i = 1;
+                i <= totalPages;
+                i++
+            ) {
 
                 const pageButton =
                     document.createElement("button");
 
                 pageButton.textContent = i;
 
+
                 if (i === currentPage) {
-                    pageButton.classList.add("active");
+
+                    pageButton.classList.add(
+                        "active"
+                    );
+
                 }
 
-                pageButton.onclick = function () {
-                    showPage(i);
-                };
 
-                pagination.appendChild(pageButton);
+                pageButton.onclick =
+                    function () {
+
+                        showPage(i);
+
+                    };
+
+
+                pagination.appendChild(
+                    pageButton
+                );
+
             }
 
+
             /* 다음 버튼 */
+
             const nextButton =
                 document.createElement("button");
 
@@ -681,20 +999,127 @@
             nextButton.disabled =
                 currentPage === totalPages;
 
-            nextButton.onclick = function () {
 
-                if (currentPage < totalPages) {
-                    showPage(currentPage + 1);
-                }
+            nextButton.onclick =
+                function () {
 
-            };
+                    if (
+                        currentPage < totalPages
+                    ) {
 
-            pagination.appendChild(nextButton);
+                        showPage(
+                            currentPage + 1
+                        );
+
+                    }
+
+                };
+
+
+            pagination.appendChild(
+                nextButton
+            );
+
         }
 
+
         /* 처음 페이지 표시 */
+
         showPage(1);
+
     }
+
+
+    /* ================================
+       게시글 상세 보기
+    ================================= */
+
+    function showPostDetail(id) {
+
+        const contentElement =
+            document.getElementById(
+                "post-content-" + id
+            );
+
+
+        if (!contentElement) {
+            return;
+        }
+
+
+        const titleElement =
+            contentElement
+                .closest("td")
+                .querySelector(".post-title-btn");
+
+
+        const modal =
+            document.getElementById(
+                "postModal"
+            );
+
+
+        const modalTitle =
+            document.getElementById(
+                "postModalTitle"
+            );
+
+
+        const modalBody =
+            document.getElementById(
+                "postModalBody"
+            );
+
+
+        modalTitle.textContent =
+            titleElement.textContent.trim();
+
+
+        modalBody.textContent =
+            contentElement.textContent.trim();
+
+
+        modal.style.display = "block";
+
+    }
+
+
+    /* ================================
+       게시글 상세 닫기
+    ================================= */
+
+    function closePostModal() {
+
+        document.getElementById(
+            "postModal"
+        ).style.display = "none";
+
+    }
+
+
+    /* ================================
+       모달 바깥쪽 클릭 시 닫기
+    ================================= */
+
+    window.addEventListener(
+        "click",
+        function (event) {
+
+            const modal =
+                document.getElementById(
+                    "postModal"
+                );
+
+
+            if (event.target === modal) {
+
+                closePostModal();
+
+            }
+
+        }
+    );
+
 
     /* ================================
        게시글 삭제
@@ -703,26 +1128,41 @@
 
     async function deletePost(id) {
 
-        if (!confirm("정말 이 게시글을 삭제하시겠습니까?")) {
+        if (
+            !confirm(
+                "정말 이 게시글을 삭제하시겠습니까?"
+            )
+        ) {
+
             return;
+
         }
+
 
         try {
 
             const response =
-                await fetch(`/api/community/${id}`, {
-                    method: "DELETE"
-                });
+                await fetch(
+                    `/api/community/${id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
 
             if (response.ok) {
 
-                alert("게시글이 삭제되었습니다.");
+                alert(
+                    "게시글이 삭제되었습니다."
+                );
 
                 location.reload();
 
             } else {
 
-                alert("게시글 삭제에 실패했습니다.");
+                alert(
+                    "게시글 삭제에 실패했습니다."
+                );
 
             }
 
@@ -730,7 +1170,9 @@
 
             console.error(error);
 
-            alert("삭제 중 오류가 발생했습니다.");
+            alert(
+                "삭제 중 오류가 발생했습니다."
+            );
 
         }
 
