@@ -216,158 +216,516 @@ function extractAccurateRegion(address) {
 
 // 2. 맛집 검색 (FD6 음식점)
 async function fetchRestaurants(query) {
+
     const emptyState = document.getElementById('empty-state');
     const listEl = document.getElementById('restaurant-list');
 
     emptyState.style.display = "none";
     listEl.style.display = "flex";
-    listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>실시간 맛집을 탐색 중입니다...</p>";
 
-    const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(query)}&category_group_code=FD6&size=10`;
+    listEl.innerHTML = `
+        <p style="text-align:center; padding:30px;">
+            실시간 맛집을 탐색 중입니다...
+        </p>
+    `;
 
     try {
-		const res = await fetch(url, {
-		    headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
-		});
 
-		const data = await res.json();
+        // ==========================================
+        // 1. 카카오 검색 결과 가져오기
+        // ==========================================
 
-		currentPlaces = data.documents || [];
+        let allPlaces = [];
 
-		// 검색된 지역으로 지도 이동
-		if (currentPlaces.length > 0) {
-		    const firstPlace = currentPlaces[0];
+        const maxPage = 5;
 
-		    const moveLatLon = new kakao.maps.LatLng(
-		        firstPlace.y,
-		        firstPlace.x
-		    );
+        for (let page = 1; page <= maxPage; page++) {
 
-		    mainMap.setCenter(moveLatLon);
-		}
+            const url =
+                `https://dapi.kakao.com/v2/local/search/keyword.json` +
+                `?query=${encodeURIComponent(query)}` +
+                `&category_group_code=FD6` +
+                `&size=15` +
+                `&page=${page}`;
 
-		const filterBar = document.getElementById('rest-filter-bar');
-		const totalCountEl = document.getElementById('rest-total-count');
-
-		if (filterBar) filterBar.style.display = "flex";
-
-		if (totalCountEl) {
-		    totalCountEl.innerText = `총 ${currentPlaces.length}개 맛집`;
-		}
-
-        // 각 맛집의 좋아요, 리뷰 수, 찜 여부/수를 서버에서 병렬로 수집
-        const statsPromises = currentPlaces.map(async place => {
-            place.likeCount = 0;
-            place.reviewCount = 0;
-            place.favCount = 0;
-
-            try {
-                // 1. 좋아요 수 조회
-                const reactionRes = await fetch(`/api/reactions/${encodeURIComponent(place.id)}`);
-                if (reactionRes.ok) {
-                    const reactionData = await reactionRes.json();
-                    place.likeCount = reactionData.likeCount || 0;
+            const res = await fetch(url, {
+                headers: {
+                    Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`
                 }
-            } catch (e) {}
+            });
 
-			try {
-			    // 2. 리뷰 개수 조회
-			    // 기존 기능은 유지하면서 같은 장소의 반복 조회는 캐시 사용
-			    if (reviewCountCache.has(String(place.id))) {
+            if (!res.ok) {
+                throw new Error(`카카오 API 오류: ${res.status}`);
+            }
 
-			        place.reviewCount =
-			            reviewCountCache.get(String(place.id));
+            const data = await res.json();
 
-			    } else {
+            const documents = data.documents || [];
 
-			        const reviewRes =
-			            await fetch(
-			                `/api/reviews/place/${encodeURIComponent(place.id)}`
-			            );
+            allPlaces.push(...documents);
 
-			        if (reviewRes.ok) {
+            console.log(
+                `${page}페이지 카카오 검색 결과:`,
+                documents.length
+            );
 
-			            const reviewData =
-			                await reviewRes.json();
+            if (data.meta && data.meta.is_end) {
+                break;
+            }
+        }
 
-			            place.reviewCount =
-			                Array.isArray(reviewData)
-			                    ? reviewData.length
-			                    : 0;
 
-			            reviewCountCache.set(
-			                String(place.id),
-			                place.reviewCount
-			            );
-			        }
-			    }
+        // ==========================================
+        // 2. 카카오 결과 중복 제거
+        // ==========================================
 
-			} catch (e) {}
+        const kakaoPlaces = [];
+        const placeIds = new Set();
 
-            try {
-                // 3. MySQL DB favorite 테이블에서 실제 찜 누적 개수 가져오기
-                const favRes = await fetch(`/api/favorites/count/${encodeURIComponent(place.id)}`);
-                if (favRes.ok) {
-                    const count = await favRes.json();
-                    place.favCount = Number(count) || 0;
-                } else {
-                    place.favCount = 0;
-                }
-            } catch (e) {
-                place.favCount = 0;
+        allPlaces.forEach(place => {
+
+            const placeId = String(place.id);
+
+            if (!placeIds.has(placeId)) {
+
+                placeIds.add(placeId);
+
+                kakaoPlaces.push({
+                    ...place,
+
+                    likeCount: 0,
+                    reviewCount: 0,
+                    favCount: 0
+                });
             }
         });
 
+
+        console.log(
+            `"${query}" 카카오 검색 결과:`,
+            kakaoPlaces.length
+        );
+
+
+        // ==========================================
+        // 3. 우리 DB에 저장된 맛집 가져오기
+        // ==========================================
+
+        let dbPlaces = [];
+
+        try {
+
+            const dbRes = await fetch(
+                `/api/search-db-restaurants?keyword=${encodeURIComponent(query)}`
+            );
+
+            if (dbRes.ok) {
+
+                const data = await dbRes.json();
+
+                dbPlaces = Array.isArray(data)
+                    ? data
+                    : [];
+
+                console.log(
+                    `"${query}" DB 맛집 결과:`,
+                    dbPlaces.length
+                );
+            }
+
+        } catch (dbError) {
+
+            console.error(
+                "DB 맛집 검색 오류:",
+                dbError
+            );
+
+            dbPlaces = [];
+        }
+
+
+        // ==========================================
+        // 4. DB 맛집을 카카오 형식으로 변환
+        // ==========================================
+
+        const convertedDbPlaces = dbPlaces.map(dbPlace => {
+
+            return {
+
+                id: String(dbPlace.placeId),
+
+                place_name:
+                    dbPlace.placeName || "",
+
+                address_name:
+                    dbPlace.address || "",
+
+                road_address_name:
+                    dbPlace.address || "",
+
+                phone:
+                    dbPlace.phone || "",
+
+                place_url:
+                    dbPlace.placeUrl || "",
+
+                category_name:
+                    dbPlace.categoryName || "음식점",
+
+                x:
+                    dbPlace.x || "",
+
+                y:
+                    dbPlace.y || "",
+
+                // DB에서 이미 계산된 개수
+                likeCount:
+                    Number(dbPlace.likeCount) || 0,
+
+                reviewCount:
+                    Number(dbPlace.reviewCount) || 0,
+
+                favCount:
+                    Number(dbPlace.favoriteCount) || 0,
+
+                // DB에서 가져온 맛집이라는 표시
+                isDbRestaurant: true
+            };
+        });
+
+
+        // ==========================================
+        // 5. 카카오 + DB 맛집 합치기
+        // ==========================================
+
+        const mergedMap = new Map();
+
+
+        // ------------------------------------------
+        // 카카오 결과 먼저 넣기
+        // ------------------------------------------
+
+        kakaoPlaces.forEach(place => {
+
+            mergedMap.set(
+                String(place.id),
+                place
+            );
+        });
+
+
+        // ------------------------------------------
+        // DB 결과 추가
+        // ------------------------------------------
+
+        convertedDbPlaces.forEach(dbPlace => {
+
+            const placeId =
+                String(dbPlace.id);
+
+            // 이미 카카오에 존재하는 경우
+            if (mergedMap.has(placeId)) {
+
+                const kakaoPlace =
+                    mergedMap.get(placeId);
+
+                /*
+                 * 카카오 정보는 그대로 유지하고
+                 * DB에서 통계만 가져온다.
+                 */
+
+                kakaoPlace.likeCount =
+                    Number(dbPlace.likeCount) || 0;
+
+                kakaoPlace.reviewCount =
+                    Number(dbPlace.reviewCount) || 0;
+
+                kakaoPlace.favCount =
+                    Number(dbPlace.favCount) || 0;
+
+                kakaoPlace.isDbRestaurant = true;
+
+            }
+
+            // 카카오에 없는 DB 맛집
+            else {
+
+                mergedMap.set(
+                    placeId,
+                    dbPlace
+                );
+            }
+        });
+
+
+        // ==========================================
+        // 6. 최종 맛집 배열
+        // ==========================================
+
+        currentPlaces =
+            Array.from(mergedMap.values());
+
+
+        console.log(
+            `"${query}" 카카오 + DB 최종 결과:`,
+            currentPlaces.length
+        );
+
+
+        // ==========================================
+        // 7. 카카오에만 있는 맛집 통계 조회
+        // ==========================================
+
+        /*
+         * DB에서 이미 통계를 가져온 맛집은
+         * 다시 API를 호출하지 않는다.
+         *
+         * → 불필요한 요청 감소
+         */
+
+        const statsPromises =
+            currentPlaces.map(async place => {
+
+                // DB에서 통계를 가져온 맛집이면 생략
+                if (place.isDbRestaurant) {
+                    return;
+                }
+
+
+                // --------------------------
+                // 좋아요
+                // --------------------------
+
+                try {
+
+                    const reacRes =
+                        await fetch(
+                            `/api/reactions/${encodeURIComponent(place.id)}`
+                        );
+
+                    if (reacRes.ok) {
+
+                        const data =
+                            await reacRes.json();
+
+                        place.likeCount =
+                            Number(data.likeCount) || 0;
+                    }
+
+                } catch (e) {
+
+                    place.likeCount = 0;
+                }
+
+
+                // --------------------------
+                // 리뷰
+                // --------------------------
+
+                try {
+
+                    const cacheKey =
+                        String(place.id);
+
+                    if (reviewCountCache.has(cacheKey)) {
+
+                        place.reviewCount =
+                            reviewCountCache.get(cacheKey);
+
+                    } else {
+
+                        const revRes =
+                            await fetch(
+                                `/api/reviews/place/${encodeURIComponent(place.id)}`
+                            );
+
+                        if (revRes.ok) {
+
+                            const data =
+                                await revRes.json();
+
+                            place.reviewCount =
+                                Array.isArray(data)
+                                    ? data.length
+                                    : 0;
+
+                            reviewCountCache.set(
+                                cacheKey,
+                                place.reviewCount
+                            );
+                        }
+                    }
+
+                } catch (e) {
+
+                    place.reviewCount = 0;
+                }
+
+
+                // --------------------------
+                // 찜
+                // --------------------------
+
+                try {
+
+                    const favRes =
+                        await fetch(
+                            `/api/favorites/count/${encodeURIComponent(place.id)}`
+                        );
+
+                    if (favRes.ok) {
+
+                        place.favCount =
+                            Number(await favRes.json()) || 0;
+                    }
+
+                } catch (e) {
+
+                    place.favCount = 0;
+                }
+
+            });
+
+
         await Promise.all(statsPromises);
 
-        // 정렬 및 렌더링 호출
+
+        // ==========================================
+        // 8. 검색 결과 개수
+        // ==========================================
+
+        const filterBar =
+            document.getElementById('rest-filter-bar');
+
+        const totalCountEl =
+            document.getElementById('rest-total-count');
+
+        if (filterBar) {
+            filterBar.style.display = "flex";
+        }
+
+        if (totalCountEl) {
+
+            totalCountEl.innerText =
+                `총 ${currentPlaces.length}개 맛집`;
+        }
+
+
+        // ==========================================
+        // 9. 정렬 + 화면 출력
+        // ==========================================
+
         sortAndRenderRestaurants();
 
-        if (currentPlaces.length > 0) {
-            const addr = currentPlaces[0].address_name || currentPlaces[0].road_address_name || "";
-            currentSearchRegion = extractAccurateRegion(addr);
-            fetchWeatherForHero(currentPlaces[0].y, currentPlaces[0].x, currentSearchRegion);
-        }
+
+		// ==========================================
+		// 10. 지도 이동
+		// ==========================================
+
+		if (currentPlaces.length > 0) {
+
+		    const firstPlace = currentPlaces.find(
+		        place => place.x && place.y
+		    );
+
+		    if (firstPlace) {
+
+		        const moveLatLon =
+		            new kakao.maps.LatLng(
+		                Number(firstPlace.y),
+		                Number(firstPlace.x)
+		            );
+
+		        mainMap.setCenter(moveLatLon);
+
+
+		        const addr =
+		            firstPlace.address_name ||
+		            firstPlace.road_address_name ||
+		            "";
+
+		        currentSearchRegion =
+		            extractAccurateRegion(addr);
+
+		        fetchWeatherForHero(
+		            Number(firstPlace.y),
+		            Number(firstPlace.x),
+		            currentSearchRegion
+		        );
+		    }
+		}
+
+
     } catch (err) {
-        console.error(err);
-        listEl.innerHTML = "<p style='text-align:center; color:red; padding:30px;'>맛집 정보를 불러오지 못했습니다.</p>";
+
+        console.error(
+            "맛집 검색 오류:",
+            err
+        );
+
+        listEl.innerHTML = `
+            <p style="text-align:center; padding:30px;">
+                맛집 정보를 불러오지 못했습니다.
+            </p>
+        `;
     }
 }
 
 // 맛집 다중 정렬 처리 (기본순 / 좋아요순 / 리뷰순 / 찜순)
 async function sortAndRenderRestaurants() {
 
-    const sortSelect = document.getElementById("rest-sort-select");
-    const sortType = sortSelect ? sortSelect.value : "default";
+    const sortSelect =
+        document.getElementById("rest-sort-select");
 
-    if (!currentPlaces || currentPlaces.length === 0) return;
+    const sortType =
+        sortSelect ? sortSelect.value : "default";
 
-    // 현재 검색 결과만 복사
+    if (!currentPlaces ||
+        currentPlaces.length === 0) {
+        return;
+    }
+
+    // 전체 검색 결과
     let sorted = [...currentPlaces];
+
 
     // 좋아요 많은순
     if (sortType === "likes") {
 
         sorted.sort((a, b) =>
-            (Number(b.likeCount) || 0) - (Number(a.likeCount) || 0)
+            (Number(b.likeCount) || 0) -
+            (Number(a.likeCount) || 0)
         );
+
 
     // 리뷰 많은순
     } else if (sortType === "reviews") {
 
         sorted.sort((a, b) =>
-            (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0)
+            (Number(b.reviewCount) || 0) -
+            (Number(a.reviewCount) || 0)
         );
+
 
     // 찜 많은순
     } else if (sortType === "favorites") {
 
         sorted.sort((a, b) =>
-            (Number(b.favCount) || 0) - (Number(a.favCount) || 0)
+            (Number(b.favCount) || 0) -
+            (Number(a.favCount) || 0)
         );
     }
 
-    renderList(sorted);
+
+    // ==========================================
+    // 정렬된 전체 결과 중 화면에는 45개만 표시
+    // ==========================================
+
+    const displayPlaces =
+        sorted.slice(0, 45);
+
+
+    renderList(displayPlaces);
 }
 
 function renderList(places) {
