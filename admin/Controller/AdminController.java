@@ -17,12 +17,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.yse.dev.Community.Service.CommunityService;
-import com.yse.dev.Member.Member;
 import com.yse.dev.TourReview.Entity.TourReview;
 import com.yse.dev.admin.ReactionStats.ReactionStats;
-import com.yse.dev.admin.service.AdminService;
-import com.yse.dev.review.Review;
+import com.yse.dev.admin.Service.AdminService;
+import com.yse.dev.community.Service.CommunityService;
+import com.yse.dev.member.Entity.Member;
+import com.yse.dev.review.Entity.Review;
 
 import lombok.RequiredArgsConstructor;
 
@@ -160,9 +160,12 @@ public class AdminController {
 
         return "admin/withdrawn_members";
     }
+    
     @GetMapping("/community")
     public String communityPage(Model model) {
-        model.addAttribute("posts", communityService.getAllPosts());
+        List<com.yse.dev.community.Entity.Community> posts = communityService.getAllPosts();
+        posts.sort(java.util.Comparator.comparing(com.yse.dev.community.Entity.Community::getId).reversed());
+        model.addAttribute("posts", posts);
         return "admin/community";
     }
     
