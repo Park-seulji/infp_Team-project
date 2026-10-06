@@ -69,7 +69,6 @@ document.addEventListener("DOMContentLoaded", function() {
         loadFavoriteList();
     }
 
-    fetchRestaurants("대전 맛집");
 });
 
 // 1. 메인 지도 초기화
@@ -227,16 +226,34 @@ async function fetchRestaurants(query) {
     const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(query)}&category_group_code=FD6&size=10`;
 
     try {
-        const res = await fetch(url, {
-            headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
-        });
-        const data = await res.json();
-        currentPlaces = data.documents || [];
+		const res = await fetch(url, {
+		    headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` }
+		});
 
-        const filterBar = document.getElementById('rest-filter-bar');
-        const totalCountEl = document.getElementById('rest-total-count');
-        if (filterBar) filterBar.style.display = "flex";
-        if (totalCountEl) totalCountEl.innerText = `총 ${currentPlaces.length}개 맛집`;
+		const data = await res.json();
+
+		currentPlaces = data.documents || [];
+
+		// 검색된 지역으로 지도 이동
+		if (currentPlaces.length > 0) {
+		    const firstPlace = currentPlaces[0];
+
+		    const moveLatLon = new kakao.maps.LatLng(
+		        firstPlace.y,
+		        firstPlace.x
+		    );
+
+		    mainMap.setCenter(moveLatLon);
+		}
+
+		const filterBar = document.getElementById('rest-filter-bar');
+		const totalCountEl = document.getElementById('rest-total-count');
+
+		if (filterBar) filterBar.style.display = "flex";
+
+		if (totalCountEl) {
+		    totalCountEl.innerText = `총 ${currentPlaces.length}개 맛집`;
+		}
 
         // 각 맛집의 좋아요, 리뷰 수, 찜 여부/수를 서버에서 병렬로 수집
         const statsPromises = currentPlaces.map(async place => {
@@ -319,98 +336,35 @@ async function fetchRestaurants(query) {
 
 // 맛집 다중 정렬 처리 (기본순 / 좋아요순 / 리뷰순 / 찜순)
 async function sortAndRenderRestaurants() {
+
     const sortSelect = document.getElementById("rest-sort-select");
     const sortType = sortSelect ? sortSelect.value : "default";
 
-    if (sortType === "favorites") {
-        try {
-            const res = await fetch('/api/favorites/ranking');
-            if (res.ok) {
-                const dbList = await res.json();
-
-                currentPlaces = dbList.map(item => ({
-                    id: item.placeId,
-                    place_name: item.placeName,
-                    road_address_name: item.address,
-                    address_name: item.address,
-                    phone: item.phone,
-                    x: item.x,
-                    y: item.y,
-                    place_url: item.placeUrl,
-                    category_name: item.categoryName || '음식점',
-                    likeCount: 0,
-                    reviewCount: 0,
-                    favCount: 0
-                }));
-
-                const statsPromises = currentPlaces.map(async place => {
-                    try {
-                        const favRes = await fetch(`/api/favorites/count/${encodeURIComponent(place.id)}`);
-                        if (favRes.ok) place.favCount = Number(await favRes.json()) || 0;
-                    } catch (e) {}
-					try {
-					    // 리뷰 개수는 기존 조회 기능을 유지하면서 캐시 재사용
-					    if (reviewCountCache.has(String(place.id))) {
-
-					        place.reviewCount =
-					            reviewCountCache.get(String(place.id));
-
-					    } else {
-
-					        const revRes =
-					            await fetch(
-					                `/api/reviews/place/${encodeURIComponent(place.id)}`
-					            );
-
-					        if (revRes.ok) {
-
-					            const data =
-					                await revRes.json();
-
-					            place.reviewCount =
-					                Array.isArray(data)
-					                    ? data.length
-					                    : 0;
-
-					            reviewCountCache.set(
-					                String(place.id),
-					                place.reviewCount
-					            );
-					        }
-					    }
-
-					} catch (e) {}
-                    try {
-                        const reacRes = await fetch(`/api/reactions/${encodeURIComponent(place.id)}`);
-                        if (reacRes.ok) {
-                            const data = await reacRes.json();
-                            place.likeCount = data.likeCount || 0;
-                        }
-                    } catch (e) {}
-                });
-                await Promise.all(statsPromises);
-
-                currentPlaces.sort((a, b) => (b.favCount || 0) - (a.favCount || 0));
-
-                const totalCountEl = document.getElementById('rest-total-count');
-                if (totalCountEl) totalCountEl.innerText = `총 ${currentPlaces.length}개 맛집`;
-
-                renderList(currentPlaces);
-                return;
-            }
-        } catch (err) {
-            console.error("DB 랭킹 로드 실패:", err);
-        }
-    }
-
     if (!currentPlaces || currentPlaces.length === 0) return;
 
+    // 현재 검색 결과만 복사
     let sorted = [...currentPlaces];
 
+    // 좋아요 많은순
     if (sortType === "likes") {
-        sorted.sort((a, b) => (Number(b.likeCount) || 0) - (Number(a.likeCount) || 0));
+
+        sorted.sort((a, b) =>
+            (Number(b.likeCount) || 0) - (Number(a.likeCount) || 0)
+        );
+
+    // 리뷰 많은순
     } else if (sortType === "reviews") {
-        sorted.sort((a, b) => (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0));
+
+        sorted.sort((a, b) =>
+            (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0)
+        );
+
+    // 찜 많은순
+    } else if (sortType === "favorites") {
+
+        sorted.sort((a, b) =>
+            (Number(b.favCount) || 0) - (Number(a.favCount) || 0)
+        );
     }
 
     renderList(sorted);
