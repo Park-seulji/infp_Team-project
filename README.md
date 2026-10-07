@@ -1,4 +1,3 @@
-<img width="1314" height="804" alt="Animation-ezgif com-optimize" src="https://github.com/user-attachments/assets/17f7997f-b7d5-4cd7-acee-8f559902bfbc" />
 # infp_Team-project
 
 
