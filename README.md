@@ -46,6 +46,7 @@
 ### 📍 [Core] 맛집 기반 관광지 및 코스 추천
 
 <img width="1314" height="804" alt="Animation-ezgif com-optimize" src="https://github.com/user-attachments/assets/af97a534-e01f-4d79-bdda-64427b0a2836" />
+
 - **맛집 검색 & 카카오 지도 연동**: 지역 및 키워드 기반 음식점/관광지 탐색, 마커 및 인포윈도우 길찾기 제공
 <br><br>
 
