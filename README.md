@@ -1,3 +1,4 @@
+![Uploading Animation-ezgif.com-resize.gif…]()
 # infp_Team-project
 
 
@@ -44,6 +45,7 @@
 ## ✨ 3. 핵심 기능 (Key Features)
 
 ### 📍 [Core] 맛집 기반 관광지 및 코스 추천
+![Uploading Animation-ezgif.com-resize.gif…]()
 
 
 - **맛집 검색 & 카카오 지도 연동**: 지역 및 키워드 기반 음식점/관광지 탐색, 마커 및 인포윈도우 길찾기 제공
