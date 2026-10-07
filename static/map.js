@@ -729,65 +729,149 @@ async function sortAndRenderRestaurants() {
 }
 
 function renderList(places) {
+
     const listEl = document.getElementById('restaurant-list');
+
     listEl.innerHTML = "";
+
     clearMarkers(mainMarkers);
 
     if (!places || places.length === 0) {
+
         listEl.innerHTML = "<p style='text-align:center; color:#888; padding:30px;'>검색 결과가 없습니다.</p>";
+
         return;
     }
 
     places.forEach((place, index) => {
-        const category = place.category_name.split('>').pop().trim() || '음식점';
+
+        const category = (place.category_name || '음식점')
+            .split('>')
+            .pop()
+            .trim() || '음식점';
+
         const isFavorite = favoriteList.some(item => item.id === place.id);
+
         const heartIcon = isFavorite ? "❤️" : "🤍";
 
-		const reviewBadge = place.reviewCount > 0
-		    ? `<span data-review-badge="true" style="font-size: 11px; color: #2ba6cf; background: #e0f2fe; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">리뷰 ${place.reviewCount}</span>`
-		    : '';
+        const reviewBadge = place.reviewCount > 0
+            ? `<span data-review-badge="true" style="font-size: 11px; color: #2ba6cf; background: #e0f2fe; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">리뷰 ${place.reviewCount}</span>`
+            : '';
 
         const card = document.createElement('div');
-        card.className = 'rest-card';
-        card.id = `rest-${place.id}`;
-        card.innerHTML = `
-		            <div class="rest-card-info" onclick='selectPlace(${JSON.stringify(place)})'>
-		                <div>
-		                    <span class="rest-card-badge">${category}</span>
-		                    ${reviewBadge}
-		                </div>
-		                <h4>${index + 1}. ${place.place_name}</h4>
-		                <p>📍 ${place.road_address_name || place.address_name}</p>
-		                <p>📞 ${place.phone || '전화번호 정보 없음'}</p>
-		            </div>
 
-		            <div style="display: flex; align-items: center;">
-		                <div class="reaction-wrap">
-		                    <button class="reaction-btn like-btn" id="like-btn-${place.id}" onclick='toggleReaction(event, "${place.id}", "LIKE")'>
-		                        👍 <span id="like-count-${place.id}" class="reaction-count">${place.likeCount || 0}</span>
-		                    </button>
-		                    <button class="reaction-btn dislike-btn" id="dislike-btn-${place.id}" onclick='toggleReaction(event, "${place.id}", "DISLIKE")'>
-		                        👎 <span id="dislike-count-${place.id}" class="reaction-count">0</span>
-		                    </button>
-		                </div>
-		                <button class="heart-btn" id="fav-btn-${place.id}" title="찜하기" onclick='toggleFavorite(event, ${JSON.stringify(place)})'>
-		                    ${heartIcon}
-		                </button>
-		            </div>
-		        `;
+        card.className = 'rest-card';
+
+        card.id = `rest-${place.id}`;
+
+        card.innerHTML = `
+
+            <div class="rest-card-info" onclick='selectPlace(${JSON.stringify(place)})'>
+
+                <div>
+                    <span class="rest-card-badge">${category}</span>
+                    ${reviewBadge}
+                </div>
+
+                <h4>${index + 1}. ${place.place_name}</h4>
+
+                <p>📍 ${place.road_address_name || place.address_name}</p>
+
+                <p>📞 ${place.phone || '전화번호 정보 없음'}</p>
+
+            </div>
+
+            <div style="display: flex; align-items: center;">
+
+                <div class="reaction-wrap">
+
+                    <button class="reaction-btn like-btn"
+                        id="like-btn-${place.id}"
+                        onclick='toggleReaction(event, "${place.id}", "LIKE")'>
+
+                        👍 <span id="like-count-${place.id}" class="reaction-count">
+                            ${place.likeCount || 0}
+                        </span>
+
+                    </button>
+
+                    <button class="reaction-btn dislike-btn"
+                        id="dislike-btn-${place.id}"
+                        onclick='toggleReaction(event, "${place.id}", "DISLIKE")'>
+
+                        👎 <span id="dislike-count-${place.id}" class="reaction-count">0</span>
+
+                    </button>
+
+                </div>
+
+                <button class="heart-btn"
+                    id="fav-btn-${place.id}"
+                    title="찜하기"
+                    onclick='toggleFavorite(event, ${JSON.stringify(place)})'>
+
+                    ${heartIcon}
+
+                </button>
+
+            </div>
+
+        `;
 
         listEl.appendChild(card);
 
-		// 비로그인 상태에서는 위에서 이미 가져온 likeCount를 사용한다.
-		// 로그인 상태에서만 사용자별 LIKE/DISLIKE 상태를 추가 조회한다.
-		if (currentLoggedInUser) {
-		    loadReactions(place.id);
-		}
+        if (currentLoggedInUser) {
+            loadReactions(place.id);
+        }
 
-		if (index === 0) selectPlace(place);
     });
-}
 
+
+    // ⭐ 검색 결과 전체를 지도에 마커로 표시
+    const markerSize = new kakao.maps.Size(28, 40);
+    const markerImg = new kakao.maps.MarkerImage(BLUE_PIN, markerSize);
+
+    places.forEach(place => {
+
+        const lat = parseFloat(place.y);
+        const lng = parseFloat(place.x);
+
+        // 좌표 없는 데이터는 마커 생성하지 않음
+        if (isNaN(lat) || isNaN(lng)) {
+            return;
+        }
+
+        const position = new kakao.maps.LatLng(lat, lng);
+
+        const marker = new kakao.maps.Marker({
+            position: position,
+            map: mainMap,
+            image: markerImg
+        });
+
+        mainMarkers.push(marker);
+
+        // 마커 클릭하면 해당 맛집 선택
+        kakao.maps.event.addListener(marker, 'click', function () {
+            selectPlace(place);
+        });
+
+    });
+
+
+    // 첫 번째 맛집을 기본 선택
+    const firstPlace = places.find(place => {
+        const lat = parseFloat(place.y);
+        const lng = parseFloat(place.x);
+
+        return !isNaN(lat) && !isNaN(lng);
+    });
+
+    if (firstPlace) {
+        selectPlace(firstPlace);
+    }
+
+}
 // 3. 맛집 선택 시 지도 갱신 & 날씨 조회 & 버튼 활성화
 function selectPlace(place) {
     currentSelectedPlace = place;
@@ -798,49 +882,76 @@ function selectPlace(place) {
     localStorage.setItem("restaurantLng", place.x);
 
     document.querySelectorAll('.rest-card').forEach(c => c.classList.remove('active'));
+
     const activeCard = document.getElementById(`rest-${place.id}`);
-    if (activeCard) activeCard.classList.add('active');
+
+    if (activeCard) {
+        activeCard.classList.add('active');
+    }
 
     const lat = parseFloat(place.y);
     const lng = parseFloat(place.x);
+
+    if (isNaN(lat) || isNaN(lng)) {
+        return;
+    }
+
     const position = new kakao.maps.LatLng(lat, lng);
 
     mainMap.relayout();
     mainMap.panTo(position);
     mainMap.setLevel(3);
 
-    clearMarkers(mainMarkers);
 
-    const markerSize = new kakao.maps.Size(28, 40);
-    const markerImg = new kakao.maps.MarkerImage(BLUE_PIN, markerSize);
-    const marker = new kakao.maps.Marker({
-        position: position,
-        map: mainMap,
-        image: markerImg
+    // 선택한 맛집 정보창 표시
+    const marker = mainMarkers.find(m => {
+        const markerPosition = m.getPosition();
+
+        return Math.abs(markerPosition.getLat() - lat) < 0.000001 &&
+               Math.abs(markerPosition.getLng() - lng) < 0.000001;
     });
-    mainMarkers.push(marker);
 
-    mainInfoWindow.setContent(`
-        <div style="padding: 8px 14px; font-size: 13px; font-weight: bold; color: #202b36; white-space: nowrap; width: max-content; display: inline-block;">
-            🍴 ${place.place_name}
-        </div>
-    `);
-    mainInfoWindow.open(mainMap, marker);
+    if (marker) {
+
+        mainInfoWindow.setContent(`
+            <div style="padding: 8px 14px; font-size: 13px; font-weight: bold; color: #202b36; white-space: nowrap; width: max-content; display: inline-block;">
+                🍴 ${place.place_name}
+            </div>
+        `);
+
+        mainInfoWindow.open(mainMap, marker);
+    }
+
 
     document.getElementById('selected-name').innerText = place.place_name;
+
     document.getElementById('selected-sub').innerHTML = `
         주소: ${place.road_address_name || place.address_name} | 
-        <a href="${place.place_url}" target="_blank" style="color:#2ba6cf; text-decoration:none; font-weight:bold;">🔗 카카오맵 바로가기</a>
+        <a href="${place.place_url}" target="_blank"
+           style="color:#2ba6cf; text-decoration:none; font-weight:bold;">
+           🔗 카카오맵 바로가기
+        </a>
     `;
 
+
     const addr = place.address_name || place.road_address_name || "";
+
     if (addr) {
+
         const newRegion = extractAccurateRegion(addr);
+
         if (newRegion !== currentSearchRegion) {
+
             currentSearchRegion = newRegion;
-            fetchWeatherForHero(place.y, place.x, currentSearchRegion);
+
+            fetchWeatherForHero(
+                place.y,
+                place.x,
+                currentSearchRegion
+            );
         }
     }
+
 
     document.getElementById('open-modal-btn').style.display = "inline-block";
     document.getElementById('open-review-btn').style.display = "inline-block";
