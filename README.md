@@ -1,4 +1,4 @@
-![Uploading Animation-ezgif.com-resize.gif…]()
+<img width="700" height="455" alt="Animation-ezgif com-resize" src="https://github.com/user-attachments/assets/816f1e32-3d26-4f0b-ac78-f2c54e24ac68" />
 # infp_Team-project
 
 
@@ -40,12 +40,14 @@
 ![Aiven](https://img.shields.io/badge/Aiven_DB-FF3554?style=flat-square&logo=aiven&logoColor=white)
 
 
+
 <br/>
 
 ## ✨ 3. 핵심 기능 (Key Features)
 
 ### 📍 [Core] 맛집 기반 관광지 및 코스 추천
-![Uploading Animation-ezgif.com-resize.gif…]()
+
+<img width="700" height="455" alt="Animation-ezgif com-resize" src="https://github.com/user-attachments/assets/7efb6ba0-f1a3-4921-b810-437fb597140a" />
 
 
 - **맛집 검색 & 카카오 지도 연동**: 지역 및 키워드 기반 음식점/관광지 탐색, 마커 및 인포윈도우 길찾기 제공
