@@ -1,3 +1,4 @@
+<img width="1314" height="804" alt="Animation-ezgif com-optimize" src="https://github.com/user-attachments/assets/17f7997f-b7d5-4cd7-acee-8f559902bfbc" />
 # infp_Team-project
 
 
@@ -45,6 +46,7 @@
 
 ### 📍 [Core] 맛집 기반 관광지 및 코스 추천
 - **맛집 검색 & 카카오 지도 연동**: 지역 및 키워드 기반 음식점/관광지 탐색, 마커 및 인포윈도우 길찾기 제공
+<img width="1314" height="804" alt="Animation-ezgif com-optimize" src="https://github.com/user-attachments/assets/af97a534-e01f-4d79-bdda-64427b0a2836" />
 
 
 - **반경 3km 주변 관광지 탐색**: 선택한 맛집의 좌표(위·경도)를 기준으로 카카오 로컬 카테고리 검색(AT4)을 수행해 가까운 거리순으로 최대 10개 관광지 정보 제공
