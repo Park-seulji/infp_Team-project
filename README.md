@@ -1,4 +1,3 @@
-<img width="700" height="455" alt="Animation-ezgif com-resize" src="https://github.com/user-attachments/assets/816f1e32-3d26-4f0b-ac78-f2c54e24ac68" />
 # infp_Team-project
 
 
@@ -69,6 +68,10 @@
 - **2단계 클린 리뷰 시스템**: 1차 키워드 필터링(욕설/비속어 즉시 숨김) + 2차 Gemini AI 비동기 심사로 신뢰도 높은 후기 환경 구축
 - **소통 커뮤니티 & 실시간 채팅**: 맛집·여행 후기 게시판(댓글/좋아요) 및 Spring WebSocket 기반 실시간 유저 채팅
 - **통합 로그인 & 계정 보안**: 정규식 검증 기반 자체 가입/로그인(보안질문 계정 찾기) 및 카카오·네이버·구글 OAuth2 소셜 간편 로그인 지원
+
+
+<img width="700" height="455" alt="Animation-ezgif com-resize" src="https://github.com/user-attachments/assets/816f1e32-3d26-4f0b-ac78-f2c54e24ac68" />
+
 
 <br/>
 
