@@ -27,7 +27,7 @@
 
 ## 📅 3. 프로젝트 진행 일정 (WBS)
 
-<img width="837" height="307" alt="화면 캡처 2026-10-14 141409" src="https://github.com/user-attachments/assets/2d506813-ad34-4ea6-abfd-f5ec2d782308" />
+<img width="850" height="320" alt="화면 캡처 2026-10-14 141409" src="https://github.com/user-attachments/assets/2d506813-ad34-4ea6-abfd-f5ec2d782308" />
 
 
 <br>
