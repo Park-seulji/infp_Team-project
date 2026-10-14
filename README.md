@@ -14,9 +14,43 @@
 
 <br>
 
+## 👥 2. 팀원 소개 및 역할 분담 (Team & Roles)
 
+| 프로필 | 이름 | 역할 | 담당 업무 |
+| :---: | :---: | :---: | :--- |
+| <img src="https://github.com/user-attachments/assets/토토로.png" width="80"/> | **박슬지** | AI / Community | • Google Gemini AI API 연동 (AI 맛집 상담 챗봇)<br>• 맛집/관광지 클린 리뷰 시스템 (1차 금칙어 + 2차 Gemini AI 비동기 검사)<br>• 커뮤니티 게시판 (댓글, 좋아요) 및 Spring WebSocket 실시간 채팅 구현 |
+| <img src="https://github.com/user-attachments/assets/포뇨.png" width="80"/> | **이남규** | Backend / Database | • 회원가입, 로그인, 마이페이지(회원정보 관리) 구현<br>• DB 모델링 및 서버 인프라 구축, 세션 관리 및 보안 정책 적용<br>• 관리자 페이지(회원 Soft Delete, 불량 리뷰/게시글 관리), YouTube 플레이리스트 연동 |
+| <img src="https://github.com/user-attachments/assets/한교동.png" width="80"/> | **장민지** | API / Map | • Kakao Maps API 연동 (키워드/위치 기반 맛집 및 관광지 검색, 마커/인포윈도우)<br>• 선택 맛집 기준 반경 3km 주변 관광명소 조회 및 상세 정보 연동<br>• OpenWeatherMap API 기반 실시간 날씨 연동 및 날씨별 맞춤 메뉴 추천 로직 구현 |
+| <img src="https://github.com/user-attachments/assets/쿠로미.png" width="80"/> | **전은서** | Frontend (Data & API) | • 전체 데이터베이스 ERD 모델링 및 관계 설계<br>• 맛집 및 3가지 테마별 추천 코스 UI/UX 구현 및 지도 연동<br>• 카카오·네이버·구글 OAuth2 소셜 간편 로그인 연동<br>• 관심 맛집 찜(Favorite) 중복 방지 및 트랜잭션 로직, Gemini AI 비동기 통신 연동 |
 
-## 🛠️ 2. 기술 스택 (Tech Stack)
+<br>
+
+## 📅 3. 프로젝트 진행 일정 (WBS)
+
+```mermaid
+gantt
+    title 맛따라 여행따라 개발 일정
+    dateFormat  YYYY-MM-DD
+    section 1주차: 기획 및 설계
+    프로젝트 주제 선정 및 요구사항 분석 :2026-08-31, 2026-09-02
+    ERD 설계 및 데이터 구조 정의      :2026-08-31, 2026-09-02
+    section 2주차: 기본 환경 구축
+    Spring Boot & DB 연결 세팅       :2026-09-02, 2026-09-09
+    기본 화면 레이아웃 및 환경 구성     :2026-09-02, 2026-09-09
+    section 3주차: 기능 환경 구축
+    카카오맵 API 연동 및 장소 검색      :2026-09-10, 2026-09-16
+    장소 상세 조회 및 리뷰 기본 기능     :2026-09-10, 2026-09-16
+    section 4주차: 핵심 기능 구현
+    주변 관광지 및 3대 코스 추천 구현   :2026-09-16, 2026-09-18
+    찜, 커뮤니티, 댓글/좋아요 구현     :2026-09-16, 2026-09-18
+    section 5주차: 테스트 및 개선
+    통합 기능 테스트 및 유효성 검증     :2026-09-21, 2026-09-30
+    오류 수정 및 UI/UX 인터랙션 개선   :2026-09-21, 2026-09-30
+    section 6주차: 배포 및 마무리
+    Render 서버 배포 & Aiven DB 연동  :2026-10-01, 2026-10-15
+    최종 점검 및 산출물 제작          :2026-10-01, 2026-10-15
+
+## 🛠️ 4. 기술 스택 (Tech Stack)
 
 **Backend**  
 ![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
@@ -43,7 +77,7 @@
 
 <br/>
 
-## ✨ 3. 핵심 기능 (Key Features)
+## ✨ 5. 핵심 기능 (Key Features)
 
 ### 📍 [Core] 맛집 기반 관광지 및 코스 추천
 
@@ -75,7 +109,7 @@
 
 <br/>
 
-## 📊 4. ERD (Entity Relationship Diagram)
+## 📊 6. ERD (Entity Relationship Diagram)
 <p align="center">
   <img width="1518" height="888" alt="INFP팀_ERD drawio" src="https://github.com/user-attachments/assets/175bb47b-f48b-4ce6-b35c-72d28bc96c63" />
 </p>
@@ -86,7 +120,7 @@
 
 <br/>
 
-## 📄 5. 프로젝트 산출물
+## 📄 7. 프로젝트 산출물
 ### 📑 요구사항 명세서
 * 📎 [infp 요구사항 명세서 다운로드](https://github.com/user-attachments/files/32881906/infp.xlsx)
 * 📎 [infp 발표자료 다운로드](https://github.com/user-attachments/files/33417442/_.pdf)
