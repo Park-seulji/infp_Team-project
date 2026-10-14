@@ -15,6 +15,7 @@
 <br>
 
 
+
 ## 🛠️ 2. 기술 스택 (Tech Stack)
 
 **Backend**  
@@ -88,4 +89,4 @@
 ## 📄 5. 프로젝트 산출물
 ### 📑 요구사항 명세서
 * 📎 [infp 요구사항 명세서 다운로드](https://github.com/user-attachments/files/32881906/infp.xlsx)
-* 📎 [infp 발표자료 다운로드]()
+* 📎 [infp 발표자료 다운로드](https://github.com/user-attachments/files/33417442/_.pdf)
