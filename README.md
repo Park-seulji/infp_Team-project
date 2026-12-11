@@ -20,8 +20,7 @@
 | 프로필 | 이름 | 역할 | 담당 업무 |
 | :---: | :---: | :---: | :--- |
 | <img src="https://github.com/user-attachments/assets/4e1bf992-6dd5-476e-b7c7-0ff8ca4f58d6" width="80"/> | **박슬지** | AI / Community | • Google Gemini AI API 연동 (AI 맛집 상담 챗봇)<br>• 맛집/관광지 클린 리뷰 시스템 (1차 금칙어 + 2차 Gemini AI 비동기 검사)<br>• 커뮤니티 게시판 (댓글, 좋아요) 및 Spring WebSocket 실시간 채팅 구현 |
-| <img src="https://github.com/user-attachments/assets/0b60c44d-19ff-4e8d-ba8d-5f78088d9051" width="80"/> | **이남규** | Backend / Database / Docker Deployment (DevOps)
-<img width="284" height="45" alt="image" src="https://github.com/user-attachments/assets/0c1f824e-183d-40f1-b1ab-bac30ba0735c" />
+| <imgsrc="https://github.com/user-attachments/assets/0b60c44d-19ff-4e8d-ba8d-5f78088d9051" width="80"/> | **이남규** | Backend / Database | • 회원가입, 로그인, 마이페이지(회원정보 관리) 구현<br>• DB 모델링 및 서버 인프라 구축, 세션 관리 및 보안 정책 적용<br>• 관리자 페이지(회원 Soft Delete, 불량 리뷰/게시글 관리), YouTube 플레이리스트 연동 |
  | • 회원가입, 로그인, 마이페이지(회원정보 관리) 구현<br>• DB 모델링 및 서버 인프라 구축, 세션 관리 및 보안 정책 적용<br>• 관리자 페이지(회원 Soft Delete, 불량 리뷰/게시글 관리), YouTube 플레이리스트 연동 |
 | <img src="https://github.com/user-attachments/assets/6c24dd26-6753-448a-a4d7-a527f81ca7cd" width="80"/> | **장민지** | API / Map | • Kakao Maps API 연동 (키워드/위치 기반 맛집 및 관광지 검색, 마커/인포윈도우)<br>• 선택 맛집 기준 반경 3km 주변 관광명소 조회 및 상세 정보 연동<br>• OpenWeatherMap API 기반 실시간 날씨 연동 및 날씨별 맞춤 메뉴 추천 로직 구현 |
 | <img src="https://github.com/user-attachments/assets/8314fef4-70e0-4673-9f5b-0c7205219486" width="80"/> | **전은서** | Frontend (Data & API) | • 전체 데이터베이스 ERD 모델링 및 관계 설계<br>• 맛집 및 3가지 테마별 추천 코스 UI/UX 구현 및 지도 연동<br>• 카카오·네이버·구글 OAuth2 소셜 간편 로그인 연동<br>• 관심 맛집 찜(Favorite) 중복 방지 및 트랜잭션 로직, Gemini AI 비동기 통신 연동 |
